@@ -1,0 +1,195 @@
+import contextlib
+import io
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import common  # noqa: E402
+import import_skill  # noqa: E402
+import sync  # noqa: E402
+import validate  # noqa: E402
+
+
+def quiet(function, *args):
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return function(*args)
+
+
+def matches(pattern: str, value: str) -> bool:
+    """Model of OpenCode wildcards: * any run, ? one character, trailing ' *' optional."""
+    optional = pattern.endswith(" *")
+    if optional:
+        pattern = pattern[:-2]
+    expression = "".join(".*" if c == "*" else "." if c == "?" else re.escape(c) for c in pattern)
+    if optional:
+        expression += "( .*)?"
+    return re.fullmatch(expression, value, re.DOTALL) is not None
+
+
+def effect(agent: str, action: str, resource: str) -> str:
+    """Last matching rule wins."""
+    config = common.load_agent_map()
+    result = "unset"
+    for rule in common.opencode_permissions(config, config["agents"][agent]["opencode"]):
+        if matches(rule["action"], action) and matches(rule["resource"], resource):
+            result = rule["effect"]
+    return result
+
+
+class Permissions(unittest.TestCase):
+    def expect(self, cases):
+        for agent, action, resource, wanted in cases:
+            with self.subTest(agent=agent, action=action, resource=resource):
+                self.assertEqual(effect(agent, action, resource), wanted)
+
+    def test_secrets(self):
+        for agent in common.load_agent_map()["agents"]:
+            self.expect([(agent, "read", ".env", "deny"), (agent, "read", "api/.env.local", "deny"),
+                         (agent, "read", ".env.example", "allow")])
+
+    def test_edit_ownership(self):
+        self.expect([
+            ("orchestrator", "edit", "docs/TASKS.md", "allow"),
+            ("orchestrator", "edit", ".agents/tasks/login.md", "allow"),
+            ("orchestrator", "edit", "src/app.ts", "deny"),
+            ("architect", "edit", "docs/adr/0001-db.md", "allow"),
+            ("architect", "edit", "src/app.ts", "deny"),
+            ("architect", "edit", "README.md", "deny"),
+            ("implementer", "edit", "src/app.ts", "allow"),
+            ("implementer", "edit", "README.md", "allow"),
+            ("implementer", "edit", "docs/PRD.md", "deny"),
+            ("implementer", "edit", "docs/TASKS.md", "deny"),
+            ("implementer", "edit", "AGENTS.md", "ask"),
+            ("implementer", "edit", ".opencode/agents/reviewer.md", "ask"),
+            ("implementer", "edit", ".env", "ask"),
+            ("tester", "edit", "tests/test_api.py", "allow"),
+            ("tester", "edit", "src/auth/login.test.ts", "allow"),
+            ("tester", "edit", "src/auth/login.ts", "deny"),
+            ("reviewer", "edit", "src/app.ts", "deny"),
+            ("security-auditor", "edit", "src/app.ts", "deny"),
+            ("debugger", "edit", "src/app.ts", "deny"),
+        ])
+
+    def test_shell(self):
+        self.expect([
+            ("orchestrator", "shell", "git status", "deny"),
+            ("architect", "shell", "git status", "deny"),
+            ("reviewer", "shell", "git status", "allow"),
+            ("reviewer", "shell", "git diff main...HEAD", "allow"),
+            ("reviewer", "shell", "npm test", "ask"),
+            ("security-auditor", "shell", "npm audit", "ask"),
+            ("implementer", "shell", "npm test", "allow"),
+            ("implementer", "shell", "git push origin main", "ask"),
+            ("tester", "shell", "pytest -q", "allow"),
+            ("debugger", "shell", "rm -rf build", "ask"),
+        ])
+
+    def test_tool_output_stays_readable(self):
+        saved = "~/.local/share/opencode/tool-output/tool_1"
+        for agent in common.load_agent_map()["agents"]:
+            self.expect([(agent, "external_directory", saved, "allow")])
+        self.expect([("reviewer", "external_directory", "/etc/*", "ask"),
+                     ("orchestrator", "external_directory", "/etc/*", "deny")])
+
+    def test_delegation_and_tools(self):
+        self.expect([
+            ("orchestrator", "subagent", "security-auditor", "allow"),
+            ("orchestrator", "subagent", "general", "deny"),
+            ("orchestrator", "question", "*", "allow"),
+            ("orchestrator", "skill", "project-memory", "allow"),
+            ("orchestrator", "skill", "backend-engineering", "deny"),
+            ("implementer", "subagent", "reviewer", "deny"),
+            ("implementer", "question", "*", "deny"),
+            ("implementer", "github_create_pull_request", "*", "ask"),
+            ("reviewer", "github_create_pull_request", "*", "deny"),
+            ("reviewer", "context7_query-docs", "*", "allow"),
+            ("architect", "gh_grep_searchGitHub", "*", "allow"),
+            ("tester", "playwright_browser_click", "*", "allow"),
+            ("reviewer", "playwright_browser_click", "*", "deny"),
+        ])
+
+
+class Rendering(unittest.TestCase):
+    def test_every_agent_renders_valid_frontmatter(self):
+        config = common.load_agent_map()
+        for name, agent in config["agents"].items():
+            for target in agent.get("targets", common.TARGETS):
+                with self.subTest(agent=name, target=target):
+                    text = common.render_agent(config, name, target)
+                    meta = yaml.safe_load(text.split("---\n")[1])
+                    self.assertEqual(meta["description"], agent["description"])
+                    self.assertNotIn("{{include:", text)
+
+    def test_repository_is_consistent(self):
+        self.assertEqual(quiet(validate.main, []), 0)
+
+
+class Sync(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.project = Path(temporary.name).resolve()
+
+    def run_sync(self, *options):
+        return quiet(sync.main, [str(self.project), *options])
+
+    def test_install_is_complete_and_repeatable(self):
+        self.assertEqual(self.run_sync(), 0)
+        for path in ("AGENTS.md", "CLAUDE.md", "opencode.jsonc", "docs/MEMORY.md",
+                     ".opencode/agents/orchestrator.md", ".claude/agents/reviewer.md",
+                     ".agents/agents/security-auditor.md"):
+            self.assertTrue((self.project / path).is_file(), path)
+        self.assertFalse((self.project / ".claude/agents/orchestrator.md").exists())
+        self.assertEqual(self.run_sync("--check"), 0)
+
+    def test_check_writes_nothing(self):
+        self.assertEqual(self.run_sync("--check"), 1)
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_local_edits_are_protected(self):
+        self.run_sync()
+        agent = self.project / ".opencode/agents/tester.md"
+        agent.write_text("mine\n", encoding="utf-8")
+        self.assertEqual(self.run_sync(), 1)
+        self.assertEqual(agent.read_text(encoding="utf-8"), "mine\n")
+        self.assertEqual(self.run_sync("--force"), 0)
+        self.assertNotEqual(agent.read_text(encoding="utf-8"), "mine\n")
+
+    def test_existing_project_files_are_kept(self):
+        (self.project / "AGENTS.md").write_text("custom\n", encoding="utf-8")
+        self.assertEqual(self.run_sync(), 0)
+        self.assertEqual((self.project / "AGENTS.md").read_text(encoding="utf-8"), "custom\n")
+
+    def test_single_target(self):
+        self.assertEqual(self.run_sync("--targets", "opencode"), 0)
+        self.assertFalse((self.project / ".claude").exists())
+        self.assertFalse((self.project / ".agents/agents").exists())
+
+
+class Import(unittest.TestCase):
+    def test_parses_blocks(self):
+        text = "<<<FILE: skill-source/debugging/SKILL.md>>>\nbody\n<<<END FILE>>>\n"
+        files = import_skill.resolve(import_skill.parse_text(text))
+        self.assertEqual(files, {"skill-source/debugging/SKILL.md": "body\n"})
+
+    def test_rejects_truncated_reply(self):
+        with self.assertRaises(ValueError):
+            import_skill.parse_text("<<<FILE: skill-source/debugging/SKILL.md>>>\nbody\n")
+
+    def test_rejects_unsafe_or_unknown_paths(self):
+        for path in ("../x.md", "skill-source/../x.md", "skill-source/unknown/SKILL.md",
+                     "skill-source/debugging/references/extra.md",
+                     "skill-source/debugging/run.sh"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                import_skill.resolve([(path, "x")])
+
+
+if __name__ == "__main__":
+    unittest.main()
