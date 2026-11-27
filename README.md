@@ -1,0 +1,186 @@
+# RelayCrew: Multi-Agent Software Delivery Framework for AI Coding Tools
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](https://www.python.org/)
+[![Multi-Agent: 7 Specialists](https://img.shields.io/badge/Agents-7%20Specialists-purple.svg)](#team)
+[![Skills: 19 Complete](https://img.shields.io/badge/Skills-19%20%7C%20112%20References-orange.svg)](#skills)
+[![Platforms: OpenCode | Claude Code | Antigravity](https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Antigravity-teal.svg)](#platform-support)
+
+**RelayCrew** is a production-grade, platform-neutral multi-agent software engineering framework. Instead of asking one generalist LLM to architect, implement, review, test, and approve its own code, RelayCrew coordinates a **disciplined 7-agent software delivery team** using baton-pass handoffs, mandatory approval gates, quality gates, and automated documentation sync.
+
+The framework compiles from one neutral source of truth into native configurations for **OpenCode V2**, **Claude Code**, and **Antigravity**.
+
+---
+
+## Why RelayCrew?
+
+Single-agent AI coding tools frequently hallucinate, introduce undetected security flaws, or regress existing features when working on medium-to-large codebases. RelayCrew applies battle-tested software engineering discipline:
+
+- **True Separation of Concerns:** 7 distinct agent roles. The agent writing code never reviews or audits its own code.
+- **19 Production Engineering Skills & 112 References:** Pre-built, version-checked guidelines covering system architecture, TDD, security auditing, database indexing, API contracts, and clean code.
+- **Evidence-Based Quality Gates:** Tasks only close when tests pass and verifiable command evidence is recorded.
+- **Cross-Platform Interoperability:** Build your agent team once and run it across OpenCode, Claude Code, and Antigravity without vendor lock-in.
+- **Human-in-the-Loop Safety:** Mandatory approval gates guard pushes, merges, deployments, database migrations, secrets, and dependency additions.
+
+---
+
+## Team
+
+| Agent | Responsibility | Writes | Tool Permissions |
+|---|---|---|---|
+| **orchestrator** | Triages requests, delegates to specialists, tracks status, enforces quality gates | Task files, `docs/TASKS.md`, `docs/MEMORY.md` | Coordinator |
+| **architect** | Requirements elicitation, system architecture, data models, API contracts, ADRs | Spec docs (`docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DB.md`, `docs/API-CONTRACTS.md`), ADRs | Read-only to source code |
+| **implementer** | Feature code, bug fixes with known cause, refactoring, delivery configs | Application source, README, CHANGELOG | Full code authoring |
+| **tester** | Independent verification, automated unit/integration/E2E test suites, Playwright | Test files (`tests/*`, `e2e/*`, `*.spec.*`) | Tests & browser sandbox |
+| **reviewer** | Quality, maintainability, architectural fit, and baseline security inspection | *Nothing (Read-only)* | Read-only code inspection |
+| **security-auditor** | Deep audit of high-risk changes (auth, secrets, migrations, data flows, crypto) | *Nothing (Read-only)* | Read-only security audit |
+| **debugger** | Root-cause analysis, bug reproduction, and isolation without editing source | *Nothing (Read-only)* | Diagnostic logs & reproduction |
+
+> **Note for Claude Code and Antigravity:** The main interactive session acts as the coordinator following `AGENTS.md`, delegating directly to the specialist subagents. In OpenCode V2, `orchestrator` operates as the primary agent.
+
+---
+
+## Workflow & Baton Handoffs
+
+```
+User Request
+     │
+     ▼
+[ Triage & Classification ]
+     │
+     ├───────────────┬────────────────────────┐
+     ▼               ▼                        ▼
+ (Trivial)       (Standard)               (Complex)
+Implementer          │                 System Architecture
+     │               ▼                        │
+     │       Architect (Plan & Specs)         ▼
+     │               │                 User Approves Plan
+     │               ▼                        │
+     └──────► Implementer (Code) ◄────────────┘
+                     │
+                     ▼
+             Tester (Independent Tests)
+                     │
+                     ▼
+             Reviewer (Quality & Architecture)
+                     │
+                     ├─► Security-Auditor (Mandatory for High-Risk)
+                     │
+                     ▼
+          [ Documentation Sync ]
+                     │
+                     ▼
+         Done (With Verifiable Evidence)
+```
+
+- **Task Files:** Persistent execution context lives in `.agents/tasks/<slug>.md`.
+- **Documentation Sync:** `docs/` and changelogs automatically synchronize after every completed task.
+- **Research Rules:** Specialists must verify version-specific documentation using `context7` and real-world usage patterns via `gh_grep`.
+
+---
+
+## Quick Start: Inject RelayCrew into Any Project
+
+### Prerequisites
+- Python 3.10+
+- Git
+
+### Installation
+Clone RelayCrew and install its validation dependencies:
+```bash
+git clone https://github.com/Wolfrahh-Wolf/RelayCrew.git
+cd RelayCrew
+pip install -r requirements.txt
+```
+
+### Injecting RelayCrew into Any Target Project
+Run `scripts/sync.py` targeting your project directory:
+
+```bash
+# 1. Preview changes (dry-run, writes nothing)
+python scripts/sync.py path/to/your-project --check
+
+# 2. Inject RelayCrew into the project
+python scripts/sync.py path/to/your-project
+```
+
+### `sync.py` Options
+
+| Flag | Description | Example |
+|---|---|---|
+| *(positional)* `project` | Path to the target project directory | `python scripts/sync.py ../my-web-app` |
+| `--check` | Dry-run mode: inspect which files would be created without making changes | `python scripts/sync.py ../my-web-app --check` |
+| `--targets` | Comma-separated target platforms (`opencode`, `claude`, `antigravity`). Defaults to all three. | `python scripts/sync.py ../my-web-app --targets claude,antigravity` |
+| `--force` | Overwrite generated files that were modified by hand | `python scripts/sync.py ../my-web-app --force` |
+| `--no-templates` | Install agents and skills only; skip scaffold templates in `docs/` | `python scripts/sync.py ../my-web-app --no-templates` |
+
+> **Safety Guarantee:** `sync.py` tracks installed files via `.agents/relaycrew-manifest.json`. It will **never** overwrite your existing source code or modified files without the explicit `--force` flag.
+
+---
+
+## Onboarding a Project
+
+Once injected:
+1. Open your project in your preferred tool (**OpenCode**, **Claude Code**, or **Antigravity**).
+2. Prompt the coordinator:
+   > *"Please onboard this repository and fill in the placeholders in `AGENTS.md`."*
+3. The agents will inspect your stack, package files, and test commands to bootstrap `docs/` and lock in project-specific conventions.
+
+---
+
+## Skills
+
+RelayCrew includes **19 production skills** with **112 references** located in `skill-source/`:
+
+| Domain | Skills |
+|---|---|
+| **Architecture & Planning** | `requirements-engineering`, `product-technical-planning`, `system-architecture`, `technical-research` |
+| **Software Engineering** | `frontend-engineering`, `backend-engineering`, `database-engineering`, `languages-clean-code`, `api-engineering` |
+| **Testing & Quality** | `testing-strategy`, `test-driven-development`, `code-review` |
+| **Troubleshooting & Security** | `debugging`, `security-engineering` |
+| **Delivery & Operations** | `git-version-control`, `devops-deployment`, `technical-documentation`, `sdlc-workflows`, `project-memory` |
+
+All skills strictly conform to the RelayCrew skill specification and pass automated validation via `python scripts/validate.py --require-all`.
+
+---
+
+## Platform Support
+
+| Platform | Generated Assets | Permissions & Isolation |
+|---|---|---|
+| **OpenCode V2** | `.opencode/agents/`, `opencode.jsonc` | Granular action- and path-level sandboxes (subagent mode). |
+| **Claude Code** | `.claude/agents/`, `.claude/skills/`, `.mcp.json` | Native Claude subagents and skill directories. |
+| **Antigravity** | `.agents/agents/`, `.agents/skills/`, `.agents/mcp_config.json` | Cross-compatible subagent tooling and context management. |
+
+---
+
+## Repository Structure
+
+```
+agent-source/         Neutral agent definitions (single source of truth)
+agent_map.yaml        Platform frontmatter, tool bindings, and permission sets
+catalogue.yaml        Skills, scopes, and reference ownership catalogue
+skill-source/         Production-grade generated skills and reference guides
+templates/project/    Project templates installed by sync.py (AGENTS.md, docs/, etc.)
+prompts/              Skill authoring briefs and reproducible prompt definitions
+scripts/              Core tooling: sync.py, validate.py, build_prompts.py, import_skill.py
+tests/                Automated test suite (permissions, rendering, sync, imports)
+```
+
+---
+
+## Contributing
+
+Contributions are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request. Make sure all checks pass:
+```bash
+python scripts/validate.py --require-all
+python -m unittest tests/test_framework.py
+```
+
+## Security
+
+Please review [SECURITY.md](SECURITY.md) before deploying RelayCrew on untrusted code or environments with live credentials.
+
+## License
+
+[MIT](LICENSE)
