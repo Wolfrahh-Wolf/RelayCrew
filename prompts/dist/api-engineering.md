@@ -77,6 +77,8 @@ Specifications describe intent. If code and a specification disagree, report it 
 | Complex | Cross-cutting, ambiguous, migration, new component | explore, architect, user approves plan, implementer, tester, reviewer | Yes |
 | Unclear failure | Cause unknown | debugger, implementer, tester, reviewer | Yes |
 
+All code, test, and configuration edits—including `Trivial` tasks and approved `AGENTS.md` updates—must be implemented by `implementer` (or `tester` for tests), never by `orchestrator`.
+
 **High risk:** authentication, authorization, sessions, payments, personal or sensitive data, cryptography, secrets, file upload, new external input surfaces, dependencies, database migrations, infrastructure, CI/CD or deployment. A high-risk change is at least Standard and requires **security-auditor** as well as reviewer. The two review independently and may run in parallel.
 
 ## Workflow
