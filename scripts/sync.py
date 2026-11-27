@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Install RelayCrew agents, skills and templates into a project.
+
+    python scripts/sync.py path/to/project
+    python scripts/sync.py path/to/project --targets opencode
+    python scripts/sync.py path/to/project --check
+
+Generated files are tracked in .agents/relaycrew-manifest.json. A generated file
+that was edited by hand is never overwritten or deleted without --force.
+Project templates are created only when missing and are never overwritten.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from common import (ROOT, SKILL_SOURCE, TARGETS, TEMPLATES, load_agent_map,
+                    load_catalogue, render_agent)
+
+MANIFEST = ".agents/relaycrew-manifest.json"
+RULE_FILES = {"AGENTS.md", "CLAUDE.md", "opencode.jsonc", ".mcp.json", ".claude/settings.json",
+              ".agents/mcp_config.json"}
+AGENT_DIRS = {"opencode": ".opencode/agents", "claude": ".claude/agents",
+              "antigravity": ".agents/agents"}
+TARGET_TEMPLATES = {"opencode": ["opencode.jsonc"],
+                    "claude": ["CLAUDE.md", ".mcp.json", ".claude/settings.json"],
+                    "antigravity": [".agents/mcp_config.json"]}
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def safe_path(project: Path, relative: str) -> Path:
+    """Resolve a project-relative path, refusing anything that escapes it."""
+    destination = project / relative
+    resolved = destination.resolve()
+    if resolved != project and project not in resolved.parents:
+        raise SystemExit(f"error: {relative} resolves outside the project: {resolved}")
+    return destination
+
+
+def desired_files(targets: list) -> tuple:
+    config = load_agent_map()
+    files: dict = {}
+    for name, agent in config["agents"].items():
+        for target in targets:
+            if target in agent.get("targets", TARGETS):
+                path = f"{AGENT_DIRS[target]}/{name}.md"
+                files[path] = (target, render_agent(config, name, target).encode("utf-8"))
+
+    skill_dirs = []
+    if {"opencode", "antigravity"} & set(targets):
+        skill_dirs.append((".agents/skills", "shared"))
+    if "claude" in targets:
+        skill_dirs.append((".claude/skills", "claude"))
+
+    missing = []
+    for skill in load_catalogue()["skills"]:
+        source = SKILL_SOURCE / skill["id"]
+        if not (source / "SKILL.md").is_file():
+            missing.append(skill["id"])
+            continue
+        for item in sorted(source.rglob("*.md")):
+            if item.is_symlink():
+                raise SystemExit(f"error: symlink in skill-source: {item}")
+            relative = item.relative_to(source).as_posix()
+            for directory, owner in skill_dirs:
+                files[f"{directory}/{skill['id']}/{relative}"] = (owner, item.read_bytes())
+    return files, missing
+
+
+def owners_for(targets: list) -> set:
+    owners = set(targets)
+    if {"opencode", "antigravity"} & set(targets):
+        owners.add("shared")
+    return owners
+
+
+def load_manifest(project: Path) -> dict:
+    path = safe_path(project, MANIFEST)
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))["files"]
+
+
+def template_paths(targets: list) -> list:
+    target_specific = {p for paths in TARGET_TEMPLATES.values() for p in paths}
+    shared = [p.relative_to(TEMPLATES).as_posix() for p in TEMPLATES.rglob("*") if p.is_file()]
+    wanted = [p for p in shared if p not in target_specific]
+    for target in targets:
+        wanted.extend(TARGET_TEMPLATES[target])
+    return sorted(wanted)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("project", type=Path)
+    parser.add_argument("--targets", default=",".join(TARGETS),
+                        help="comma separated: opencode,claude,antigravity")
+    parser.add_argument("--check", action="store_true", help="report differences, write nothing")
+    parser.add_argument("--force", action="store_true", help="overwrite locally edited generated files")
+    parser.add_argument("--no-templates", action="store_true", help="do not create missing project files")
+    args = parser.parse_args(argv)
+
+    targets = [t.strip() for t in args.targets.split(",") if t.strip()]
+    unknown = set(targets) - set(TARGETS)
+    if not targets or unknown:
+        parser.error(f"invalid targets: {', '.join(sorted(unknown)) or '(none)'}")
+    project = args.project.resolve()
+    if project == ROOT or ROOT in project.parents:
+        parser.error("choose a project outside the RelayCrew repository")
+    if not project.is_dir():
+        parser.error(f"project directory does not exist: {project}")
+
+    files, missing = desired_files(targets)
+    manifest = load_manifest(project)
+    changes, conflicts = [], []
+    updated = dict(manifest)
+
+    for relative, (owner, data) in sorted(files.items()):
+        destination = safe_path(project, relative)
+        new_hash = digest(data)
+        if destination.exists():
+            current = digest(destination.read_bytes())
+            if current == new_hash:
+                updated[relative] = {"owner": owner, "hash": new_hash}
+                continue
+            if manifest.get(relative, {}).get("hash") != current and not args.force:
+                conflicts.append(relative)
+                continue
+            changes.append(("update", relative))
+        else:
+            changes.append(("create", relative))
+        if not args.check:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(data)
+        updated[relative] = {"owner": owner, "hash": new_hash}
+
+    owners = owners_for(targets)
+    for relative, entry in sorted(manifest.items()):
+        if relative in files or entry["owner"] not in owners:
+            continue
+        destination = safe_path(project, relative)
+        if destination.exists():
+            if digest(destination.read_bytes()) != entry["hash"] and not args.force:
+                conflicts.append(relative)
+                continue
+            changes.append(("remove", relative))
+            if not args.check:
+                destination.unlink()
+        updated.pop(relative, None)
+
+    if not args.no_templates:
+        for relative in template_paths(targets):
+            destination = safe_path(project, relative)
+            if destination.exists():
+                if (relative in RULE_FILES
+                        and digest(destination.read_bytes()) != digest((TEMPLATES / relative).read_bytes())):
+                    print(f"note: kept existing {relative}; compare it with templates/project/{relative}")
+                continue
+            if relative == "opencode.jsonc" and (project / "opencode.json").exists():
+                print("note: opencode.json exists; merge templates/project/opencode.jsonc by hand")
+                continue
+            changes.append(("template", relative))
+            if not args.check:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes((TEMPLATES / relative).read_bytes())
+
+    if not args.check:
+        path = safe_path(project, MANIFEST)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"files": dict(sorted(updated.items()))}, indent=2) + "\n",
+                        encoding="utf-8", newline="\n")
+
+    for kind, relative in changes:
+        print(f"{'would ' if args.check else ''}{kind}: {relative}")
+    for relative in conflicts:
+        print(f"conflict (edited locally or not created by RelayCrew): {relative}", file=sys.stderr)
+    if missing:
+        print(f"note: {len(missing)} skills not yet in skill-source: {', '.join(missing)}")
+    print(f"{len(changes)} change(s), {len(conflicts)} conflict(s)")
+    if conflicts or (args.check and changes):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
