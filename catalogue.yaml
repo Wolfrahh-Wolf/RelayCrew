@@ -1,0 +1,332 @@
+# Single source of truth for skills. Prompts are generated from this file and
+# skill-source/ is validated against it. Edit here, then run:
+#   python scripts/build_prompts.py && python scripts/validate.py
+version: 1
+
+skills:
+  - id: requirements-engineering
+    group: Architecture & Planning
+    agents: [architect]
+    description: "Use when eliciting, writing or checking requirements: functional and non-functional needs, constraints, ambiguity and testable acceptance criteria."
+    purpose: Turn vague requests into unambiguous, testable, traceable requirements.
+    excludes:
+      - "PRD structure, user stories, task breakdown, estimates: product-technical-planning"
+      - "Solution design: system-architecture"
+    research: ["Current guidance on writing testable requirements (ISO/IEC/IEEE 29148 concepts)"]
+    references:
+      requirement-elicitation: "Question techniques, stakeholders, assumptions, ambiguity detection, conflict resolution."
+      functional-nonfunctional-requirements: "Classifying requirements; measurable quality attributes with targets and verification methods."
+      acceptance-criteria: "Observable criteria, Given/When/Then, edge and negative cases, definition of done for a requirement."
+
+  - id: product-technical-planning
+    group: Architecture & Planning
+    agents: [architect]
+    description: "Use when writing a PRD or user stories, slicing work into tasks, sequencing dependencies or estimating effort and risk."
+    purpose: Convert agreed requirements into a deliverable, sequenced plan.
+    excludes:
+      - "Eliciting requirements and acceptance criteria rules: requirements-engineering"
+      - "Technology choice: technical-research"
+    research: ["Story slicing and estimation practices"]
+    references:
+      prd: "Structure and upkeep of docs/PRD.md; goals, non-goals, success measures."
+      user-stories: "Story format, INVEST, vertical slicing, splitting patterns."
+      task-breakdown: "Decomposition into independently verifiable tasks, dependencies, sequencing, task file plan sections."
+      estimation: "Relative sizing, ranges, uncertainty, risks, spikes."
+
+  - id: system-architecture
+    group: Architecture & Planning
+    agents: [architect]
+    description: "Use when designing or changing system structure, component boundaries, data flow, scalability or design patterns, or when recording an architecture decision."
+    purpose: Produce the simplest design that meets the quality attributes, with trade-offs recorded.
+    excludes:
+      - "API shapes: api-engineering"
+      - "Schema design: database-engineering"
+      - "Writing ARCHITECTURE.md prose conventions: technical-documentation"
+      - "Threat modelling: security-engineering"
+    research: ["Architecture decision record formats", "Resilience patterns in the project stack"]
+    references:
+      architecture-patterns: "Layered, modular monolith, hexagonal, event-driven, microservices; when each fits and fails."
+      system-design: "Method: constraints, boundaries, interfaces, data flow, failure modes, trade-off analysis."
+      scalability: "Capacity estimates, statelessness, partitioning, replication, queues, load balancing, resilience."
+      design-patterns: "Practical creational, structural and behavioural patterns, and over-engineering warnings."
+      adr: "When to write an ADR, docs/adr/ numbering, template, status and supersession."
+
+  - id: technical-research
+    group: Architecture & Planning
+    agents: [architect, debugger, implementer]
+    description: "Use when evaluating a technology, checking documentation or real-world usage with context7 and gh_grep, judging sources or testing feasibility."
+    purpose: Answer technical questions with current, verifiable evidence.
+    excludes:
+      - "Dependency upkeep and lockfiles: languages-clean-code"
+      - "Vulnerability assessment of dependencies: security-engineering"
+    research: ["context7 tool usage (resolve library, then query docs)", "gh_grep literal and regex search parameters"]
+    references:
+      technology-evaluation: "Criteria, weighted comparison, maturity, maintenance, licence, exit cost, recommendation format."
+      documentation-research: "Finding official, version-matched documentation; changelogs and migration guides; citing."
+      feasibility-analysis: "Spikes, time boxes, proof of concept rules, go or no-go evidence."
+      source-evaluation: "Ranking sources, recency, conflicts, labelling unverified claims, prompt-injection caution."
+      context7: "How to query context7: resolving a library, narrow queries, version pinning, fallbacks, what never to send."
+      gh-grep: "How to search gh_grep: literal code patterns, language and repository filters, regex, judging quality, licences."
+
+  - id: frontend-engineering
+    group: Software Engineering
+    agents: [implementer, reviewer, debugger]
+    description: "Use when building, reviewing or debugging web UI: React, Next.js, state management, accessibility, frontend performance and UI/UX behaviour."
+    purpose: Build accessible, fast, maintainable user interfaces that match docs/DESIGN.md.
+    excludes:
+      - "JavaScript and TypeScript language rules: languages-clean-code"
+      - "UI tests and Playwright: testing-strategy"
+    research: ["react", "next.js", "WCAG 2.2 success criteria", "Core Web Vitals"]
+    references:
+      react: "Components, hooks, effects, rendering model, forms, error boundaries, common mistakes."
+      nextjs: "App Router, server and client components, data fetching, caching, mutations, routing, deployment concerns."
+      state-management: "Local, shared, server and URL state; choosing and avoiding duplicated state."
+      accessibility: "Semantics, keyboard, focus, ARIA limits, contrast, forms, WCAG checks."
+      frontend-performance: "Core Web Vitals, bundle size, loading strategy, rendering cost, measurement first."
+      ui-ux: "Interaction states, responsive layout, feedback, design tokens, consistency with DESIGN.md."
+
+  - id: backend-engineering
+    group: Software Engineering
+    agents: [implementer, reviewer, debugger]
+    description: "Use when building, reviewing or debugging server code: Node.js, Express, Python backends, authentication, authorization, errors, caching and performance."
+    purpose: Build correct, secure, observable server-side behaviour.
+    excludes:
+      - "API contract design: api-engineering"
+      - "Schema and queries: database-engineering"
+      - "Auditing auth for vulnerabilities: security-engineering"
+    research: ["express", "flask", "fastapi", "node.js"]
+    references:
+      nodejs: "Runtime model, event loop, async errors, streams, processes, graceful shutdown, configuration."
+      express: "Current major version routing, middleware order, async error handling, project layout, hardening hooks."
+      python-backend: "Flask and FastAPI structure, dependency handling, WSGI/ASGI, validation, async pitfalls."
+      authentication: "Implementing sessions, tokens, password storage, OAuth/OIDC flows, using vetted libraries."
+      authorization: "Implementing RBAC and ABAC, object-level checks, deny by default, tenancy."
+      error-handling: "Error taxonomy, boundaries, mapping to responses, retries, timeouts, safe messages."
+      caching: "Cache layers, keys, TTL, invalidation, stampedes, what must not be cached."
+      backend-performance: "Profiling, concurrency, pooling, N+1, backpressure, load testing."
+
+  - id: database-engineering
+    group: Software Engineering
+    agents: [architect, implementer, reviewer, debugger]
+    description: "Use when designing, querying, indexing or migrating data: relational design, SQL, PostgreSQL, MongoDB, ORMs, transactions and query optimisation."
+    purpose: Keep data correct, performant and safely changeable.
+    excludes:
+      - "Application-level caching: backend-engineering"
+      - "Database access control audit: security-engineering"
+    research: ["postgresql", "mongodb", "prisma", "sqlalchemy"]
+    references:
+      relational-design: "Entities, keys, normalisation, constraints, relationships, deliberate denormalisation."
+      sql: "Joins, aggregation, CTEs, window functions, NULL semantics, parameterised queries."
+      postgresql: "Types, constraints, roles, extensions, locking behaviour, vacuum, operational checks."
+      mongodb: "Document modelling, embedding versus referencing, aggregation, consistency settings."
+      orms: "Prisma and SQLAlchemy patterns, loading strategies, raw SQL escape hatches, pitfalls."
+      indexing: "Index types, composite order, partial and covering indexes, write cost."
+      query-optimization: "Reading EXPLAIN output, statistics, rewriting queries, measuring."
+      transactions: "ACID, isolation levels, anomalies, locking, retries, idempotency."
+      migrations: "Expand and contract, zero-downtime changes, backfills, rollback, testing on realistic data."
+
+  - id: languages-clean-code
+    group: Software Engineering
+    agents: [implementer, reviewer]
+    description: "Use when writing or reviewing code in JavaScript, TypeScript, Python, Java or C++, applying SOLID, refactoring or managing dependencies."
+    purpose: Produce idiomatic, readable, maintainable code that follows project conventions.
+    excludes:
+      - "Framework usage: frontend-engineering or backend-engineering"
+      - "Large multi-module refactoring procedure: sdlc-workflows"
+      - "Test code design: test-driven-development"
+    research: ["typescript", "python typing", "java current LTS", "C++ Core Guidelines"]
+    references:
+      javascript: "Modern language, modules, async, equality and coercion traps, error handling."
+      typescript: "Strictness, narrowing, generics, unknown over any, runtime validation boundaries, tsconfig."
+      python: "Idioms, typing, packaging, virtual environments, async, common traps."
+      java: "Modern Java features, collections, concurrency, exceptions, build tools."
+      cpp: "Modern C++, ownership and RAII, memory safety, concurrency, CMake, sanitizers."
+      solid: "SOLID with concrete examples and when not to apply it; naming and cohesion."
+      refactoring: "Code smells and small behaviour-preserving techniques."
+      dependency-management: "Choosing, pinning, lockfiles, upgrades, removal, licence checks."
+
+  - id: api-engineering
+    group: Software Engineering
+    agents: [architect, implementer, reviewer, security-auditor]
+    description: "Use when designing, documenting or changing APIs: REST, GraphQL, OpenAPI contracts, versioning, validation, pagination and rate limiting."
+    purpose: Design consistent, compatible, well-specified interfaces.
+    excludes:
+      - "Server implementation: backend-engineering"
+      - "Human-facing API guides: technical-documentation"
+      - "API attack testing: security-engineering"
+    research: ["OpenAPI specification current version", "RFC 9110 HTTP semantics", "RFC 9457 problem details", "graphql"]
+    references:
+      rest: "Resource modelling, methods, status codes, idempotency, pagination, filtering, error format."
+      graphql: "Schema design, resolvers, N+1, pagination, errors, query cost limits, evolution."
+      api-contracts: "Contract-first process and docs/API-CONTRACTS.md; consumers, compatibility, contract tests."
+      openapi: "Writing and validating OpenAPI documents, reuse, examples, code generation."
+      versioning: "Breaking change rules, strategies, deprecation and sunset."
+      validation: "Schema validation at boundaries, allow lists, coercion, error reporting."
+      rate-limiting: "Algorithms, keys, headers, distributed limits, client backoff."
+
+  - id: testing-strategy
+    group: Testing & Validation
+    agents: [tester, reviewer]
+    description: "Use when planning, writing or running tests: unit, integration, end-to-end, Playwright, regression and coverage."
+    purpose: Give the cheapest reliable evidence that behaviour meets acceptance criteria.
+    excludes:
+      - "Test-first cycle, test doubles and fixtures: test-driven-development"
+      - "Security testing: security-engineering"
+    research: ["playwright", "jest or vitest", "pytest"]
+    references:
+      test-pyramid: "Level selection, risk-based allocation, anti-patterns."
+      unit-testing: "Scope, structure, naming, determinism, boundaries and error paths."
+      integration-testing: "Real dependencies, containers, databases, contracts, isolation and cleanup."
+      e2e-testing: "Critical journeys, environments, test data, flakiness control."
+      playwright: "Locators, assertions, fixtures, auth state, traces, CI, using the Playwright MCP against local or test environments only."
+      regression-testing: "Reproduce before fix, selection, suite upkeep, quarantine rules."
+      test-coverage: "Meaning and limits of coverage, branch coverage, thresholds, gap analysis."
+
+  - id: test-driven-development
+    group: Testing & Validation
+    agents: [tester, implementer]
+    description: "Use when working test-first, designing test cases, or creating mocks, stubs, fakes and fixtures."
+    purpose: Drive design through small failing tests and keep test code maintainable.
+    excludes:
+      - "Test levels, coverage and tooling for end-to-end tests: testing-strategy"
+    research: ["Mocking APIs of the project's test framework"]
+    references:
+      red-green-refactor: "The cycle itself: rules, step size, examples, common violations."
+      tdd-workflow: "Applying TDD to features and bugs across the tester and implementer handoff."
+      test-design: "Equivalence classes, boundaries, state transitions, decision tables, property-based tests."
+      mocking-fixtures: "Doubles taxonomy, what not to mock, fixtures, factories, clocks and randomness."
+
+  - id: code-review
+    group: Code Quality
+    agents: [reviewer]
+    description: "Use when reviewing a change for correctness, maintainability, performance, architecture fit and baseline security, and reporting findings by severity."
+    purpose: Find real defects and report them with evidence, without editing the code.
+    excludes:
+      - "In-depth security audit: security-engineering"
+      - "Performance tuning technique: the relevant engineering skill"
+    research: ["Documented behaviour of APIs used in the diff"]
+    references:
+      correctness: "Logic, edge cases, concurrency, error paths, data integrity, requirement match."
+      maintainability: "Readability, complexity, duplication, naming, test quality."
+      performance-review: "Review lens for hot paths, queries, memory and network cost."
+      architecture-review: "Boundaries, coupling, consistency with ARCHITECTURE.md and ADRs."
+      review-checklist: "Ordered checklist including baseline security, severity rules and the finding format."
+
+  - id: debugging
+    group: Debugging & Troubleshooting
+    agents: [debugger]
+    description: "Use when a bug, crash, failing test or unexplained behaviour needs reproduction, isolation and root-cause analysis."
+    purpose: Prove the root cause with evidence before any fix is proposed.
+    excludes:
+      - "End-to-end bug delivery procedure: sdlc-workflows"
+      - "Production monitoring setup: devops-deployment"
+    research: ["Exact error messages in gh_grep", "Known issues for the library version in context7"]
+    references:
+      bug-reproduction: "Minimal reproduction, environment capture, intermittent failures."
+      fault-isolation: "Hypotheses, bisection, git bisect, differential testing."
+      logging-tracing: "Using logs, traces and debuggers without leaking data; proposing temporary instrumentation for the implementer, since the debugger edits no source."
+      root-cause-analysis: "Causal chains, five whys limits, distinguishing trigger, cause and contributing factor."
+      regression-prevention: "Failing test, guard rails, follow-ups and a short post-fix record."
+
+  - id: security-engineering
+    group: Security Engineering
+    agents: [security-auditor, architect, reviewer]
+    description: "Use when threat modelling or auditing security: OWASP, authentication, authorization, APIs, data protection, secrets, dependencies and infrastructure."
+    purpose: Identify and evidence exploitable risk and give actionable, defensive remediation.
+    excludes:
+      - "Implementing auth features: backend-engineering"
+      - "General code review: code-review"
+    safety: "Defensive content only. No exploit code, attack payload collections or steps for attacking systems the user does not own."
+    research: ["OWASP Top 10 current edition", "OWASP ASVS", "OWASP API Security Top 10", "Cheat sheets for the project stack"]
+    references:
+      threat-modelling: "Data flows, trust boundaries, STRIDE, ranking, mitigations."
+      owasp-top-10: "Current edition: each category with detection questions and defences."
+      application-security: "Input handling, output encoding, injection, CSRF, SSRF, file upload, secure defaults."
+      api-security: "Object and function level authorization, mass assignment, resource limits, inventory."
+      authentication-security: "Audit checks for passwords, MFA, sessions, tokens, recovery flows."
+      authorization-security: "Audit checks for access control, privilege escalation, tenancy isolation."
+      data-protection: "Classification, encryption in transit and at rest, minimisation, retention, logging."
+      secrets-management: "Storage, rotation, scanning, response to exposure."
+      dependency-security: "Auditing tools, advisories, reachability, supply chain, pinning, provenance."
+      infrastructure-security: "Containers, CI/CD permissions, network exposure, cloud configuration, least privilege."
+      audit-reporting: "Scope, severity scale (critical, high, medium, low), evidence, finding and report templates."
+
+  - id: git-version-control
+    group: Delivery & Project Operations
+    agents: [implementer, debugger]
+    description: "Use for branching, commits, merges, rebases, pull requests and GitHub work through the gh CLI, including from PowerShell."
+    purpose: Keep history clean and make every remote write deliberate and approved.
+    excludes:
+      - "CI pipelines: devops-deployment"
+      - "Changelog writing: technical-documentation"
+    research: ["git", "GitHub CLI manual"]
+    references:
+      branching: "Trunk-based and feature branching, naming, protection."
+      conventional-commits: "Specification, types, scopes, breaking changes, examples."
+      merge-rebase: "Choosing, conflict resolution, safe recovery, force-push rules."
+      pull-requests: "Size, description template, review handling, merge strategy."
+      github-cli: "gh commands for PRs, issues, runs and releases; read versus write commands; PowerShell quoting."
+
+  - id: devops-deployment
+    group: Delivery & Project Operations
+    agents: [implementer, security-auditor, debugger]
+    description: "Use when containerising, configuring CI/CD, managing environments, deploying, releasing, rolling back or monitoring."
+    purpose: Ship repeatably, observably and reversibly, with explicit user approval.
+    excludes:
+      - "Security audit of infrastructure: security-engineering"
+      - "Commit conventions: git-version-control"
+    research: ["docker", "docker compose", "github actions", "docs of the hosting provider in use"]
+    references:
+      docker: "Dockerfiles, multi-stage builds, caching, non-root, image size and scanning."
+      docker-compose: "Services, health checks, volumes, networks, profiles, local versus production."
+      ci-cd: "Pipelines, GitHub Actions, caching, permissions, secrets, gates."
+      hosting: "Choosing and configuring static, container, platform and VM hosting."
+      environment-management: "Configuration, environment variables, parity, secrets injection."
+      release-management: "Semantic versioning, tags, release notes, pre-release checks, release workflow."
+      rollback: "Strategies, database considerations, triggers, rehearsal, verification."
+      monitoring: "Health checks, logs, metrics, traces, alerts, post-deploy verification."
+
+  - id: technical-documentation
+    group: Delivery & Project Operations
+    agents: [implementer, architect]
+    description: "Use when writing or syncing README, API docs, architecture docs or the changelog, and after every successful task to keep docs current."
+    purpose: Keep documentation accurate, concise and owned.
+    excludes:
+      - "ADR rules: system-architecture"
+      - "PRD content: product-technical-planning"
+      - "TASKS.md and MEMORY.md: project-memory"
+    research: ["Keep a Changelog", "Diataxis documentation framework"]
+    references:
+      readme: "Structure, quick start, verification of every command."
+      api-documentation: "Reference and guides, examples, keeping docs in step with the contract."
+      architecture-documentation: "Writing ARCHITECTURE.md, DB.md and DESIGN.md; diagrams as code."
+      changelog: "Entry style, categories, release sections, breaking changes."
+      docs-sync: "The AGENTS.md documentation sync procedure: file ownership, impact mapping, per-file result table."
+
+  - id: sdlc-workflows
+    group: Delivery & Project Operations
+    agents: [orchestrator, implementer]
+    description: "Use for end-to-end procedures: feature development, bug fixing, onboarding an existing project and large codebase refactoring."
+    purpose: Provide step-by-step playbooks that coordinate the other skills without repeating them.
+    excludes:
+      - "Handoff, verification, approvals, triage: these are rules in AGENTS.md; link, never restate differently"
+      - "Techniques owned by other skills: name the skill instead"
+    research: ["Incremental delivery and strangler pattern practices"]
+    references:
+      feature-development: "From request to done, with stage inputs, outputs and exit checks."
+      bug-fixing: "Reproduce, diagnose, fix, add regression test, verify, document."
+      project-onboarding: "Discovering stack and commands, filling AGENTS.md placeholders, bootstrapping docs/ without inventing facts."
+      codebase-refactoring: "Safety net, incremental plan, checkpoints, rollback."
+
+  - id: project-memory
+    group: Delivery & Project Operations
+    agents: [orchestrator]
+    description: "Use when updating docs/MEMORY.md or docs/TASKS.md, resuming earlier work, or recording decisions, constraints and pitfalls."
+    purpose: Let any session or tool resume work accurately from small, trustworthy records.
+    excludes:
+      - "Task file template and handoff rules: AGENTS.md"
+      - "Other documentation: technical-documentation"
+    research: []
+    references:
+      memory-management: "What qualifies, entry format, size limit, pruning, correcting stale facts, never storing secrets."
+      task-tracking: "TASKS.md columns, IDs, status transitions, linking task files, resuming and closing."
