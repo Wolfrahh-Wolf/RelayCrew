@@ -1,0 +1,210 @@
+# Platform frontmatter for the neutral definitions in agent-source/.
+# OpenCode permissions are [action, resource, effect]. Order matters: the LAST
+# matching rule wins, so each list starts broad and narrows.
+version: 1
+
+permission_sets:
+  base:
+    - ["*", "*", deny]
+    - [read, "*", allow]
+    - [read, "*.env", deny]
+    - [read, "*.env.*", deny]
+    - [read, "*.env.example", allow]
+    - [glob, "*", allow]
+
+  specialist:
+    - [grep, "*", allow]
+    - [skill, "*", allow]
+    - [webfetch, "*", allow]
+    - [websearch, "*", allow]
+    - ["context7_*", "*", allow]
+    - ["gh_grep_*", "*", allow]
+    - [external_directory, "*", ask]
+
+  # OpenCode saves long tool output outside the project and reads it back.
+  # Must come after any broader external_directory rule.
+  tool_output:
+    - [external_directory, "~/.local/share/opencode/tool-output/*", allow]
+    - [external_directory, "~/.local/share/opencode/shell/*", allow]
+
+  browser:
+    - ["playwright_*", "*", allow]
+
+  shell_ask:
+    - [shell, "*", ask]
+
+  git_read:
+    - [shell, "git status *", allow]
+    - [shell, "git diff *", allow]
+    - [shell, "git log *", allow]
+    - [shell, "git show *", allow]
+    - [shell, "git blame *", allow]
+
+  gh_read:
+    - [shell, "gh pr view *", allow]
+    - [shell, "gh pr list *", allow]
+    - [shell, "gh pr diff *", allow]
+    - [shell, "gh pr checks *", allow]
+    - [shell, "gh issue view *", allow]
+    - [shell, "gh issue list *", allow]
+    - [shell, "gh run view *", allow]
+    - [shell, "gh run list *", allow]
+    - [shell, "gh repo view *", allow]
+
+  # These execute project code. Add or remove entries to match your stack.
+  test_run:
+    - [shell, "npm test *", allow]
+    - [shell, "npm run test *", allow]
+    - [shell, "npm run lint *", allow]
+    - [shell, "npm run build *", allow]
+    - [shell, "pnpm test *", allow]
+    - [shell, "pnpm run test *", allow]
+    - [shell, "pnpm run lint *", allow]
+    - [shell, "pnpm run build *", allow]
+    - [shell, "yarn test *", allow]
+    - [shell, "pytest *", allow]
+    - [shell, "python -m pytest *", allow]
+    - [shell, "mvn test *", allow]
+    - [shell, "gradle test *", allow]
+    - [shell, "ctest *", allow]
+
+agents:
+  orchestrator:
+    description: "Use this agent as the primary coordinator: triages requests, delegates to specialists, keeps task records and enforces quality, approval and documentation gates. Does not write code."
+    core_skills: [project-memory]
+    targets: [opencode]
+    opencode:
+      mode: primary
+      sets: [base, tool_output]
+      rules:
+        - [question, "*", allow]
+        - [edit, ".agents/tasks/*", allow]
+        - [edit, "docs/TASKS.md", allow]
+        - [edit, "docs/MEMORY.md", allow]
+        - [skill, "project-memory", allow]
+        - [skill, "sdlc-workflows", allow]
+        - [subagent, "architect", allow]
+        - [subagent, "implementer", allow]
+        - [subagent, "tester", allow]
+        - [subagent, "reviewer", allow]
+        - [subagent, "security-auditor", allow]
+        - [subagent, "debugger", allow]
+        - [subagent, "explore", allow]
+
+  architect:
+    description: "Use this agent when requirements, system design, data or API contracts, task breakdown, acceptance criteria or specification docs and ADRs are needed. Does not write production code."
+    core_skills: [system-architecture]
+    opencode:
+      mode: subagent
+      sets: [base, specialist, tool_output]
+      rules:
+        - [edit, "docs/PRD.md", allow]
+        - [edit, "docs/DESIGN.md", allow]
+        - [edit, "docs/ARCHITECTURE.md", allow]
+        - [edit, "docs/DB.md", allow]
+        - [edit, "docs/API-CONTRACTS.md", allow]
+        - [edit, "docs/adr/*", allow]
+        - [edit, ".agents/tasks/*", allow]
+    claude:
+      tools: [Read, Grep, Glob, Write, Edit, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
+    antigravity:
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, write_to_file, replace_file_content, multi_replace_file_content]
+
+  implementer:
+    description: "Use this agent when building features, fixing bugs with a known cause, refactoring, configuring delivery, or updating README and CHANGELOG."
+    core_skills: [languages-clean-code]
+    opencode:
+      mode: subagent
+      sets: [base, specialist, tool_output, shell_ask, git_read, gh_read, test_run]
+      rules:
+        - ["github_*", "*", ask]
+        - [edit, "*", allow]
+        - [edit, "docs/PRD.md", deny]
+        - [edit, "docs/DESIGN.md", deny]
+        - [edit, "docs/ARCHITECTURE.md", deny]
+        - [edit, "docs/DB.md", deny]
+        - [edit, "docs/API-CONTRACTS.md", deny]
+        - [edit, "docs/adr/*", deny]
+        - [edit, "docs/TASKS.md", deny]
+        - [edit, "docs/MEMORY.md", deny]
+        - [edit, ".agents/tasks/*", deny]
+        - [edit, "*AGENTS.md", ask]
+        - [edit, "*CLAUDE.md", ask]
+        - [edit, ".opencode/*", ask]
+        - [edit, "opencode.json*", ask]
+        - [edit, ".claude/*", ask]
+        - [edit, ".agents/agents/*", ask]
+        - [edit, ".agents/skills/*", ask]
+        - [edit, ".agents/mcp_config.json", ask]
+        - [edit, ".mcp.json", ask]
+        - [edit, ".github/workflows/*", ask]
+        - [edit, "*.env", ask]
+        - [edit, "*.env.*", ask]
+        - [edit, "*.env.example", allow]
+    claude:
+      tools: [Read, Grep, Glob, Write, Edit, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__github__*"]
+    antigravity:
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, write_to_file, replace_file_content, multi_replace_file_content, run_command]
+
+  tester:
+    description: "Use this agent when behaviour needs independent verification: writing and running tests, end-to-end checks, test-first work or regression coverage."
+    core_skills: [testing-strategy]
+    opencode:
+      mode: subagent
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, test_run]
+      rules:
+        - [edit, "tests/*", allow]
+        - [edit, "*/tests/*", allow]
+        - [edit, "test/*", allow]
+        - [edit, "*/test/*", allow]
+        - [edit, "__tests__/*", allow]
+        - [edit, "*/__tests__/*", allow]
+        - [edit, "e2e/*", allow]
+        - [edit, "*/e2e/*", allow]
+        - [edit, "*.test.*", allow]
+        - [edit, "*.spec.*", allow]
+        - [edit, "test_*.py", allow]
+        - [edit, "*/test_*.py", allow]
+        - [edit, "*_test.py", allow]
+        - [edit, "conftest.py", allow]
+        - [edit, "*/conftest.py", allow]
+    claude:
+      tools: [Read, Grep, Glob, Write, Edit, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__playwright__*"]
+    antigravity:
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, write_to_file, replace_file_content, multi_replace_file_content, run_command]
+
+  reviewer:
+    description: "Use this agent after changes are made to review correctness, maintainability, performance, architecture fit and baseline security. Read-only."
+    core_skills: [code-review]
+    opencode:
+      mode: subagent
+      sets: [base, specialist, tool_output, shell_ask, git_read, gh_read]
+      rules: []
+    claude:
+      tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
+    antigravity:
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, run_command]
+
+  security-auditor:
+    description: "Use this agent for high-risk changes: authentication, authorization, sensitive data, secrets, dependencies, migrations, infrastructure or deployment. Read-only independent audit."
+    core_skills: [security-engineering]
+    opencode:
+      mode: subagent
+      sets: [base, specialist, tool_output, shell_ask, git_read]
+      rules: []
+    claude:
+      tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
+    antigravity:
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, run_command]
+
+  debugger:
+    description: "Use this agent when a failure has an unknown cause, a fix has failed or behaviour is intermittent. Reproduces and proves root cause without editing source."
+    core_skills: [debugging]
+    opencode:
+      mode: subagent
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, test_run]
+      rules: []
+    claude:
+      tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__playwright__*"]
+    antigravity:
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, run_command]
