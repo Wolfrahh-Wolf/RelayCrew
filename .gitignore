@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+*.zip
+.DS_Store
+Thumbs.db
+dist-project/
+
+archive/
