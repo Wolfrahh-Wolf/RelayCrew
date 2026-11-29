@@ -43,14 +43,14 @@ def safe_path(project: Path, relative: str) -> Path:
     return destination
 
 
-def desired_files(targets: list) -> tuple:
+def desired_files(targets: list, mode: str = "strict") -> tuple:
     config = load_agent_map()
     files: dict = {}
     for name, agent in config["agents"].items():
         for target in targets:
             if target in agent.get("targets", TARGETS):
                 path = f"{AGENT_DIRS[target]}/{name}.md"
-                files[path] = (target, render_agent(config, name, target).encode("utf-8"))
+                files[path] = (target, render_agent(config, name, target, mode=mode).encode("utf-8"))
 
     skill_dirs = []
     if {"opencode", "antigravity"} & set(targets):
@@ -102,6 +102,8 @@ def main(argv=None) -> int:
     parser.add_argument("project", type=Path)
     parser.add_argument("--targets", default=",".join(TARGETS),
                         help="comma separated: opencode,claude,antigravity")
+    parser.add_argument("--mode", choices=["strict", "autonomous"], default="autonomous",
+                        help="permission mode: autonomous (auto-allow routine local shell/tests, ask on push/publish/external) or strict (ask on all shell outside whitelist)")
     parser.add_argument("--check", action="store_true", help="report differences, write nothing")
     parser.add_argument("--force", action="store_true", help="overwrite locally edited generated files")
     parser.add_argument("--no-templates", action="store_true", help="do not create missing project files")
@@ -117,7 +119,7 @@ def main(argv=None) -> int:
     if not project.is_dir():
         parser.error(f"project directory does not exist: {project}")
 
-    files, missing = desired_files(targets)
+    files, missing = desired_files(targets, mode=args.mode)
     manifest = load_manifest(project)
     changes, conflicts = [], []
     updated = dict(manifest)

@@ -33,6 +33,25 @@ permission_sets:
   shell_ask:
     - [shell, "*", ask]
 
+  shell_autonomous:
+    - [shell, "*", allow]
+    - [shell, "git push *", ask]
+    - [shell, "git merge *", ask]
+    - [shell, "git rebase *", ask]
+    - [shell, "git reset *", ask]
+    - [shell, "git clean *", ask]
+    - [shell, "gh pr create *", ask]
+    - [shell, "gh pr merge *", ask]
+    - [shell, "gh release *", ask]
+    - [shell, "gh workflow run *", ask]
+    - [shell, "docker push *", ask]
+    - [shell, "npm publish *", ask]
+    - [shell, "pnpm publish *", ask]
+    - [shell, "yarn publish *", ask]
+    - [shell, "terraform apply *", ask]
+    - [shell, "kubectl apply *", ask]
+    - [shell, "kubectl delete *", ask]
+
   git_read:
     - [shell, "git status *", allow]
     - [shell, "git diff *", allow]

@@ -33,21 +33,21 @@ def matches(pattern: str, value: str) -> bool:
     return re.fullmatch(expression, value, re.DOTALL) is not None
 
 
-def effect(agent: str, action: str, resource: str) -> str:
+def effect(agent: str, action: str, resource: str, mode: str = "strict") -> str:
     """Last matching rule wins."""
     config = common.load_agent_map()
     result = "unset"
-    for rule in common.opencode_permissions(config, config["agents"][agent]["opencode"]):
+    for rule in common.opencode_permissions(config, config["agents"][agent]["opencode"], mode=mode):
         if matches(rule["action"], action) and matches(rule["resource"], resource):
             result = rule["effect"]
     return result
 
 
 class Permissions(unittest.TestCase):
-    def expect(self, cases):
+    def expect(self, cases, mode: str = "strict"):
         for agent, action, resource, wanted in cases:
-            with self.subTest(agent=agent, action=action, resource=resource):
-                self.assertEqual(effect(agent, action, resource), wanted)
+            with self.subTest(agent=agent, action=action, resource=resource, mode=mode):
+                self.assertEqual(effect(agent, action, resource, mode=mode), wanted)
 
     def test_secrets(self):
         for agent in common.load_agent_map()["agents"]:
@@ -89,7 +89,15 @@ class Permissions(unittest.TestCase):
             ("implementer", "shell", "git push origin main", "ask"),
             ("tester", "shell", "pytest -q", "allow"),
             ("debugger", "shell", "rm -rf build", "ask"),
-        ])
+        ], mode="strict")
+        # In autonomous mode, routine shell/scripts are allowed, while push/merge/publish still ask
+        self.expect([
+            ("implementer", "shell", "python app.py", "allow"),
+            ("implementer", "shell", "git push origin main", "ask"),
+            ("implementer", "shell", "git reset --hard HEAD~1", "ask"),
+            ("tester", "shell", "python test_api.py", "allow"),
+            ("reviewer", "shell", "npm audit", "allow"),
+        ], mode="autonomous")
 
     def test_tool_output_stays_readable(self):
         saved = "~/.local/share/opencode/tool-output/tool_1"

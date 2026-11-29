@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Dual Permission Profiles (`--mode autonomous` vs `--mode strict`)**: Added configurable permission mode in `sync.py`. `autonomous` mode allows routine in-repository shell commands and tests automatically while strictly gatekeeping non-reversible actions (push, publish, merge, rebase, clean, deploy, external directories) behind user approval prompts.
+- **Enhanced Safe Execution Boundaries**: Expanded non-reversible action guardrails across `opencode.jsonc`, `settings.json`, and OpenCode permission sets for `pnpm publish`, `yarn publish`, `git reset`, and `git clean`.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

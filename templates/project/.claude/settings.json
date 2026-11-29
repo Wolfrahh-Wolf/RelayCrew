@@ -12,6 +12,8 @@
       "Bash(gh workflow run *)",
       "Bash(docker push *)",
       "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(yarn publish *)",
       "Bash(terraform apply *)",
       "Bash(kubectl apply *)",
       "Bash(kubectl delete *)"

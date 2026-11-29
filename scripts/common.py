@@ -42,22 +42,25 @@ def agent_body(name: str) -> str:
     return INCLUDE.sub(include, body)
 
 
-def opencode_permissions(config: dict, spec: dict) -> list:
+def opencode_permissions(config: dict, spec: dict, mode: str = "strict") -> list:
     rules = []
-    for set_name in spec.get("sets", []):
+    sets_to_use = list(spec.get("sets", []))
+    if mode == "autonomous":
+        sets_to_use = ["shell_autonomous" if s == "shell_ask" else s for s in sets_to_use]
+    for set_name in sets_to_use:
         rules.extend(config["permission_sets"][set_name])
     rules.extend(spec.get("rules", []))
     return [{"action": a, "resource": r, "effect": e} for a, r, e in rules]
 
 
-def render_agent(config: dict, name: str, target: str) -> str:
+def render_agent(config: dict, name: str, target: str, mode: str = "strict") -> str:
     agent = config["agents"][name]
     spec = agent[target]
     meta: dict = {}
     if target == "opencode":
         meta["description"] = agent["description"]
         meta["mode"] = spec["mode"]
-        meta["permissions"] = opencode_permissions(config, spec)
+        meta["permissions"] = opencode_permissions(config, spec, mode=mode)
     elif target == "claude":
         meta["name"] = name
         meta["description"] = agent["description"]

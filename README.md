@@ -111,6 +111,7 @@ python scripts/sync.py path/to/your-project
 | *(positional)* `project` | Path to the target project directory | `python scripts/sync.py ../my-web-app` |
 | `--check` | Dry-run mode: inspect which files would be created without making changes | `python scripts/sync.py ../my-web-app --check` |
 | `--targets` | Comma-separated target platforms (`opencode`, `claude`, `antigravity`). Defaults to all three. | `python scripts/sync.py ../my-web-app --targets claude,antigravity` |
+| `--mode` | Permission profile: `autonomous` (default; auto-allows routine in-repo shell/tests, asks only on push, publish, migrations, external actions) or `strict` (asks on all shell commands outside static whitelist). | `python scripts/sync.py ../my-web-app --mode autonomous` |
 | `--force` | Overwrite generated files that were modified by hand | `python scripts/sync.py ../my-web-app --force` |
 | `--no-templates` | Install agents and skills only; skip scaffold templates in `docs/` | `python scripts/sync.py ../my-web-app --no-templates` |
 
