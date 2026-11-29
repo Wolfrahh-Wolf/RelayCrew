@@ -19,10 +19,7 @@ EXPECTED_AGENTS = {"orchestrator", "architect", "implementer", "tester", "review
                    "security-auditor", "debugger"}
 SPECIALIST_HEADINGS = ["## When to use", "## Inputs", "## Skills", "## Research: context7 and gh_grep",
                        "## Workflow", "## Boundaries", "## Report", "## Safety"]
-SKILL_HEADINGS = ["## When to use", "## Do not use for", "## Research: context7 and gh_grep",
-                  "## References", "## Workflow", "## Standards", "## Verification", "## Output"]
-REFERENCE_HEADINGS = ["## Contents", "## Guidance", "## Examples", "## Common mistakes",
-                      "## Checklist", "## Verify with context7 and gh_grep", "## Sources"]
+SKILL_HEADINGS = ["## When to use", "## Do not use for", "## References", "## Standards", "## Verification"]
 SECRETS = re.compile(r"AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 LINK = re.compile(r"\]\((?!https?://|mailto:|#)([^)\s]+)\)")
 FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
@@ -91,9 +88,6 @@ def check_agents(catalogue: dict, config: dict, report: Report) -> None:
         body = agent_body(name)
         if "{{" in body:
             report.error(f"{name}: unresolved placeholder")
-        for word in ("context7", "gh_grep"):
-            if word not in body:
-                report.error(f"{name}: must require {word}")
         if name != "orchestrator":
             for heading in SPECIALIST_HEADINGS:
                 if not any(h.startswith(heading) for h in headings(body)):
@@ -132,9 +126,13 @@ def check_templates(report: Report) -> None:
     agents_md = read(TEMPLATES / "AGENTS.md")
     if len(agents_md.encode("utf-8")) > 12000 or agents_md.count("\n") > 200:
         report.error("templates: AGENTS.md must stay within 12000 bytes and 200 lines")
-    for word in ("context7", "gh_grep", "## Documentation sync", "security-auditor"):
+    for word in ("context7", "gh_grep", "TECH-STACK.md", "security-auditor"):
         if word not in agents_md:
             report.error(f"templates: AGENTS.md is missing {word}")
+    for doc in ("TECH-STACK.md", "PRD.md", "ARCHITECTURE.md", "DB.md", "API-CONTRACTS.md",
+                "DESIGN.md", "SECURITY.md", "DEPLOYMENT.md", "TASKS.md", "MEMORY.md"):
+        if not (TEMPLATES / "docs" / doc).is_file():
+            report.error(f"templates: missing docs/{doc}")
     for relative in ("opencode.jsonc", ".mcp.json", ".agents/mcp_config.json", ".claude/settings.json"):
         try:
             load_jsonc(TEMPLATES / relative)
@@ -185,17 +183,15 @@ def check_skill(skill: dict, report: Report) -> None:
     if set(meta) - {"name", "description"}:
         report.error(f"{sid}: only name and description are allowed in frontmatter")
     lines = text.count("\n")
-    if lines > 500:
-        report.error(f"{sid}: SKILL.md is {lines} lines (limit 500)")
-    elif lines < 60:
+    if lines > 100:
+        report.error(f"{sid}: SKILL.md is {lines} lines (limit 100)")
+    elif lines > 75:
+        report.warn(f"{sid}: SKILL.md is {lines} lines (target <= 75)")
+    elif lines < 30:
         report.warn(f"{sid}: SKILL.md is only {lines} lines")
     for heading in SKILL_HEADINGS:
         if heading not in headings(text):
             report.error(f"{sid}: SKILL.md missing section {heading}")
-    research = section(text, "## Research: context7 and gh_grep")
-    for word in ("context7", "gh_grep", "MUST"):
-        if word not in research:
-            report.error(f"{sid}: research section must mention {word}")
     for name in skill["references"]:
         if f"](references/{name}.md)" not in text:
             report.error(f"{sid}: SKILL.md does not link references/{name}.md")
@@ -208,18 +204,13 @@ def check_skill(skill: dict, report: Report) -> None:
         body = read(path)
         if not body.startswith("# "):
             report.error(f"{sid}/{name}: must start with a level-one title")
-        for heading in REFERENCE_HEADINGS:
-            if heading not in headings(body):
-                report.error(f"{sid}/{name}: missing section {heading}")
-        verify = section(body, "## Verify with context7 and gh_grep")
-        for word in ("context7", "gh_grep"):
-            if word not in verify:
-                report.error(f"{sid}/{name}: verify section must mention {word}")
         count = body.count("\n")
-        if count < 80:
+        if count > 160:
+            report.error(f"{sid}/{name}: {count} lines (limit 160; split per REFACTOR-SPEC)")
+        elif count > 130:
+            report.warn(f"{sid}/{name}: {count} lines (target <= 130)")
+        elif count < 35:
             report.warn(f"{sid}/{name}: only {count} lines; check depth")
-        elif count > 500:
-            report.warn(f"{sid}/{name}: {count} lines; consider tightening")
         check_markdown(path, body, report)
 
 

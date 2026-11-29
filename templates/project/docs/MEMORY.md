@@ -1,8 +1,8 @@
 # Project Memory
 
-Owner: coordinator, using the `project-memory` skill. Durable facts only. No secrets or personal data. Keep under 200 lines.
+Owner: coordinator. Keep entries to **1–2 concise lines** with date and pointer to `docs/adr/` when architectural. No secrets or personal data. Max 150 lines.
 
-## Decisions
+## Decisions (link `docs/adr/`)
 ## Constraints
 ## Conventions
 ## Pitfalls

@@ -1,6 +1,8 @@
 # Tasks
 
-Owner: coordinator. Index of all work; detail lives in the linked task file.
+Owner: coordinator. Module-wise index of work; details live in linked task files.
+
+## Module: <module-name>
 
 | ID | Task | Class | Status | Task file | Updated |
 |---|---|---|---|---|---|
