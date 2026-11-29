@@ -1,5 +1,7 @@
 # Skill prompts
 
+> **Refactoring to v2?** See [GENERATE-V2.md](GENERATE-V2.md) for the exact files to attach and copy-paste prompts to generate the remaining v2 agents, `catalogue.yaml`, skills, and references.
+
 | Path | Purpose |
 |---|---|
 | `common.md` | Shared brief: edit this |
