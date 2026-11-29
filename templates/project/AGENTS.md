@@ -96,7 +96,7 @@ Return: the standard report
 Every agent returns:
 
 ```
-Status: done | blocked | failed
+Status: Done | Blocked | Failed
 Summary: <what was done or found>
 Changes: <files changed, or "none">
 Evidence: <commands or checks and their results>
