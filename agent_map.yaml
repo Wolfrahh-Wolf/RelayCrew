@@ -89,13 +89,27 @@ permission_sets:
 
 agents:
   orchestrator:
-    description: "Use this agent as the primary coordinator: triages requests, delegates to specialists, keeps task records and enforces quality, approval and documentation gates. Does not write code."
+    description: "Use this agent as the primary coordinator: triages requests, delegates to specialists, keeps task records and enforces quality, approval and documentation gates. Does not write code or inspect source files in depth."
     core_skills: [project-memory]
     targets: [opencode]
     opencode:
       mode: primary
       sets: [base, tool_output]
       rules:
+        - [read, "*", deny]
+        - [read, "AGENTS.md", allow]
+        - [read, "CLAUDE.md", allow]
+        - [read, "README.md", allow]
+        - [read, "CHANGELOG.md", allow]
+        - [read, "docs/*", allow]
+        - [read, ".agents/*", allow]
+        - [read, "*.env", deny]
+        - [read, "*.env.*", deny]
+        - [read, "*.env.example", allow]
+        - [list, "*", allow]
+        - [grep, "AGENTS.md", allow]
+        - [grep, "docs/*", allow]
+        - [grep, ".agents/*", allow]
         - [question, "*", allow]
         - [edit, ".agents/tasks/*", allow]
         - [edit, "docs/TASKS.md", allow]

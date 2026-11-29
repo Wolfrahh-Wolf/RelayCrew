@@ -21,9 +21,12 @@
     { "action": "shell", "resource": "kubectl delete *", "effect": "ask" }
   ],
   "agents": {
-    // The built-in explorer has shell access by default; keep it read-only.
+    // The built-in explorer has shell access by default; keep it strictly read-only.
     "explore": {
-      "permissions": [{ "action": "shell", "resource": "*", "effect": "deny" }]
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*", "effect": "deny" }
+      ]
     }
   },
   "mcp": {

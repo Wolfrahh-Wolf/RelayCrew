@@ -139,12 +139,12 @@ Close a follow-up when it is done (cite the task ID that did it), when the user 
 
 Start every session, and every resumption after a gap, with this procedure. Subagents never remember earlier sessions, and memory records may be stale, so treat each record as a claim to verify.
 
-1. **Collect.** Open `docs/TASKS.md`, `docs/MEMORY.md`, and list `.agents/tasks/`.
+1. **Collect.** Open `docs/TASKS.md`, `docs/MEMORY.md`, and list `.agents/tasks/` once on session start. On post-compaction continuation for an already-opened task, read only the active task file and `docs/TASKS.md` to recover stage without looping.
 2. **Reconcile the records.** Find rows whose task file is missing, task files with no row (orphans from an interrupted session), duplicate or skipped IDs, and Status mismatches. Fix them or note them.
 3. **Find open work.** Rows with Status `planned`, `in-progress`, `in-review` or `blocked`.
 4. **Match the request.** If the user's request matches an open row, resume that task. Do not open a duplicate. If it matches a `done` task, open a new task and reference the old ID. If it matches a `blocked` task, find out whether the blocker is cleared (ask the user if it depends on them).
 5. **Open the task file** and read the goal, plan, acceptance criteria, evidence, findings and decisions and approvals.
-6. **Verify the state against reality** with read-only checks: the working tree (for example `git status --porcelain` and `git log --oneline -n 10`), whether the files named in scope exist and contain what the evidence implies, and whether the test commands recorded still give the recorded results. A claim you cannot confirm is not evidence.
+6. **Verify the state against reality** via read-only checks appropriate to your role: confirm whether files named in scope exist (`glob`/`list`), and delegate working-tree checks (`git status --porcelain`, `git log --oneline -n 10`) or test/code verification to `explore`, `tester`, or `reviewer` if you lack shell or source-read access. A claim you cannot confirm is not evidence.
 7. **Decide the status honestly.** An `in-progress` row with no agent running (agents do not survive a session) means the work stopped somewhere: find where, then continue or re-delegate. Evidence recorded before a later source change is invalid for that area: re-verify it. Results that cannot be reproduced mean the task goes back to `in-progress`.
 8. **Read relevant memory** (constraints, conventions, pitfalls, user preferences) and put what matters into the next brief; subagents cannot read your context.
 9. **State what you found** to the user in two or three lines when the situation is not routine: what was open, what you verified, what you are resuming or what needs their decision.

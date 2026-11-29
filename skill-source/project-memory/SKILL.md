@@ -40,7 +40,7 @@ Open only what the task needs.
 
 ## Workflow
 
-1. **Resume first.** Read `docs/TASKS.md`, `docs/MEMORY.md` and the file list of `.agents/tasks/`. Treat every record as a claim to check, not as truth. If the work already has a row, resume it; do not open a duplicate (see `task-tracking.md`, Resuming).
+1. **Resume first (once per session).** Read `docs/TASKS.md`, `docs/MEMORY.md` and list `.agents/tasks/` once at session start. On post-compaction continuation within an active task, read only the active task file (and `docs/TASKS.md` if status is uncertain) to advance to the next incomplete stage — never loop over record checks or re-read `docs/MEMORY.md` repeatedly. Treat every record as a claim to check, not as truth. If the work already has a row, resume it; do not open a duplicate (see `task-tracking.md`, Resuming).
 2. **Verify state against reality.** For each open row, compare the task file with the working tree and the last evidence. Evidence older than the last source change is invalid for the affected area. Decide: continue, re-verify, mark `blocked`, or ask the user.
 3. **Open or update the row.** Take the next unused ID, create the row and link the task file when the class needs one (Standard, Complex, Unclear failure). Set `Status` and `Updated` in the same step as the task file's own `Status` line.
 4. **Change status only on an event.** Transition when a defined event occurs (brief sent, review started, blocker found, gates passed), never on intention. A `done` needs evidence for every gate in `AGENTS.md`.

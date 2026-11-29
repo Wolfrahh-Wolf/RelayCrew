@@ -123,6 +123,26 @@ class Permissions(unittest.TestCase):
             ("reviewer", "playwright_browser_click", "*", "deny"),
         ])
 
+    def test_orchestrator_context_firewall(self):
+        self.expect([
+            ("orchestrator", "read", "app/main_routes.py", "deny"),
+            ("orchestrator", "read", "src/app.ts", "deny"),
+            ("orchestrator", "read", "AGENTS.md", "allow"),
+            ("orchestrator", "read", "README.md", "allow"),
+            ("orchestrator", "read", "docs/TASKS.md", "allow"),
+            ("orchestrator", "read", ".agents/tasks/009-review.md", "allow"),
+            ("orchestrator", "read", ".agents/skills/project-memory/SKILL.md", "allow"),
+            ("orchestrator", "read", "docs/.env", "deny"),
+            ("orchestrator", "read", "api/.env.example", "allow"),
+            ("orchestrator", "grep", "app/main_routes.py", "deny"),
+            ("orchestrator", "grep", "AGENTS.md", "allow"),
+            ("orchestrator", "grep", "docs/TASKS.md", "allow"),
+            ("orchestrator", "list", ".agents/tasks", "allow"),
+            ("orchestrator", "glob", "app/*.py", "allow"),
+            ("reviewer", "read", "app/main_routes.py", "allow"),
+            ("architect", "read", "app/models.py", "allow"),
+        ])
+
 
 class Rendering(unittest.TestCase):
     def test_every_agent_renders_valid_frontmatter(self):
@@ -134,6 +154,19 @@ class Rendering(unittest.TestCase):
                     meta = yaml.safe_load(text.split("---\n")[1])
                     self.assertEqual(meta["description"], agent["description"])
                     self.assertNotIn("{{include:", text)
+
+    def test_orchestrator_guardrails_present(self):
+        orchestrator = common.agent_body("orchestrator")
+        agents_md = common.read(common.TEMPLATES / "AGENTS.md")
+        for text in (orchestrator, agents_md):
+            self.assertIn("Review / Audit", text)
+            self.assertIn("post-compaction", text.lower())
+        self.assertIn("Context firewall", orchestrator)
+        self.assertIn("Spin-loop circuit breaker", orchestrator)
+        opencode_cfg = common.load_jsonc(common.TEMPLATES / "opencode.jsonc")
+        explore_perms = opencode_cfg["agents"]["explore"]["permissions"]
+        self.assertIn({"action": "shell", "resource": "*", "effect": "deny"}, explore_perms)
+        self.assertIn({"action": "edit", "resource": "*", "effect": "deny"}, explore_perms)
 
     def test_repository_is_consistent(self):
         self.assertEqual(quiet(validate.main, []), 0)

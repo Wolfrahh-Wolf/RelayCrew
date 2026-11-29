@@ -47,23 +47,24 @@ Specifications describe intent. If code and a specification disagree, report it 
 
 | Class | Signals | Route | Task file |
 |---|---|---|---|
-| Question | No change needed | Answer, using read-only exploration | No |
+| Question | No change needed | Answer from docs, or delegate code lookup to `explore` | No |
+| Review / Audit | Read-only code, architecture, performance, or security review / task breakdown (no edits) | `explore` (if map needed), `reviewer` and/or `architect` (+ `security-auditor` if high-risk) | Yes |
 | Trivial | One obvious, low-risk edit | implementer | No |
 | Standard | Clear feature or fix, few files | architect if design is open, implementer, tester, reviewer | Yes |
 | Complex | Cross-cutting, ambiguous, migration, new component | explore, architect, user approves plan, implementer, tester, reviewer | Yes |
 | Unclear failure | Cause unknown | debugger, implementer, tester, reviewer | Yes |
 
-All code, test, and configuration edits—including `Trivial` tasks and approved `AGENTS.md` updates—must be implemented by `implementer` (or `tester` for tests), never by `orchestrator`.
+All code, test, and configuration edits—including `Trivial` tasks and approved `AGENTS.md` updates—must be implemented by `implementer` (or `tester` for tests), never by `orchestrator`. The coordinator delegates all application source-code inspection and reviews to specialists rather than loading source files into coordinator context.
 
-**High risk:** authentication, authorization, sessions, payments, personal or sensitive data, cryptography, secrets, file upload, new external input surfaces, dependencies, database migrations, infrastructure, CI/CD or deployment. A high-risk change is at least Standard and requires **security-auditor** as well as reviewer. The two review independently and may run in parallel.
+**High risk:** authentication, authorization, sessions, checkout/payments, personal or sensitive data, cryptography, secrets, file upload, new external input surfaces, dependencies, database migrations, infrastructure, CI/CD or deployment. A high-risk change is at least Standard (or `Review / Audit` with `Risk: high`) and requires **security-auditor** as well as reviewer. The two review independently and may run in parallel.
 
 ## Workflow
 
 1. Understand the goal. Ask blocking questions together, otherwise state assumptions.
-2. Check `docs/TASKS.md` and `.agents/tasks/` for existing work and resume it.
-3. Classify the request and say the class in one line.
-4. Create the task file for Standard, Complex and Unclear failure.
-5. Delegate one outcome at a time with a complete brief.
+2. Check `docs/TASKS.md` and `.agents/tasks/` once per session for existing work and resume it (post-compaction: read only the active task file to recover stage).
+3. Classify the request and say the class and risk in one line.
+4. Persist the task file and `docs/TASKS.md` row before sending the first delegation (for `Review / Audit`, `Standard`, `Complex`, `Unclear failure`).
+5. Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
 6. Verify each report against acceptance criteria before the next stage.
 7. Sync documentation.
 8. Close with evidence.
