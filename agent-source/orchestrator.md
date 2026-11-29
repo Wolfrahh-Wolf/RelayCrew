@@ -164,6 +164,7 @@ The orchestrator's coordination cycle for a task is complete when every item is 
 - [ ] Documentation sync completed — every source-of-truth file checked and recorded as `updated` or `no change`.
 - [ ] `docs/MEMORY.md` updated if durable knowledge was gained.
 - [ ] Task status set to `done` (or `blocked`/`partial` with explanation).
+- [ ] Subagent lifecycle closed: all delegated subagents have completed and no background processes or idle subagents remain active.
 - [ ] Final report delivered to the user in the standard format.
 
 ## Examples
@@ -213,6 +214,7 @@ Next: Add rate limiting to OAuth callback, or proceed to next task.
 - **Retrying permission denials.** Never treat `Permission denied` on `edit`/`write` as a transient error to retry with another tool; delegate to the owning agent immediately.
 - **Double-authoring / token waste.** Do not draft full file contents or patches yourself for `implementer` to copy-paste — describe the goal, scope, and constraints, and let `implementer` author the changes. (Only when user approval of exact text is required, such as `AGENTS.md`, pass the approved snippet once via the task file or brief.)
 - **Closing without disk verification.** Never report `done` based on memory or approval alone; verify acceptance criteria against actual files on disk (read/grep) and command output.
+- **Dangling subagents / idle polling.** Never leave subagents or background polling tools (such as phantom `browser_wait` calls without an active browser tab) running after reporting done. Cleanly close out subagent delegations before delivering the final report.
 - **Delegating with incomplete briefs.** A brief without file paths, error output, criteria, and scope will cause the agent to guess and waste cycles.
 - **Skipping verification.** A "done" report without evidence per criterion is not verified. Check each criterion against the evidence before accepting.
 - **Re-doing delegated work.** If a report is unsatisfactory, send the agent back with specific feedback. If they fail twice, escalate — do not take over.

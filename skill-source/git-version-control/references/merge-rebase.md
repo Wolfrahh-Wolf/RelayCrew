@@ -102,6 +102,7 @@ A conflict is a request for a decision, not an error. Work in this order.
 
 Rules:
 
+- **Always run non-interactively without editors.** Agents cannot interact with editors (Vim, Notepad). When concluding a merge or commit, always supply a message or use `--no-edit` (e.g. `git commit -m "<message>"`, `git merge --no-edit`, or set `$env:GIT_MERGE_AUTOEDIT = "no"` in PowerShell before `git merge --continue`). Never run bare `git merge --continue` or `git commit` without arguments that would launch an interactive editor.
 - **Never blanket-resolve with `-X ours`, `-X theirs`, or `checkout --ours/--theirs` on a whole file.** `-X ours` resolves only the conflicting hunks in your favour while still taking non-conflicting changes from the other side; it silently discards the other side's intent in those hunks. It is not the same as the merge strategy `-s ours`, which discards everything the other branch changed.
 - **Generated and lock files** (dependency lockfiles, compiled output, snapshots): do not hand-merge. Take the default branch's version, then regenerate with the project's tool, and commit the result. Adding or majorly upgrading a dependency still needs approval.
 - **Conflicts in tests**: never delete or weaken a test to make a conflict disappear.
