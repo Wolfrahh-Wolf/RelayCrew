@@ -90,7 +90,7 @@ permission_sets:
 agents:
   orchestrator:
     description: "Use this agent as the primary coordinator: triages requests, delegates to specialists, keeps task records and enforces quality, approval and documentation gates. Does not write code or inspect source files in depth."
-    core_skills: [project-memory]
+    core_skills: [project-ops]
     targets: [opencode]
     opencode:
       mode: primary
@@ -114,8 +114,7 @@ agents:
         - [edit, ".agents/tasks/*", allow]
         - [edit, "docs/TASKS.md", allow]
         - [edit, "docs/MEMORY.md", allow]
-        - [skill, "project-memory", allow]
-        - [skill, "sdlc-workflows", allow]
+        - [skill, "project-ops", allow]
         - [subagent, "architect", allow]
         - [subagent, "implementer", allow]
         - [subagent, "tester", allow]
@@ -126,7 +125,7 @@ agents:
 
   architect:
     description: "Use this agent when requirements, system design, data or API contracts, task breakdown, acceptance criteria or specification docs and ADRs are needed. Does not write production code."
-    core_skills: [system-architecture]
+    core_skills: [architecture-planning]
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output]
@@ -145,7 +144,7 @@ agents:
 
   implementer:
     description: "Use this agent when building features, fixing bugs with a known cause, refactoring, configuring delivery, or updating README and CHANGELOG."
-    core_skills: [languages-clean-code]
+    core_skills: [backend-engineering]
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, shell_ask, git_read, gh_read, test_run]
@@ -181,7 +180,7 @@ agents:
 
   tester:
     description: "Use this agent when behaviour needs independent verification: writing and running tests, end-to-end checks, test-first work or regression coverage."
-    core_skills: [testing-strategy]
+    core_skills: [testing-engineering]
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, browser, shell_ask, git_read, test_run]
