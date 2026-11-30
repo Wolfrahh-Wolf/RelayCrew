@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Multi-Agent Architecture**: 7 platform-neutral specialist agents (`orchestrator`, `architect`, `implementer`, `tester`, `reviewer`, `security-auditor`, `debugger`).
-- **Complete Skill Suite**: 19 production-grade engineering skills covering 112 specialized reference guides across Architecture, Software Engineering, Testing, Security, and Operations.
+- **Complete Skill Suite**: 13 engineering skills covering 43 reference guides across Architecture, Software Engineering, Testing, Security, and Operations.
+- **v2 Refactor Complete**: Consolidated 19 legacy skills → 13 focused skills, eliminated deprecated skill names, aligned all docs and tests to v2 taxonomy. Historical spec moved to `docs/adr/`.
 - **Cross-Platform Compilation**: Native distribution support for **OpenCode V2**, **Claude Code**, and **Antigravity**.
 - **Human-in-the-Loop Approval Gates**: Enforced verification on pushes, merges, deployments, migrations, secrets, and dependency updates.
 - **Automation Tooling**: `sync.py` for project injection, `validate.py` for full structural verification, and `build_prompts.py` for reproducible prompt distribution.
