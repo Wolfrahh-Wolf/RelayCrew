@@ -34,11 +34,7 @@ def skill_prompt(skill: dict) -> str:
     lines += [f"- {item}" for item in skill["excludes"]]
     if skill.get("safety"):
         lines += ["", "## Safety limit", "", skill["safety"]]
-    lines += ["", "## Research targets", ""]
-    if skill["research"]:
-        lines += [f"- {item}" for item in skill["research"]]
-    else:
-        lines += ["- No external library is central. Still include the research rules."]
+
     lines += ["", f"## References: exactly {len(skill['references'])} files", "",
               "| File | Must cover |", "|---|---|"]
     lines += [f"| `references/{name}.md` | {scope} |" for name, scope in skill["references"].items()]
