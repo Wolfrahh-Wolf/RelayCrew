@@ -2,42 +2,35 @@
 
 - Group: Software Engineering
 - Used by agents: implementer, reviewer, debugger
-- Purpose: Build correct, secure, observable server-side behaviour.
+- Purpose: Deliver secure, observable, production-ready server behaviour.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: backend-engineering
-description: "Use when building, reviewing or debugging server code: Node.js, Express, Python backends, authentication, authorization, errors, caching and performance."
+description: "Use when building, reviewing, or debugging server-side code: Node/Express, Python, Next.js server, Java, C++, auth, error handling, caching, or performance."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- API contract design: api-engineering
-- Schema and queries: database-engineering
-- Auditing auth for vulnerabilities: security-engineering
-
-## Research targets
-
-- express
-- flask
-- fastapi
-- node.js
+- HTTP, OpenAPI, or GraphQL contract design and rate-limit headers: load api-engineering
+- Schema design, queries, indexes, and migrations: load database-engineering
+- Deep threat modeling and vulnerability audits: load security-engineering
 
 ## References: exactly 8 files
 
 | File | Must cover |
 |---|---|
-| `references/nodejs.md` | Runtime model, event loop, async errors, streams, processes, graceful shutdown, configuration. |
-| `references/express.md` | Current major version routing, middleware order, async error handling, project layout, hardening hooks. |
-| `references/python-backend.md` | Flask and FastAPI structure, dependency handling, WSGI/ASGI, validation, async pitfalls. |
-| `references/authentication.md` | Implementing sessions, tokens, password storage, OAuth/OIDC flows, using vetted libraries. |
-| `references/authorization.md` | Implementing RBAC and ABAC, object-level checks, deny by default, tenancy. |
-| `references/error-handling.md` | Error taxonomy, boundaries, mapping to responses, retries, timeouts, safe messages. |
-| `references/caching.md` | Cache layers, keys, TTL, invalidation, stampedes, what must not be cached. |
-| `references/backend-performance.md` | Profiling, concurrency, pooling, N+1, backpressure, load testing. |
+| `references/stack-node-express.md` | Node.js runtime, Express middleware, async errors, and streams. |
+| `references/stack-python-backend.md` | Flask or FastAPI structure, Pydantic, WSGI/ASGI, and async traps. |
+| `references/stack-nextjs-backend.md` | Next.js App Router server code, caching, and Edge versus Node runtime. |
+| `references/stack-java.md` | Java LTS and Spring Boot structure, concurrency, exceptions, and build tooling. |
+| `references/stack-cpp.md` | Modern C++ services, ownership, concurrency, sanitizers, and CMake. |
+| `references/auth-and-authorization.md` | Sessions, JWT/OIDC, password hashing, RBAC/ABAC, and tenant checks. |
+| `references/error-handling-and-resilience.md` | Error taxonomy, safe error mapping, timeouts, retries, and graceful shutdown. |
+| `references/caching-and-performance.md` | Cache layers, TTL and jitter, stampede locks, pooling, N+1, and backpressure. |
 
 ## Deliver
 

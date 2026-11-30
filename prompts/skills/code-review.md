@@ -2,36 +2,28 @@
 
 - Group: Code Quality
 - Used by agents: reviewer
-- Purpose: Find real defects and report them with evidence, without editing the code.
+- Purpose: Find real defects and report them with evidence.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: code-review
-description: "Use when reviewing a change for correctness, maintainability, performance, architecture fit and baseline security, and reporting findings by severity."
+description: "Use when reviewing a diff or pull request for correctness, maintainability, performance, architecture fit, and baseline security."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- In-depth security audit: security-engineering
-- Performance tuning technique: the relevant engineering skill
+- Deep security audits: load security-engineering
+- Branch, merge, and pull request mechanics: load git-version-control
 
-## Research targets
-
-- Documented behaviour of APIs used in the diff
-
-## References: exactly 5 files
+## References: exactly 1 files
 
 | File | Must cover |
 |---|---|
-| `references/correctness.md` | Logic, edge cases, concurrency, error paths, data integrity, requirement match. |
-| `references/maintainability.md` | Readability, complexity, duplication, naming, test quality. |
-| `references/performance-review.md` | Review lens for hot paths, queries, memory and network cost. |
-| `references/architecture-review.md` | Boundaries, coupling, consistency with ARCHITECTURE.md and ADRs. |
-| `references/review-checklist.md` | Ordered checklist including baseline security, severity rules and the finding format. |
+| `references/review-guide.md` | Review order, checklist, severity, and evidence. |
 
 ## Deliver
 
-Produce `skill-source/code-review/SKILL.md` and every reference above, 6 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/code-review/SKILL.md` and every reference above, 2 files in total, in the output format. Run the self-check before you answer.
