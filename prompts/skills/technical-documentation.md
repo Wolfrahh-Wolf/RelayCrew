@@ -2,38 +2,30 @@
 
 - Group: Delivery & Project Operations
 - Used by agents: implementer, architect
-- Purpose: Keep documentation accurate, concise and owned.
+- Purpose: Keep documentation accurate, concise, and owned.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: technical-documentation
-description: "Use when writing or syncing README, API docs, architecture docs or the changelog, and after every successful task to keep docs current."
+description: "Use when writing or syncing README, CHANGELOG, specifications, API docs, or other project documentation."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- ADR rules: system-architecture
-- PRD content: product-technical-planning
-- TASKS.md and MEMORY.md: project-memory
+- Design decisions and ADR content: load architecture-planning
+- API contract design: load api-engineering
+- Task records and project memory: load project-ops
 
-## Research targets
-
-- Keep a Changelog
-- Diataxis documentation framework
-
-## References: exactly 5 files
+## References: exactly 2 files
 
 | File | Must cover |
 |---|---|
-| `references/readme.md` | Structure, quick start, verification of every command. |
-| `references/api-documentation.md` | Reference and guides, examples, keeping docs in step with the contract. |
-| `references/architecture-documentation.md` | Writing ARCHITECTURE.md, DB.md and DESIGN.md; diagrams as code. |
-| `references/changelog.md` | Entry style, categories, release sections, breaking changes. |
-| `references/docs-sync.md` | The AGENTS.md documentation sync procedure: file ownership, impact mapping, per-file result table. |
+| `references/readme-changelog-sync.md` | README and CHANGELOG synchronization. |
+| `references/specs-and-api-docs.md` | Specification and API documentation. |
 
 ## Deliver
 
-Produce `skill-source/technical-documentation/SKILL.md` and every reference above, 6 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/technical-documentation/SKILL.md` and every reference above, 3 files in total, in the output format. Run the self-check before you answer.

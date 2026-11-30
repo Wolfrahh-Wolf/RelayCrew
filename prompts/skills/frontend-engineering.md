@@ -2,40 +2,32 @@
 
 - Group: Software Engineering
 - Used by agents: implementer, reviewer, debugger
-- Purpose: Build accessible, fast, maintainable user interfaces that match docs/DESIGN.md.
+- Purpose: Deliver accessible, performant, and maintainable front-end code.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: frontend-engineering
-description: "Use when building, reviewing or debugging web UI: React, Next.js, state management, accessibility, frontend performance and UI/UX behaviour."
+description: "Use when building, reviewing, or debugging UI: React, Next.js, Jinja/HTML, state, UI/UX, accessibility, or frontend performance."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- JavaScript and TypeScript language rules: languages-clean-code
-- UI tests and Playwright: testing-strategy
+- Next.js server code, Route Handlers, and Server Actions: load backend-engineering
+- API contract design: load api-engineering
+- Browser E2E tests: load testing-engineering
 
-## Research targets
-
-- react
-- next.js
-- WCAG 2.2 success criteria
-- Core Web Vitals
-
-## References: exactly 6 files
+## References: exactly 4 files
 
 | File | Must cover |
 |---|---|
-| `references/react.md` | Components, hooks, effects, rendering model, forms, error boundaries, common mistakes. |
-| `references/nextjs.md` | App Router, server and client components, data fetching, caching, mutations, routing, deployment concerns. |
-| `references/state-management.md` | Local, shared, server and URL state; choosing and avoiding duplicated state. |
-| `references/accessibility.md` | Semantics, keyboard, focus, ARIA limits, contrast, forms, WCAG checks. |
-| `references/frontend-performance.md` | Core Web Vitals, bundle size, loading strategy, rendering cost, measurement first. |
-| `references/ui-ux.md` | Interaction states, responsive layout, feedback, design tokens, consistency with DESIGN.md. |
+| `references/stack-react-nextjs.md` | React and Next.js client and rendering rules. |
+| `references/stack-jinja-html.md` | Jinja templates and server-rendered HTML. |
+| `references/state-and-ui-ux.md` | State management, UI/UX design, and interaction states. |
+| `references/accessibility-and-perf.md` | Accessibility and frontend performance. |
 
 ## Deliver
 
-Produce `skill-source/frontend-engineering/SKILL.md` and every reference above, 7 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/frontend-engineering/SKILL.md` and every reference above, 5 files in total, in the output format. Run the self-check before you answer.
