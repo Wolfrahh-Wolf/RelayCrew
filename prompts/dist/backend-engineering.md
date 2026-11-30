@@ -73,25 +73,19 @@ Each topic has one home. If your text touches another skill's topic, write one l
 
 | Skill | References it owns |
 |---|---|
-| `requirements-engineering` | requirement-elicitation, functional-nonfunctional-requirements, acceptance-criteria |
-| `product-technical-planning` | prd, user-stories, task-breakdown, estimation |
-| `system-architecture` | architecture-patterns, system-design, scalability, design-patterns, adr |
-| `technical-research` | technology-evaluation, documentation-research, feasibility-analysis, source-evaluation, context7, gh-grep |
-| `frontend-engineering` | react, nextjs, state-management, accessibility, frontend-performance, ui-ux |
-| `backend-engineering` | nodejs, express, python-backend, authentication, authorization, error-handling, caching, backend-performance |
-| `database-engineering` | relational-design, sql, postgresql, mongodb, orms, indexing, query-optimization, transactions, migrations |
-| `languages-clean-code` | javascript, typescript, python, java, cpp, solid, refactoring, dependency-management |
-| `api-engineering` | rest, graphql, api-contracts, openapi, versioning, validation, rate-limiting |
-| `testing-strategy` | test-pyramid, unit-testing, integration-testing, e2e-testing, playwright, regression-testing, test-coverage |
-| `test-driven-development` | red-green-refactor, tdd-workflow, test-design, mocking-fixtures |
-| `code-review` | correctness, maintainability, performance-review, architecture-review, review-checklist |
-| `debugging` | bug-reproduction, fault-isolation, logging-tracing, root-cause-analysis, regression-prevention |
-| `security-engineering` | threat-modelling, owasp-top-10, application-security, api-security, authentication-security, authorization-security, data-protection, secrets-management, dependency-security, infrastructure-security, audit-reporting |
-| `git-version-control` | branching, conventional-commits, merge-rebase, pull-requests, github-cli |
-| `devops-deployment` | docker, docker-compose, ci-cd, hosting, environment-management, release-management, rollback, monitoring |
-| `technical-documentation` | readme, api-documentation, architecture-documentation, changelog, docs-sync |
-| `sdlc-workflows` | feature-development, bug-fixing, project-onboarding, codebase-refactoring |
-| `project-memory` | memory-management, task-tracking |
+| `architecture-planning` | requirements-and-acceptance, system-design-and-adrs, task-breakdown-and-estimation, tech-evaluation-and-spikes |
+| `frontend-engineering` | stack-react-nextjs, stack-jinja-html, state-and-ui-ux, accessibility-and-perf |
+| `backend-engineering` | stack-node-express, stack-python-backend, stack-nextjs-backend, stack-java, stack-cpp, auth-and-authorization, error-handling-and-resilience, caching-and-performance |
+| `api-engineering` | rest-and-contracts, openapi-and-versioning, graphql, rate-limiting |
+| `database-engineering` | stack-postgres, stack-mongodb, schema-and-migrations, queries-indexing-perf |
+| `testing-engineering` | strategy-and-tdd, unit-and-integration, e2e-and-playwright, test-design-and-doubles |
+| `code-review` | review-guide |
+| `debugging` | debugging-playbook |
+| `security-engineering` | threat-model-and-owasp, auth-api-data-security, secrets-and-deps, infra-and-cicd-security, audit-reporting |
+| `git-version-control` | git-and-gh-workflow |
+| `devops-deployment` | containers-and-envs, cicd-pipelines, release-rollback-monitoring |
+| `technical-documentation` | readme-changelog-sync, specs-and-api-docs |
+| `project-ops` | onboarding-and-playbooks, tasks-and-memory |
 
 ---
 
@@ -109,42 +103,35 @@ Deliver `skill-source/<skill>/SKILL.md` and `skill-source/<skill>/references/*.m
 
 - Group: Software Engineering
 - Used by agents: implementer, reviewer, debugger
-- Purpose: Build correct, secure, observable server-side behaviour.
+- Purpose: Deliver secure, observable, production-ready server behaviour.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: backend-engineering
-description: "Use when building, reviewing or debugging server code: Node.js, Express, Python backends, authentication, authorization, errors, caching and performance."
+description: "Use when building, reviewing, or debugging server-side code: Node/Express, Python, Next.js server, Java, C++, auth, error handling, caching, or performance."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- API contract design: api-engineering
-- Schema and queries: database-engineering
-- Auditing auth for vulnerabilities: security-engineering
-
-## Research targets
-
-- express
-- flask
-- fastapi
-- node.js
+- HTTP, OpenAPI, or GraphQL contract design and rate-limit headers: load api-engineering
+- Schema design, queries, indexes, and migrations: load database-engineering
+- Deep threat modeling and vulnerability audits: load security-engineering
 
 ## References: exactly 8 files
 
 | File | Must cover |
 |---|---|
-| `references/nodejs.md` | Runtime model, event loop, async errors, streams, processes, graceful shutdown, configuration. |
-| `references/express.md` | Current major version routing, middleware order, async error handling, project layout, hardening hooks. |
-| `references/python-backend.md` | Flask and FastAPI structure, dependency handling, WSGI/ASGI, validation, async pitfalls. |
-| `references/authentication.md` | Implementing sessions, tokens, password storage, OAuth/OIDC flows, using vetted libraries. |
-| `references/authorization.md` | Implementing RBAC and ABAC, object-level checks, deny by default, tenancy. |
-| `references/error-handling.md` | Error taxonomy, boundaries, mapping to responses, retries, timeouts, safe messages. |
-| `references/caching.md` | Cache layers, keys, TTL, invalidation, stampedes, what must not be cached. |
-| `references/backend-performance.md` | Profiling, concurrency, pooling, N+1, backpressure, load testing. |
+| `references/stack-node-express.md` | Node.js runtime, Express middleware, async errors, and streams. |
+| `references/stack-python-backend.md` | Flask or FastAPI structure, Pydantic, WSGI/ASGI, and async traps. |
+| `references/stack-nextjs-backend.md` | Next.js App Router server code, caching, and Edge versus Node runtime. |
+| `references/stack-java.md` | Java LTS and Spring Boot structure, concurrency, exceptions, and build tooling. |
+| `references/stack-cpp.md` | Modern C++ services, ownership, concurrency, sanitizers, and CMake. |
+| `references/auth-and-authorization.md` | Sessions, JWT/OIDC, password hashing, RBAC/ABAC, and tenant checks. |
+| `references/error-handling-and-resilience.md` | Error taxonomy, safe error mapping, timeouts, retries, and graceful shutdown. |
+| `references/caching-and-performance.md` | Cache layers, TTL and jitter, stampede locks, pooling, N+1, and backpressure. |
 
 ## Deliver
 
