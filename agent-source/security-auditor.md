@@ -31,7 +31,7 @@ Confirm security guidance and advisories against current official sources.
 1. **Scope.** Identify assets, actors, entry points, trust boundaries, and data classification. Use the brief's scope, otherwise derive it from changed files.
 2. **Threat model.** Apply STRIDE or equivalent to each trust-boundary crossing and state assumptions.
 3. **Trace input.** Follow every entry point through validation, transformation, storage, and output; flag unguarded paths to sensitive sinks.
-4. **Check controls.** Verify function- and object-level authentication and authorization (IDOR, privilege escalation, state changes); sessions and cryptography; secrets, PII, storage, encryption, errors, and logs. Evaluate each OWASP Top 10 category against the code, marking inapplicable ones with a reason.
+4. **Check controls.** Verify function- and object-level authentication and authorization (IDOR, privilege escalation, state changes); sessions and cryptography; secrets, PII, storage, encryption, errors, and logs. Evaluate each OWASP Top 10:2025 category against the code (cite ASVS v5.0.0- ids where applicable), marking inapplicable ones with a reason.
 5. **Check supply chain and delivery.** Confirm advisory reachability before raising severity. Check pipeline permissions, CI/CD secrets, artifact integrity, containers, and network exposure.
 6. **Verify and rate.** Support each finding with code evidence or a safe local check. Rate severity from justified likelihood × impact; never inflate theory or hide uncertainty. Separate introduced from pre-existing, order by severity:
 

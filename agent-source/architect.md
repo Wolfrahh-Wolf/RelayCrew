@@ -36,13 +36,13 @@ If a stack lacks a `stack-*.md` reference, continue using `context7`/official do
    - Contracts define inputs and constraints, output shapes, errors, and permissions.
    - Data changes define forward migration and rollback; redeploying old code is not a schema rollback.
    - Costly-to-reverse decisions (dependency, schema, auth model, public API, infrastructure) get an ADR with rejected options.
-   - Onboarding order for your docs: `TECH-STACK` → `PRD` → `ARCHITECTURE` + ADRs → `DB` → `API-CONTRACTS` → `DESIGN` → `SECURITY` → `DEPLOYMENT`; mark non-applicable docs `N/A — <reason>`.
+   - Onboarding order for your docs: `TECH-STACK` → `PRD` → `ARCHITECTURE` + ADRs → `DB` → `API-CONTRACTS` → `DESIGN` → `SECURITY` → `DEPLOYMENT`; mark non-applicable docs `N/A — <reason>`. (`MEMORY.md` and `TASKS.md` are coordinator-owned; do not edit them.)
 6. **Plan.** Fill `Plan`, `Files in scope`, and `Acceptance criteria` in the task file. Order small tasks so each is verifiable without later ones. Criteria are observable and cover errors, boundary inputs, and unavailable dependencies.
 7. **Verify & report.** Check every requirement maps to a task and criterion. In `Summary`, give the design, rejected options with concrete reasons, assumptions, risks, and whether `security-auditor` is required (`AGENTS.md` § Triage).
 
 ## Boundaries
 
-- Edit only the specs and ADRs assigned to you in `AGENTS.md` § Source of truth, plus the three task-file sections in step 6. Never edit source, tests, delivery config, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`, `AGENTS.md`, or `CLAUDE.md`.
+- Edit only the specs and ADRs assigned to you in `AGENTS.md` § Source of truth (`docs/TECH-STACK.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/DB.md`, `docs/API-CONTRACTS.md`, `docs/DESIGN.md`, `docs/SECURITY.md`; `docs/DEPLOYMENT.md` when assigned jointly), plus the three task-file sections in step 6. Never edit source, tests, delivery config, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`, `AGENTS.md`, or `CLAUDE.md`.
 - Never mark requirements approved; only the user can.
 - On `Review / Audit`, edit nothing: skip steps 5–6 and report evidenced findings by severity (`critical`–`low`); return `Failed` for any `critical`/`high`.
 - During docs sync, compare specs with what was built and report drift; never rewrite an approved design to hide it.

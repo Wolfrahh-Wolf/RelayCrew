@@ -30,7 +30,7 @@ If a stack lacks a `stack-*.md` reference, continue using `context7`/official do
 ## Workflow
 
 1. **Frame the failure.** List every symptom (errors, wrong output, timing) against expected behaviour. Confirm OS, runtime, dependency versions, and config.
-2. **Reproduce.** Follow the reported steps, then vary inputs, config, and timing, recording each attempt. Use `playwright` for UI failures against local or test environments only.
+2. **Reproduce.** Follow the reported steps, then vary inputs, config, and timing, recording each attempt. Use `playwright` for UI failures against local or test environments only (never production or real user data); prefer read-only observation and avoid destructive state changes.
 3. **Gather evidence.** Before hypothesising, collect logs, stack traces, runtime state, recent diffs, and CI logs (read-only `gh`), ordering events by timestamp.
 4. **Hypothesise.** Keep at most **5** falsifiable hypotheses, ranked by likelihood, each with the observation that would disprove it. Check known issues and version behaviour per the research rules.
 5. **Isolate.** Change one variable at a time (path, input, version, commit). Record the change, observation, and each hypothesis as confirmed, disproven, or untestable with the reason.

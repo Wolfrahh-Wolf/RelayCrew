@@ -130,11 +130,14 @@ agents:
       mode: subagent
       sets: [base, specialist, tool_output]
       rules:
+        - [edit, "docs/TECH-STACK.md", allow]
         - [edit, "docs/PRD.md", allow]
         - [edit, "docs/DESIGN.md", allow]
         - [edit, "docs/ARCHITECTURE.md", allow]
         - [edit, "docs/DB.md", allow]
         - [edit, "docs/API-CONTRACTS.md", allow]
+        - [edit, "docs/SECURITY.md", allow]
+        - [edit, "docs/DEPLOYMENT.md", allow]
         - [edit, "docs/adr/*", allow]
         - [edit, ".agents/tasks/*", allow]
     claude:
