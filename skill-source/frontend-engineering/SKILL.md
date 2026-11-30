@@ -1,93 +1,56 @@
 ---
 name: frontend-engineering
-description: "Use when building, reviewing or debugging web UI: React, Next.js, state management, accessibility, frontend performance and UI/UX behaviour."
+description: "Use when building, reviewing, or debugging UI: React, Next.js, Jinja/HTML, state, UI/UX, accessibility, or frontend performance."
 ---
 
 # Frontend Engineering
 
-Covers the full lifecycle of web UI work: React component design, Next.js App Router patterns, state management, accessibility compliance, performance measurement and UI/UX behaviour. The output is accessible, fast, maintainable UI that matches `docs/DESIGN.md`.
+Delivers accessible, fast, maintainable web UI that matches `docs/DESIGN.md`, for React/Next.js apps and server-rendered Jinja/HTML pages.
 
 ## When to use
 
-- Building or modifying a React component, hook, form or error boundary.
-- Working on a Next.js route, layout, server component, server action or data fetch.
-- Choosing or refactoring a state management approach (local, shared, server or URL state).
-- Reviewing frontend code for correctness, accessibility or performance.
-- Debugging a render issue, interaction failure or Core Web Vitals regression.
-- Implementing an interaction pattern, focus management, or responsive layout.
+- Building or changing a React component, hook, form, Next.js route, layout, Server Component, or Jinja/HTML template.
+- Choosing or refactoring state (local, shared client, server cache, URL) or implementing interaction states and responsive layout.
+- Reviewing or debugging render bugs, focus or keyboard failures, hydration errors, or Core Web Vitals regressions.
 
 ## Do not use for
 
-- JavaScript and TypeScript language rules (typing, naming, linting, clean code): load `languages-clean-code`.
-- UI tests and Playwright end-to-end testing: load `testing-strategy`.
-
-## Research: context7 and gh_grep
-
-- You MUST consult **context7** before writing, changing or reviewing any code that relies on React, Next.js, Zustand, Jotai, TanStack Query or any third-party UI library. Read the version from `package.json` or the lockfile first and query that exact version. Useful queries: `"react" "19" useActionState forms`, `"next.js" "15" server components data fetching`, `"next.js" "15" revalidatePath revalidateTag`, `"zustand" selector subscriptions`, `"@tanstack/react-query" useQuery staleTime`.
-- You MUST search **gh_grep** when a hook or component pattern is unfamiliar, an error is not explained by the docs, or you are deciding between rendering strategies. Useful searches: `'use client'` with `useState`, `useActionState(`, `revalidateTag(`, `aria-live="polite"`, `role="dialog"` with `aria-modal`.
-- Project-internal logic (a wrong condition in a component's own state or business rule) needs neither. State that in the report.
-- If a tool is unavailable, use official documentation and label unconfirmed claims **unverified**. Never put secrets or private code in a query.
+- Server handlers, auth, sessions, or Server Action/Route Handler internals: load `backend-engineering`.
+- Endpoint contracts, payload shapes, or error formats: load `api-engineering`.
+- UI unit tests, Playwright, or E2E strategy: load `testing-engineering`.
+- Authoring `docs/DESIGN.md` prose or README conventions: load `technical-documentation`.
+- XSS/CSP audits beyond baseline escaping rules: load `security-engineering`.
 
 ## References
 
-Open only what the task needs.
+Open **1 `stack-*` reference** for the project's UI stack plus **1–2 core references** (max 4 total). If the stack is missing below, flag it in `Docs impact`.
 
 | Read | When |
 |---|---|
-| [references/react.md](references/react.md) | Writing or reviewing React components, hooks, effects, forms or error boundaries. |
-| [references/nextjs.md](references/nextjs.md) | Working with Next.js routing, server/client components, data fetching, mutations or caching. |
-| [references/state-management.md](references/state-management.md) | Choosing or refactoring state: local, shared client, server cache or URL. |
-| [references/accessibility.md](references/accessibility.md) | Keyboard navigation, focus management, ARIA, contrast, form labelling or WCAG compliance. |
-| [references/frontend-performance.md](references/frontend-performance.md) | Core Web Vitals, bundle size, loading strategy, rendering cost or profiling. |
-| [references/ui-ux.md](references/ui-ux.md) | Interaction states, responsive layout, design tokens or matching `docs/DESIGN.md`. |
-
-## Workflow
-
-1. **Read the design spec.** Check `docs/DESIGN.md` for interaction states, tokens and responsive breakpoints. If the file is missing or incomplete, raise it as a follow-up; do not invent design decisions.
-2. **Consult context7 and check the manifest.** Read the locked version of every library you will touch. Query the reference files only as the task demands.
-3. **Open the matching references.** Route by signal using the table above. Load at most two reference files in addition to this skill.
-4. **Implement.** Follow the Standards below. Implementer writes source and tests; reviewer reads only.
-5. **Reviewer steps.** Check each Standard item. For accessibility changes also confirm: every interactive element is keyboard-reachable, focus is managed, ARIA is used only where native semantics cannot serve, contrast passes. File findings at the correct severity per `AGENTS.md`.
-6. **Debugger steps.** State the failure (render output, console error, visual regression, interaction failure), collect evidence from the browser console and React DevTools, then search `gh_grep` with the verbatim error and check library versions with context7. Propose the minimal fix without editing source.
-7. **Verify.** Run every check in the Verification section below.
-8. **Sync docs.** Update `docs/DESIGN.md` (architect) if a new interaction pattern or token was added; `README.md` if a new dev command was introduced.
+| [references/stack-react-nextjs.md](references/stack-react-nextjs.md) | React components, hooks, effects, Next.js App Router, Server vs Client Components |
+| [references/stack-jinja-html.md](references/stack-jinja-html.md) | Jinja2 templates with Flask/FastAPI, escaping, inheritance, forms, HTMX partials |
+| [references/state-and-ui-ux.md](references/state-and-ui-ux.md) | State category choice, Zustand/TanStack Query/URL state, interaction states, tokens, responsive layout |
+| [references/accessibility-and-perf.md](references/accessibility-and-perf.md) | Keyboard, focus, ARIA, WCAG 2.2, contrast, LCP/INP/CLS, bundle and loading strategy |
 
 ## Standards
 
-- Read the locked dependency version from `package.json` before every context7 query. The project's versions win over any default stated here.
-- Never remove `outline: none` or `outline: 0` from focusable elements without providing a custom focus indicator that meets WCAG 2.2 SC 2.4.11 (not entirely obscured).
-- Every `<img>` must have an `alt` attribute; decorative images use `alt=""`.
-- Every form control must have a programmatically associated label (`<label for>` or `aria-label`).
-- Use semantic HTML first; reach for `role` and `aria-*` only when native elements cannot serve.
-- In Next.js App Router, components are Server Components by default; add `'use client'` only when the component requires interactivity, browser APIs or React hooks.
-- Never fetch data in a Client Component when the same data can be fetched in a parent Server Component and passed as props.
-- Match state to its category: local UI → `useState`/`useReducer`; server cache → TanStack Query or Next.js caching; shared client → Zustand/Jotai; URL → query parameters.
-- Measure before optimising: run Lighthouse or PageSpeed Insights and check field data in Search Console before changing loading strategy.
-- Never block the main thread for more than 50 ms; move heavy computation to a Web Worker.
-- Set explicit `width` and `height` on images and reserve space for ads and embeds to prevent CLS.
-- Implement all interaction states: default, hover, focus, active, disabled, loading, error, empty. Never leave a state unstyled.
-- Use design tokens from `docs/DESIGN.md` or the project's token file; do not hard-code colour values or spacing.
-- Every new interactive pattern must be keyboard-navigable and tested without a mouse.
+- Read `docs/DESIGN.md` and the locked versions in `package.json` / `requirements.txt` first; if a state, token, or breakpoint is missing, raise a follow-up instead of inventing it.
+- Use semantic HTML first; add `role`/`aria-*` only where no native element fits, and never remove `outline` without a visible `:focus-visible` replacement.
+- Every `<img>` has `alt` (`alt=""` if decorative) plus `width`/`height`; every form control has an associated `<label>`.
+- In Next.js App Router, default to Server Components; add `'use client'` only for interactivity, browser APIs, or hooks, and fetch in a Server Component when possible.
+- Pick state by category: local `useState`/`useReducer`, server data in TanStack Query or framework caching, shared UI in Zustand/Jotai, shareable filters in the URL. Never copy server data into a client store.
+- Server-rendered templates keep autoescaping on; never mark user-derived data `|safe` and never build template source from input.
+- Implement all states: default, hover, focus, active, disabled, loading, error, empty. Preserve user input on error.
+- Use design tokens from `docs/DESIGN.md` or the token file; no hard-coded colors, spacing, or arbitrary `z-index`.
+- Every interactive pattern works with keyboard only and respects `prefers-reduced-motion`.
+- Measure before optimizing (field data, then Lighthouse/DevTools); fix the worst Core Web Vital first. Targets at p75: LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1.
+- Animate only `transform` and `opacity`; keep main-thread tasks under 50 ms.
 
 ## Verification
 
-- [ ] `context7` queried for every library used, at the locked version; unverified claims are labelled.
-- [ ] `gh_grep` searched for any unfamiliar hook or component pattern.
-- [ ] No `outline: none` without a visible custom focus indicator.
-- [ ] All images have `alt`; all form controls have associated labels.
-- [ ] Keyboard navigation tested: Tab, Shift-Tab, Enter, Space, Escape reach and activate all interactive elements.
-- [ ] No `'use client'` added where a Server Component would suffice.
-- [ ] State is in the correct layer (local/shared/server/URL); no duplicate state.
-- [ ] All interaction states (hover, focus, disabled, loading, error, empty) are implemented.
-- [ ] Lighthouse score checked; LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at the 75th percentile.
-- [ ] Design tokens used; no hard-coded colour or spacing values.
-- [ ] Linter, type checker and test suite pass with no new failures.
-- [ ] `docs/DESIGN.md` updated or the architect has a follow-up.
-
-## Output
-
-Return the standard report from `AGENTS.md`. Key additions for this skill:
-
-- **Evidence:** linter command and exit code, test command and pass/fail count, Lighthouse scores (LCP, INP, CLS) or the tool used to get them, keyboard navigation test result (which elements tested, any failures).
-- **Research:** every context7 library and version queried; every gh_grep pattern searched and what it returned or confirmed.
-- **Docs impact:** `docs/DESIGN.md` (architect) on new interaction patterns or tokens; `README.md` and `CHANGELOG.md` (implementer) on new setup commands or behaviour changes; `docs/MEMORY.md` (coordinator) on durable decisions or pitfalls.
+- [ ] Linter, type-checker, and tests pass with no new failures.
+- [ ] Tab, Shift-Tab, Enter, Space, and Escape reach and operate every new interactive element; focus is visible and not hidden by sticky UI.
+- [ ] Images have `alt` and dimensions; every control has a label; no unstyled interaction state.
+- [ ] No unnecessary `'use client'`, duplicated state, or hard-coded token values; templates contain no `|safe` on user data.
+- [ ] Lighthouse or field data checked for LCP, INP, and CLS on affected pages.
+- [ ] `Docs impact` notes `docs/DESIGN.md` changes (new tokens or patterns) and any missing `stack-*` reference.
