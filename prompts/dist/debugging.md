@@ -73,25 +73,19 @@ Each topic has one home. If your text touches another skill's topic, write one l
 
 | Skill | References it owns |
 |---|---|
-| `requirements-engineering` | requirement-elicitation, functional-nonfunctional-requirements, acceptance-criteria |
-| `product-technical-planning` | prd, user-stories, task-breakdown, estimation |
-| `system-architecture` | architecture-patterns, system-design, scalability, design-patterns, adr |
-| `technical-research` | technology-evaluation, documentation-research, feasibility-analysis, source-evaluation, context7, gh-grep |
-| `frontend-engineering` | react, nextjs, state-management, accessibility, frontend-performance, ui-ux |
-| `backend-engineering` | nodejs, express, python-backend, authentication, authorization, error-handling, caching, backend-performance |
-| `database-engineering` | relational-design, sql, postgresql, mongodb, orms, indexing, query-optimization, transactions, migrations |
-| `languages-clean-code` | javascript, typescript, python, java, cpp, solid, refactoring, dependency-management |
-| `api-engineering` | rest, graphql, api-contracts, openapi, versioning, validation, rate-limiting |
-| `testing-strategy` | test-pyramid, unit-testing, integration-testing, e2e-testing, playwright, regression-testing, test-coverage |
-| `test-driven-development` | red-green-refactor, tdd-workflow, test-design, mocking-fixtures |
-| `code-review` | correctness, maintainability, performance-review, architecture-review, review-checklist |
-| `debugging` | bug-reproduction, fault-isolation, logging-tracing, root-cause-analysis, regression-prevention |
-| `security-engineering` | threat-modelling, owasp-top-10, application-security, api-security, authentication-security, authorization-security, data-protection, secrets-management, dependency-security, infrastructure-security, audit-reporting |
-| `git-version-control` | branching, conventional-commits, merge-rebase, pull-requests, github-cli |
-| `devops-deployment` | docker, docker-compose, ci-cd, hosting, environment-management, release-management, rollback, monitoring |
-| `technical-documentation` | readme, api-documentation, architecture-documentation, changelog, docs-sync |
-| `sdlc-workflows` | feature-development, bug-fixing, project-onboarding, codebase-refactoring |
-| `project-memory` | memory-management, task-tracking |
+| `architecture-planning` | requirements-and-acceptance, system-design-and-adrs, task-breakdown-and-estimation, tech-evaluation-and-spikes |
+| `frontend-engineering` | stack-react-nextjs, stack-jinja-html, state-and-ui-ux, accessibility-and-perf |
+| `backend-engineering` | stack-node-express, stack-python-backend, stack-nextjs-backend, stack-java, stack-cpp, auth-and-authorization, error-handling-and-resilience, caching-and-performance |
+| `api-engineering` | rest-and-contracts, openapi-and-versioning, graphql, rate-limiting |
+| `database-engineering` | stack-postgres, stack-mongodb, schema-and-migrations, queries-indexing-perf |
+| `testing-engineering` | strategy-and-tdd, unit-and-integration, e2e-and-playwright, test-design-and-doubles |
+| `code-review` | review-guide |
+| `debugging` | debugging-playbook |
+| `security-engineering` | threat-model-and-owasp, auth-api-data-security, secrets-and-deps, infra-and-cicd-security, audit-reporting |
+| `git-version-control` | git-and-gh-workflow |
+| `devops-deployment` | containers-and-envs, cicd-pipelines, release-rollback-monitoring |
+| `technical-documentation` | readme-changelog-sync, specs-and-api-docs |
+| `project-ops` | onboarding-and-playbooks, tasks-and-memory |
 
 ---
 
@@ -109,37 +103,28 @@ Deliver `skill-source/<skill>/SKILL.md` and `skill-source/<skill>/references/*.m
 
 - Group: Debugging & Troubleshooting
 - Used by agents: debugger
-- Purpose: Prove the root cause with evidence before any fix is proposed.
+- Purpose: Prove the root cause with evidence before any fix.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: debugging
-description: "Use when a bug, crash, failing test or unexplained behaviour needs reproduction, isolation and root-cause analysis."
+description: "Use when a failure has an unknown cause, a fix did not work, or behaviour is intermittent: reproduce, isolate, and prove the root cause."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- End-to-end bug delivery procedure: sdlc-workflows
-- Production monitoring setup: devops-deployment
+- Writing regression tests: load testing-engineering
+- Release rollback and monitoring setup: load devops-deployment
 
-## Research targets
-
-- Exact error messages in gh_grep
-- Known issues for the library version in context7
-
-## References: exactly 5 files
+## References: exactly 1 files
 
 | File | Must cover |
 |---|---|
-| `references/bug-reproduction.md` | Minimal reproduction, environment capture, intermittent failures. |
-| `references/fault-isolation.md` | Hypotheses, bisection, git bisect, differential testing. |
-| `references/logging-tracing.md` | Using logs, traces and debuggers without leaking data; proposing temporary instrumentation for the implementer, since the debugger edits no source. |
-| `references/root-cause-analysis.md` | Causal chains, five whys limits, distinguishing trigger, cause and contributing factor. |
-| `references/regression-prevention.md` | Failing test, guard rails, follow-ups and a short post-fix record. |
+| `references/debugging-playbook.md` | Reproduction, isolation, hypothesis testing, and root-cause proof. |
 
 ## Deliver
 
-Produce `skill-source/debugging/SKILL.md` and every reference above, 6 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/debugging/SKILL.md` and every reference above, 2 files in total, in the output format. Run the self-check before you answer.
