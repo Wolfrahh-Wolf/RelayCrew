@@ -7,133 +7,176 @@ skills:
   - id: architecture-planning
     group: Architecture & Planning
     agents: [architect]
-    description: "Use when planning architecture, requirements, system design, and ADRs."
+    description: "Use when defining requirements, acceptance criteria, system design, ADRs, task breakdown, estimates, tech evaluations, or spikes."
     purpose: Turn vague requests into unambiguous, traceable design decisions.
+    excludes:
+      - "API contract detail: load api-engineering"
+      - "Schema and migration design: load database-engineering"
+      - "Threat modeling: load security-engineering"
     references:
-      requirements-and-acceptance: "Requirements and acceptance criteria, including functional and non‑functional needs."
+      requirements-and-acceptance: "Functional and non-functional requirements, acceptance criteria."
       system-design-and-adrs: "System design patterns, component boundaries, and ADRs."
-      task-breakdown-and-estimation: "Task breakdown and estimation techniques."
-      tech-evaluation-and-spikes: "Technical evaluation, spikes, and quick experiments."
+      task-breakdown-and-estimation: "Task breakdown and estimation."
+      tech-evaluation-and-spikes: "Technology evaluation, research spikes, and quick experiments."
 
   - id: frontend-engineering
     group: Software Engineering
     agents: [implementer, reviewer, debugger]
-    description: "Use when building or reviewing frontend UI with React, Next.js, and related tools."
-    purpose: Deliver accessible, performant, and maintainable front‑end code.
+    description: "Use when building, reviewing, or debugging UI: React, Next.js, Jinja/HTML, state, UI/UX, accessibility, or frontend performance."
+    purpose: Deliver accessible, performant, and maintainable front-end code.
+    excludes:
+      - "Next.js server code, Route Handlers, and Server Actions: load backend-engineering"
+      - "API contract design: load api-engineering"
+      - "Browser E2E tests: load testing-engineering"
     references:
-      stack-react-nextjs: "React and Next.js stack reference."
-      stack-jinja-html: "Jinja and HTML stack reference."
-      state-and-ui-ux: "State management, UI/UX design, and interaction patterns."
-      accessibility-and-perf: "Accessibility guidelines and performance best practices."
+      stack-react-nextjs: "React and Next.js client and rendering rules."
+      stack-jinja-html: "Jinja templates and server-rendered HTML."
+      state-and-ui-ux: "State management, UI/UX design, and interaction states."
+      accessibility-and-perf: "Accessibility and frontend performance."
 
   - id: backend-engineering
     group: Software Engineering
     agents: [implementer, reviewer, debugger]
-    description: "Use when building or reviewing backend services, APIs, and database interactions."
-    purpose: Deliver robust, secure, and scalable server‑side code.
+    description: "Use when building, reviewing, or debugging server-side code: Node/Express, Python, Next.js server, Java, C++, auth, error handling, caching, or performance."
+    purpose: Deliver secure, observable, production-ready server behaviour.
+    excludes:
+      - "HTTP, OpenAPI, or GraphQL contract design and rate-limit headers: load api-engineering"
+      - "Schema design, queries, indexes, and migrations: load database-engineering"
+      - "Deep threat modeling and vulnerability audits: load security-engineering"
     references:
-      stack-node-express: "Node.js and Express stack reference."
-      stack-python-backend: "Python backend reference."
-      stack-nextjs-backend: "Next.js backend reference."
-      stack-java: "Java backend reference."
-      stack-cpp: "C++ backend reference."
-      auth-and-authorization: "Authentication and authorization patterns."
-      error-handling-and-resilience: "Error handling and resilience patterns."
-      caching-and-performance: "Caching and performance optimization."
+      stack-node-express: "Node.js runtime, Express middleware, async errors, and streams."
+      stack-python-backend: "Flask or FastAPI structure, Pydantic, WSGI/ASGI, and async traps."
+      stack-nextjs-backend: "Next.js App Router server code, caching, and Edge versus Node runtime."
+      stack-java: "Java LTS and Spring Boot structure, concurrency, exceptions, and build tooling."
+      stack-cpp: "Modern C++ services, ownership, concurrency, sanitizers, and CMake."
+      auth-and-authorization: "Sessions, JWT/OIDC, password hashing, RBAC/ABAC, and tenant checks."
+      error-handling-and-resilience: "Error taxonomy, safe error mapping, timeouts, retries, and graceful shutdown."
+      caching-and-performance: "Cache layers, TTL and jitter, stampede locks, pooling, N+1, and backpressure."
 
   - id: api-engineering
     group: Software Engineering
     agents: [architect, implementer, reviewer, security-auditor]
-    description: "Use when designing, documenting, and securing APIs."
-    purpose: Ensure APIs are clear, compatible, and secure.
+    description: "Use when designing, documenting, reviewing, or securing API contracts: REST, OpenAPI, versioning, GraphQL, or rate limiting."
+    purpose: Keep APIs clear, compatible, and secure.
+    excludes:
+      - "Server handler implementation: load backend-engineering"
+      - "Deep security audits: load security-engineering"
     references:
-      rest-and-contracts: "REST contracts and best practices."
-      openapi-and-versioning: "OpenAPI specification and versioning."
+      rest-and-contracts: "REST contract design and error formats."
+      openapi-and-versioning: "OpenAPI specification, compatibility, and versioning."
       graphql: "GraphQL schema and resolvers."
-      rate-limiting: "API rate‑limiting strategies."
+      rate-limiting: "API rate-limiting strategies and headers."
 
   - id: database-engineering
     group: Software Engineering
     agents: [architect, implementer, reviewer, debugger]
-    description: "Use when designing or querying databases, handling migrations, and optimizing queries."
+    description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MongoDB, schemas, migrations, queries, indexes, or database performance."
     purpose: Keep data correct, performant, and safely changeable.
+    excludes:
+      - "Application caching and connection pooling: load backend-engineering"
+      - "Release and deployment rollback: load devops-deployment"
     references:
-      stack-postgres: "PostgreSQL database reference."
-      stack-mongodb: "MongoDB database reference."
-      schema-and-migrations: "Schema design and migration patterns."
+      stack-postgres: "PostgreSQL types, transactions, locking, and version traps."
+      stack-mongodb: "MongoDB document modeling, transactions, and version traps."
+      schema-and-migrations: "Schema design, safe migrations, and rollback."
       queries-indexing-perf: "Query optimization and indexing."
 
   - id: testing-engineering
     group: Testing & Validation
     agents: [tester, implementer, reviewer]
-    description: "Use when planning, writing, and running unit, integration, and E2E tests."
+    description: "Use when planning, writing, running, or reviewing tests: strategy, TDD, unit, integration, Playwright E2E, test design, or test doubles."
     purpose: Provide evidence that behaviour meets acceptance criteria.
+    excludes:
+      - "Root-cause analysis of unexplained failures: load debugging"
+      - "CI pipeline configuration: load devops-deployment"
     references:
-      strategy-and-tdd: "Testing strategies and TDD practices."
-      unit-and-integration: "Unit and integration testing techniques."
-      e2e-and-playwright: "End‑to‑end testing with Playwright."
-      test-design-and-doubles: "Test design, mocks, and doubles."
+      strategy-and-tdd: "Test strategy and TDD."
+      unit-and-integration: "Unit and integration testing."
+      e2e-and-playwright: "End-to-end testing with Playwright."
+      test-design-and-doubles: "Test case design, mocks, and other doubles."
 
   - id: code-review
     group: Code Quality
     agents: [reviewer]
-    description: "Use when reviewing code for correctness, maintainability, and security."
+    description: "Use when reviewing a diff or pull request for correctness, maintainability, performance, architecture fit, and baseline security."
     purpose: Find real defects and report them with evidence.
+    excludes:
+      - "Deep security audits: load security-engineering"
+      - "Branch, merge, and pull request mechanics: load git-version-control"
     references:
-      review-guide: "Code review guide and checklist."
+      review-guide: "Review order, checklist, severity, and evidence."
 
   - id: debugging
     group: Debugging & Troubleshooting
     agents: [debugger]
-    description: "Use when reproducing, isolating, and diagnosing bugs."
-    purpose: Prove the root cause with evidence before any fix."
+    description: "Use when a failure has an unknown cause, a fix did not work, or behaviour is intermittent: reproduce, isolate, and prove the root cause."
+    purpose: Prove the root cause with evidence before any fix.
+    excludes:
+      - "Writing regression tests: load testing-engineering"
+      - "Release rollback and monitoring setup: load devops-deployment"
     references:
-      debugging-playbook: "Debugging playbook and best practices."
+      debugging-playbook: "Reproduction, isolation, hypothesis testing, and root-cause proof."
 
   - id: security-engineering
     group: Security Engineering
     agents: [security-auditor, architect, reviewer]
-    description: "Use when auditing security, including authentication, authorization, and data protection."
-    purpose: Identify and provide actionable remediation for security risks."
+    description: "Use when threat modeling or auditing high-risk changes: OWASP, auth, API and data security, secrets, dependencies, infrastructure, or CI/CD."
+    purpose: Identify security risks and give actionable remediation.
+    excludes:
+      - "Implementing sessions, tokens, and password hashing: load backend-engineering"
+      - "Building pipelines and containers: load devops-deployment"
     references:
-      threat-model-and-owasp: "Threat modeling and OWASP resources."
-      auth-api-data-security: "Authentication and API data security."
-      secrets-and-deps: "Secrets and dependency management."
+      threat-model-and-owasp: "Threat modeling and OWASP risk categories."
+      auth-api-data-security: "Auditing authentication, authorization, API, and data protection."
+      secrets-and-deps: "Secrets handling and dependency risk."
       infra-and-cicd-security: "Infrastructure and CI/CD security."
-      audit-reporting: "Audit reporting and severity scales."
+      audit-reporting: "Audit report format and severity scale."
 
   - id: git-version-control
     group: Delivery & Project Operations
     agents: [implementer, debugger]
-    description: "Use for branching, commits, merges, and PRs in Git and GitHub."
-    purpose: Keep history clean and every remote write deliberate."
+    description: "Use when branching, committing, merging, rebasing, bisecting, or handling pull requests with Git and the GitHub CLI."
+    purpose: Keep history clean and every remote write deliberate.
+    excludes:
+      - "Reviewing code content: load code-review"
+      - "Pipeline and release automation: load devops-deployment"
     references:
-      git-and-gh-workflow: "Git and GitHub workflow guide."
+      git-and-gh-workflow: "Branching, commits, history operations, and GitHub CLI workflow."
 
   - id: devops-deployment
     group: Delivery & Project Operations
     agents: [implementer, security-auditor, debugger]
-    description: "Use when containerising, CI/CD, and deploying projects."
-    purpose: Ship repeatably, observably, and reversibly."
+    description: "Use when containerising, configuring environments or CI/CD, or handling deployments, releases, rollbacks, and monitoring."
+    purpose: Ship repeatably, observably, and reversibly.
+    excludes:
+      - "Infrastructure and pipeline security audits: load security-engineering"
+      - "Database migration design: load database-engineering"
     references:
-      containers-and-envs: "Container and environment setup."
-      cicd-pipelines: "CI/CD pipelines."
-      release-rollback-monitoring: "Release, rollback, and monitoring."
+      containers-and-envs: "Container builds and environment configuration."
+      cicd-pipelines: "CI/CD pipeline design."
+      release-rollback-monitoring: "Release, rollback, health checks, and monitoring."
 
   - id: technical-documentation
     group: Delivery & Project Operations
     agents: [implementer, architect]
-    description: "Use when writing or syncing README, API docs, and other documentation."
-    purpose: Keep documentation accurate, concise, and owned."
+    description: "Use when writing or syncing README, CHANGELOG, specifications, API docs, or other project documentation."
+    purpose: Keep documentation accurate, concise, and owned.
+    excludes:
+      - "Design decisions and ADR content: load architecture-planning"
+      - "API contract design: load api-engineering"
+      - "Task records and project memory: load project-ops"
     references:
-      readme-changelog-sync: "README and changelog sync guide."
-      specs-and-api-docs: "API specifications and documentation."
+      readme-changelog-sync: "README and CHANGELOG synchronization."
+      specs-and-api-docs: "Specification and API documentation."
 
   - id: project-ops
     group: Delivery & Project Operations
     agents: [orchestrator]
-    description: "Use for onboarding, tasks, and memory management."
-    purpose: Coordinate and track project operations."
+    description: "Use when onboarding a project, running workflow playbooks, or managing task records and project memory."
+    purpose: Coordinate work and keep project state accurate.
+    excludes:
+      - "Requirements, design, and task breakdown: load architecture-planning"
+      - "README and specification writing: load technical-documentation"
     references:
-      onboarding-and-playbooks: "Onboarding playbooks."
-      tasks-and-memory: "Task and memory management."
+      onboarding-and-playbooks: "Project onboarding order and workflow playbooks."
+      tasks-and-memory: "Task records, task index, and project memory entries."
