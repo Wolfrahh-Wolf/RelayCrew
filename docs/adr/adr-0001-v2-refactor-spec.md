@@ -1,7 +1,7 @@
-# RelayCrew v2 Refactor Specification (Locked Source of Truth)
+# RelayCrew v2 Refactor Specification (Historical Record)
 
-Status: **Locked** on branch `refact`.
-Purpose: Single source of truth for refactoring `AGENTS.md`, `agent-source/`, `catalogue.yaml`, `skill-source/`, `prompts/`, `scripts/validate.py`, and `templates/project/`.
+Status: **Superseded** — merged into `main`. The v2 refactor is complete; current truth lives in `catalogue.yaml`, `agent-source/`, `AGENTS.md`, and `skill-source/`.
+Purpose: Archived record of the v2 refactor that consolidated 19 legacy skills into 13 focused skills. See `catalogue.yaml` for current skill taxonomy.
 
 ---
 
