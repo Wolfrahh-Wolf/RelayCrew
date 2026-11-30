@@ -73,25 +73,19 @@ Each topic has one home. If your text touches another skill's topic, write one l
 
 | Skill | References it owns |
 |---|---|
-| `requirements-engineering` | requirement-elicitation, functional-nonfunctional-requirements, acceptance-criteria |
-| `product-technical-planning` | prd, user-stories, task-breakdown, estimation |
-| `system-architecture` | architecture-patterns, system-design, scalability, design-patterns, adr |
-| `technical-research` | technology-evaluation, documentation-research, feasibility-analysis, source-evaluation, context7, gh-grep |
-| `frontend-engineering` | react, nextjs, state-management, accessibility, frontend-performance, ui-ux |
-| `backend-engineering` | nodejs, express, python-backend, authentication, authorization, error-handling, caching, backend-performance |
-| `database-engineering` | relational-design, sql, postgresql, mongodb, orms, indexing, query-optimization, transactions, migrations |
-| `languages-clean-code` | javascript, typescript, python, java, cpp, solid, refactoring, dependency-management |
-| `api-engineering` | rest, graphql, api-contracts, openapi, versioning, validation, rate-limiting |
-| `testing-strategy` | test-pyramid, unit-testing, integration-testing, e2e-testing, playwright, regression-testing, test-coverage |
-| `test-driven-development` | red-green-refactor, tdd-workflow, test-design, mocking-fixtures |
-| `code-review` | correctness, maintainability, performance-review, architecture-review, review-checklist |
-| `debugging` | bug-reproduction, fault-isolation, logging-tracing, root-cause-analysis, regression-prevention |
-| `security-engineering` | threat-modelling, owasp-top-10, application-security, api-security, authentication-security, authorization-security, data-protection, secrets-management, dependency-security, infrastructure-security, audit-reporting |
-| `git-version-control` | branching, conventional-commits, merge-rebase, pull-requests, github-cli |
-| `devops-deployment` | docker, docker-compose, ci-cd, hosting, environment-management, release-management, rollback, monitoring |
-| `technical-documentation` | readme, api-documentation, architecture-documentation, changelog, docs-sync |
-| `sdlc-workflows` | feature-development, bug-fixing, project-onboarding, codebase-refactoring |
-| `project-memory` | memory-management, task-tracking |
+| `architecture-planning` | requirements-and-acceptance, system-design-and-adrs, task-breakdown-and-estimation, tech-evaluation-and-spikes |
+| `frontend-engineering` | stack-react-nextjs, stack-jinja-html, state-and-ui-ux, accessibility-and-perf |
+| `backend-engineering` | stack-node-express, stack-python-backend, stack-nextjs-backend, stack-java, stack-cpp, auth-and-authorization, error-handling-and-resilience, caching-and-performance |
+| `api-engineering` | rest-and-contracts, openapi-and-versioning, graphql, rate-limiting |
+| `database-engineering` | stack-postgres, stack-mongodb, schema-and-migrations, queries-indexing-perf |
+| `testing-engineering` | strategy-and-tdd, unit-and-integration, e2e-and-playwright, test-design-and-doubles |
+| `code-review` | review-guide |
+| `debugging` | debugging-playbook |
+| `security-engineering` | threat-model-and-owasp, auth-api-data-security, secrets-and-deps, infra-and-cicd-security, audit-reporting |
+| `git-version-control` | git-and-gh-workflow |
+| `devops-deployment` | containers-and-envs, cicd-pipelines, release-rollback-monitoring |
+| `technical-documentation` | readme-changelog-sync, specs-and-api-docs |
+| `project-ops` | onboarding-and-playbooks, tasks-and-memory |
 
 ---
 
@@ -109,40 +103,32 @@ Deliver `skill-source/<skill>/SKILL.md` and `skill-source/<skill>/references/*.m
 
 - Group: Software Engineering
 - Used by agents: implementer, reviewer, debugger
-- Purpose: Build accessible, fast, maintainable user interfaces that match docs/DESIGN.md.
+- Purpose: Deliver accessible, performant, and maintainable front-end code.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: frontend-engineering
-description: "Use when building, reviewing or debugging web UI: React, Next.js, state management, accessibility, frontend performance and UI/UX behaviour."
+description: "Use when building, reviewing, or debugging UI: React, Next.js, Jinja/HTML, state, UI/UX, accessibility, or frontend performance."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- JavaScript and TypeScript language rules: languages-clean-code
-- UI tests and Playwright: testing-strategy
+- Next.js server code, Route Handlers, and Server Actions: load backend-engineering
+- API contract design: load api-engineering
+- Browser E2E tests: load testing-engineering
 
-## Research targets
-
-- react
-- next.js
-- WCAG 2.2 success criteria
-- Core Web Vitals
-
-## References: exactly 6 files
+## References: exactly 4 files
 
 | File | Must cover |
 |---|---|
-| `references/react.md` | Components, hooks, effects, rendering model, forms, error boundaries, common mistakes. |
-| `references/nextjs.md` | App Router, server and client components, data fetching, caching, mutations, routing, deployment concerns. |
-| `references/state-management.md` | Local, shared, server and URL state; choosing and avoiding duplicated state. |
-| `references/accessibility.md` | Semantics, keyboard, focus, ARIA limits, contrast, forms, WCAG checks. |
-| `references/frontend-performance.md` | Core Web Vitals, bundle size, loading strategy, rendering cost, measurement first. |
-| `references/ui-ux.md` | Interaction states, responsive layout, feedback, design tokens, consistency with DESIGN.md. |
+| `references/stack-react-nextjs.md` | React and Next.js client and rendering rules. |
+| `references/stack-jinja-html.md` | Jinja templates and server-rendered HTML. |
+| `references/state-and-ui-ux.md` | State management, UI/UX design, and interaction states. |
+| `references/accessibility-and-perf.md` | Accessibility and frontend performance. |
 
 ## Deliver
 
-Produce `skill-source/frontend-engineering/SKILL.md` and every reference above, 7 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/frontend-engineering/SKILL.md` and every reference above, 5 files in total, in the output format. Run the self-check before you answer.

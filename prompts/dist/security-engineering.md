@@ -73,25 +73,19 @@ Each topic has one home. If your text touches another skill's topic, write one l
 
 | Skill | References it owns |
 |---|---|
-| `requirements-engineering` | requirement-elicitation, functional-nonfunctional-requirements, acceptance-criteria |
-| `product-technical-planning` | prd, user-stories, task-breakdown, estimation |
-| `system-architecture` | architecture-patterns, system-design, scalability, design-patterns, adr |
-| `technical-research` | technology-evaluation, documentation-research, feasibility-analysis, source-evaluation, context7, gh-grep |
-| `frontend-engineering` | react, nextjs, state-management, accessibility, frontend-performance, ui-ux |
-| `backend-engineering` | nodejs, express, python-backend, authentication, authorization, error-handling, caching, backend-performance |
-| `database-engineering` | relational-design, sql, postgresql, mongodb, orms, indexing, query-optimization, transactions, migrations |
-| `languages-clean-code` | javascript, typescript, python, java, cpp, solid, refactoring, dependency-management |
-| `api-engineering` | rest, graphql, api-contracts, openapi, versioning, validation, rate-limiting |
-| `testing-strategy` | test-pyramid, unit-testing, integration-testing, e2e-testing, playwright, regression-testing, test-coverage |
-| `test-driven-development` | red-green-refactor, tdd-workflow, test-design, mocking-fixtures |
-| `code-review` | correctness, maintainability, performance-review, architecture-review, review-checklist |
-| `debugging` | bug-reproduction, fault-isolation, logging-tracing, root-cause-analysis, regression-prevention |
-| `security-engineering` | threat-modelling, owasp-top-10, application-security, api-security, authentication-security, authorization-security, data-protection, secrets-management, dependency-security, infrastructure-security, audit-reporting |
-| `git-version-control` | branching, conventional-commits, merge-rebase, pull-requests, github-cli |
-| `devops-deployment` | docker, docker-compose, ci-cd, hosting, environment-management, release-management, rollback, monitoring |
-| `technical-documentation` | readme, api-documentation, architecture-documentation, changelog, docs-sync |
-| `sdlc-workflows` | feature-development, bug-fixing, project-onboarding, codebase-refactoring |
-| `project-memory` | memory-management, task-tracking |
+| `architecture-planning` | requirements-and-acceptance, system-design-and-adrs, task-breakdown-and-estimation, tech-evaluation-and-spikes |
+| `frontend-engineering` | stack-react-nextjs, stack-jinja-html, state-and-ui-ux, accessibility-and-perf |
+| `backend-engineering` | stack-node-express, stack-python-backend, stack-nextjs-backend, stack-java, stack-cpp, auth-and-authorization, error-handling-and-resilience, caching-and-performance |
+| `api-engineering` | rest-and-contracts, openapi-and-versioning, graphql, rate-limiting |
+| `database-engineering` | stack-postgres, stack-mongodb, schema-and-migrations, queries-indexing-perf |
+| `testing-engineering` | strategy-and-tdd, unit-and-integration, e2e-and-playwright, test-design-and-doubles |
+| `code-review` | review-guide |
+| `debugging` | debugging-playbook |
+| `security-engineering` | threat-model-and-owasp, auth-api-data-security, secrets-and-deps, infra-and-cicd-security, audit-reporting |
+| `git-version-control` | git-and-gh-workflow |
+| `devops-deployment` | containers-and-envs, cicd-pipelines, release-rollback-monitoring |
+| `technical-documentation` | readme-changelog-sync, specs-and-api-docs |
+| `project-ops` | onboarding-and-playbooks, tasks-and-memory |
 
 ---
 
@@ -109,49 +103,32 @@ Deliver `skill-source/<skill>/SKILL.md` and `skill-source/<skill>/references/*.m
 
 - Group: Security Engineering
 - Used by agents: security-auditor, architect, reviewer
-- Purpose: Identify and evidence exploitable risk and give actionable, defensive remediation.
+- Purpose: Identify security risks and give actionable remediation.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: security-engineering
-description: "Use when threat modelling or auditing security: OWASP, authentication, authorization, APIs, data protection, secrets, dependencies and infrastructure."
+description: "Use when threat modeling or auditing high-risk changes: OWASP, auth, API and data security, secrets, dependencies, infrastructure, or CI/CD."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- Implementing auth features: backend-engineering
-- General code review: code-review
+- Implementing sessions, tokens, and password hashing: load backend-engineering
+- Building pipelines and containers: load devops-deployment
 
-## Safety limit
-
-Defensive content only. No exploit code, attack payload collections or steps for attacking systems the user does not own.
-
-## Research targets
-
-- OWASP Top 10 current edition
-- OWASP ASVS
-- OWASP API Security Top 10
-- Cheat sheets for the project stack
-
-## References: exactly 11 files
+## References: exactly 5 files
 
 | File | Must cover |
 |---|---|
-| `references/threat-modelling.md` | Data flows, trust boundaries, STRIDE, ranking, mitigations. |
-| `references/owasp-top-10.md` | Current edition: each category with detection questions and defences. |
-| `references/application-security.md` | Input handling, output encoding, injection, CSRF, SSRF, file upload, secure defaults. |
-| `references/api-security.md` | Object and function level authorization, mass assignment, resource limits, inventory. |
-| `references/authentication-security.md` | Audit checks for passwords, MFA, sessions, tokens, recovery flows. |
-| `references/authorization-security.md` | Audit checks for access control, privilege escalation, tenancy isolation. |
-| `references/data-protection.md` | Classification, encryption in transit and at rest, minimisation, retention, logging. |
-| `references/secrets-management.md` | Storage, rotation, scanning, response to exposure. |
-| `references/dependency-security.md` | Auditing tools, advisories, reachability, supply chain, pinning, provenance. |
-| `references/infrastructure-security.md` | Containers, CI/CD permissions, network exposure, cloud configuration, least privilege. |
-| `references/audit-reporting.md` | Scope, severity scale (critical, high, medium, low), evidence, finding and report templates. |
+| `references/threat-model-and-owasp.md` | Threat modeling and OWASP risk categories. |
+| `references/auth-api-data-security.md` | Auditing authentication, authorization, API, and data protection. |
+| `references/secrets-and-deps.md` | Secrets handling and dependency risk. |
+| `references/infra-and-cicd-security.md` | Infrastructure and CI/CD security. |
+| `references/audit-reporting.md` | Audit report format and severity scale. |
 
 ## Deliver
 
-Produce `skill-source/security-engineering/SKILL.md` and every reference above, 12 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/security-engineering/SKILL.md` and every reference above, 6 files in total, in the output format. Run the self-check before you answer.
