@@ -1,90 +1,63 @@
-# Stack: Next.js Backend (App Router)
+# Stack: React & Next.js (Client & Rendering)
 
-Server-side App Router rules for Route Handlers, Server Actions, caching, Data Access Layer (DAL), auth boundaries, and runtime selection (assumes Next.js 15+; `package.json` wins).
+Delta rules for React 19 and Next.js 15+ App Router UI: Server vs. Client Components, `'use client'` boundaries, hooks/effects, hydration, and Next.js client primitives (`package.json` wins; server handlers/actions belong to `backend-engineering`).
 
 ## Rules & Decisions
 
-### Caching defaults (Next.js 15+ breaking shift)
-- `fetch()`, `GET` Route Handlers, and Client Router Cache are **uncached (`no-store` / `staleTime: 0`) by default**—never assume Next.js 14 `force-cache` behavior.
-- Choose one explicit strategy per query: `no-store` (live or user-scoped), `next: { revalidate: N }` (ISR), or `next: { tags: ['tag'] }` + `revalidateTag('tag')` on mutation.
-- Never cache responses that read `cookies()` or `headers()` for a specific user; keep user-scoped reads dynamic.
+### Server vs. Client Components
+- Default to **Server Components**; add `'use client'` only at the lowest leaf that needs state, event handlers, browser APIs (`window`, `localStorage`), or React hooks.
+- Never mark a layout or page `'use client'` just to wrap interactive children—pass Server Components as `children` or props into a small Client wrapper.
+- Props passed across the Server → Client boundary must be serializable (no functions, class instances, Dates without ISO conversion, or raw ORM rows).
 
-### Async dynamic APIs (mandatory in 15+)
-- `cookies()`, `headers()`, `draftMode()`, `params`, and `searchParams` are **async**—always `await` them before accessing properties.
+### React 19 hooks & effects
+- **Derive during render, not in `useEffect`:** computing `filteredItems` or `fullName` in `useEffect` + `useState` causes an extra render pass and stale frames.
+- **Effects are for external synchronization only** (DOM measurements, subscriptions, third-party widgets); always return a cleanup function and guard against stale async responses (`ignore` flag or `AbortController`).
+- Prefer `useActionState` + `useFormStatus` for form pending/error state, and `useOptimistic` only for low-risk reversible toggles.
+- Never suppress `exhaustive-deps` lint warnings; fix unstable object/function deps by moving them inside the effect, hoisting constants, or using `useEffectEvent` (verify React 19.x support via `context7`).
 
-### Route Handlers vs. Server Actions
-| Need | Use | Why |
+### Hydration & rendering traps
+- Server and first client render must produce identical markup: never branch on `typeof window !== 'undefined'`, `Date.now()`, `Math.random()`, or `localStorage` during initial render. Read browser-only state inside `useEffect` or `useSyncExternalStore` (with a server snapshot).
+- Keys in lists must be stable, unique IDs—never array indexes on lists that reorder, filter, or insert.
+- Wrap lazy-loaded or async subtrees in `<Suspense fallback={...}>` and route segments in `error.tsx` / `loading.tsx` so one slow widget does not block the shell.
+
+### Next.js UI primitives
+| Need | Use | Trap |
 |---|---|---|
-| Internal UI form or mutation | Server Action (`'use server'`) | Works with React transitions + `revalidateTag` / `redirect` |
-| Webhooks, external consumers, custom HTTP statuses, streaming | Route Handler (`app/api/*/route.ts`) | Full control over HTTP verbs, status codes, headers, raw body |
-
-### Runtime selection (`nodejs` vs. `edge`)
-- Default to `nodejs` (`export const runtime = 'nodejs'`). Required for DB connection pools, Argon2/bcrypt, Prisma, and Node core APIs.
-- Use `edge` only for stateless header/geo routing or lightweight `middleware.ts`; never run DB queries or heavy crypto in Edge middleware.
-
-### Trust boundaries & Data Access Layer (DAL)
-- **Every `'use server'` function is a public HTTP POST endpoint.** Never rely on UI hiding or `middleware.ts` alone—authenticate, authorize, and validate (`zod`) inside every Server Action and Route Handler.
-- Isolate DB queries and secret reads behind a `server-only` DAL (`import 'server-only'`) that returns explicit DTOs—never return raw ORM rows to Client Components (prevents accidental PII/secret serialization across the RSC boundary).
+| Images | `next/image` (`width`/`height` or `fill` in sized parent) | Missing `sizes` on `fill` loads full-res; `priority` only on LCP image |
+| Navigation | `next/link` (`<Link href>`) | `<a href>` on internal routes forces full reload and drops client state |
+| Fonts | `next/font` (`display: 'swap'` / `'optional'`) | External `<link>` font sheets block render and cause CLS |
+| Third-party scripts | `next/script` (`afterInteractive` / `lazyOnload`) | Blocking `<script>` in `<head>` degrades INP/LCP |
 
 ## Patterns & Pitfalls
 
-### Server Action with auth, Zod validation, and tag invalidation
-```ts
-'use server';
-import { z } from 'zod';
-import { revalidateTag } from 'next/cache';
-import { requireUser } from '@/lib/dal/auth';
-
-const Input = z.object({ id: z.string().uuid(), price: z.number().int().positive() });
-
-export async function updatePrice(raw: unknown) {
-  const user = await requireUser('admin'); // verifies session + role inside action
-  const parsed = Input.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: 'Invalid input' };
-
-  await db.product.update({ where: { id: parsed.data.id }, data: { price: parsed.data.price } });
-  revalidateTag('products');
-  return { ok: true };
+```tsx
+// Bad: whole page made client just for a search input; derived state in useEffect
+'use client';
+export default function ProductsPage({ items }: { items: Product[] }) {
+  const [q, setQ] = useState('');
+  const [filtered, setFiltered] = useState(items);
+  useEffect(() => { setFiltered(items.filter(i => i.name.includes(q))); }, [items, q]);
+  return <><SearchBox value={q} onChange={setQ} /><ProductGrid items={filtered} /></>;
 }
-```
 
-### Route Handler (`nodejs`, async `params`, safe JSON & timeout)
-```ts
-// app/api/orders/[id]/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { getSessionUser } from '@/lib/dal/auth';
-
-export const runtime = 'nodejs';
-const PatchBody = z.object({ status: z.enum(['cancelled']) });
-
-export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
-  const user = await getSessionUser();
-  if (!user) return NextResponse.json({ title: 'Unauthorized', status: 401 }, { status: 401 });
-
-  const { id } = await ctx.params; // async in Next.js 15+
-  let body: unknown;
-  try { body = await req.json(); } catch {
-    return NextResponse.json({ title: 'Malformed JSON', status: 400 }, { status: 400 });
-  }
-  const parsed = PatchBody.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ title: 'Validation failed', status: 422 }, { status: 422 });
-
-  const updated = await cancelOrder(id, user.id, { signal: AbortSignal.timeout(5000) });
-  return updated ? NextResponse.json(updated) : NextResponse.json({ title: 'Not found', status: 404 }, { status: 404 });
+// Good: Server Component shell, tiny Client leaf, derived value computed during render
+// ProductFilter.tsx ('use client')
+export function ProductFilter({ items }: { items: Product[] }) {
+  const [q, setQ] = useState('');
+  const filtered = items.filter(i => i.name.includes(q));
+  return <><input value={q} onChange={e => setQ(e.target.value)} /><ProductGrid items={filtered} /></>;
 }
 ```
 
 | Pitfall | Effect | Fix |
 |---|---|---|
-| Calling `redirect()` or `notFound()` inside `try/catch` | `catch` swallows Next's internal `NEXT_REDIRECT` throw | Call `redirect()` **outside** `try/catch` (or rethrow `isRedirectError`) |
-| `new Pool()` / `new PrismaClient()` at module top level in dev | Exhausts DB connections on Next.js HMR reloads | Cache client singleton on `globalThis` in non-production |
-| Relying solely on `middleware.ts` for auth (CVE-2025-29927 risk) | Bypassed if middleware is skipped or action is called directly | Re-verify session + permissions inside every Action, Route Handler, and DAL call |
-| Passing full ORM models from Server Component to Client Component | Leaks password hashes, tokens, or internal columns in RSC payload | Map to minimal DTOs inside `server-only` DAL functions |
-| Putting secrets in `NEXT_PUBLIC_*` env vars | Inlined into client JS bundle at build time | Keep secrets unprefixed; read only in `server-only` modules |
+| `'use client'` at layout/page root | Ships entire tree + deps to client bundle | Push `'use client'` down to interactive leaves |
+| `useEffect` fetching data that a Server Component could load | Waterfall requests, loading flash | Fetch in Server Component and pass props |
+| `Date.now()` / `localStorage` in initial render | React hydration mismatch error | Defer to `useEffect` or `useSyncExternalStore` |
+| Missing `AbortController` in `useEffect` fetch | Race condition overwrites newer state | Abort previous request in effect cleanup |
 
 ## Checks
 
-- [ ] Verify Next.js version in `package.json` via `context7` (`revalidateTag`, `after`, async `cookies()`/`params`).
-- [ ] Every Server Action, Route Handler, and DAL function enforces authn, authz, and Zod validation.
-- [ ] Server-only DB/secret modules import `'server-only'`; no `redirect()` trapped inside `try/catch`.
+- [ ] `'use client'` sits only on interactive leaf components; no non-serializable props cross the RSC boundary.
+- [ ] No derived state or avoidable data-fetching in `useEffect`; effects clean up listeners/requests.
+- [ ] Zero hydration warnings; list keys are stable IDs; `next/image`, `next/link`, and `next/font` used properly.

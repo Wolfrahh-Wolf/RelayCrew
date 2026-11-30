@@ -39,7 +39,7 @@ Open **1 `stack-*` reference** for the project's runtime plus **1–2 core refer
 - Keep route handlers thin; push business logic into services and data access into repositories.
 - Validate all inbound data (body, query, params, headers) at the trust boundary before business logic.
 - Enforce `authenticate → authorize → access` on every protected operation; deny by default and check object/tenant ownership.
-- Hash passwords with Argon2id (`m>=65536, t>=3, p>=4`) or bcrypt (`cost>=12`); use vetted crypto libraries only.
+- Hash passwords with Argon2id or bcrypt using vetted crypto libraries only (parameters in `auth-and-authorization.md`).
 - Set explicit timeouts on every outbound HTTP, DB, and cache call; apply backpressure under load.
 - Never swallow errors or leak stack traces, SQL, or secrets in responses/logs; read secrets from env vars (`.env.example` for names).
 - Emit structured logs (timestamp, level, request ID, duration), expose a health check, and handle `SIGTERM`/`SIGINT` cleanly.
