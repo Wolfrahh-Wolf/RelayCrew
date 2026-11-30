@@ -77,7 +77,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 
 ## Handoff
 
-Subagents start with fresh context. Task files live at `.agents/tasks/<kebab-slug>.md` (from `.agents/tasks/TEMPLATE.md`). Only the coordinator updates status, evidence, findings, and decisions; `architect` fills plan, files in scope, and acceptance criteria.
+Subagents start with fresh context. Task files live at `.agents/tasks/<kebab-slug>.md` (from `.agents/tasks/TEMPLATE.md`). Only the coordinator updates status, evidence, findings, and decisions; `architect` fills plan, files in scope, and acceptance criteria; when `architect` is not in the route, the coordinator records acceptance criteria from the user's request.
 
 Every delegation brief contains:
 
@@ -116,6 +116,7 @@ Open questions: <or "none">
 Done only when: every acceptance criterion has recorded evidence; tests, lint, and build pass (or user accepted a named gap); zero `critical` or `high` findings remain open; and docs sync is recorded.
 
 - Send `critical`/`high` findings back to `implementer`, then re-verify. After 2 failed fix-and-verify loops, mark `blocked` and escalate. Any source edit invalidates prior test/review/audit results for that area.
+- `Review / Audit` tasks close once findings are delivered; open findings are reported, and fixes need user go-ahead.
 - **Documentation sync** runs after every successful operation: owners update affected `docs/`, `README.md`, `CHANGELOG.md`; coordinator updates `docs/TASKS.md` (module-wise) and adds **1–2 line** entries to `docs/MEMORY.md` (linking `docs/adr/` for architectural rationale).
 
 ## Approval gates & Safety
