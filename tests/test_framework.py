@@ -111,7 +111,7 @@ class Permissions(unittest.TestCase):
             ("orchestrator", "subagent", "security-auditor", "allow"),
             ("orchestrator", "subagent", "general", "deny"),
             ("orchestrator", "question", "*", "allow"),
-            ("orchestrator", "skill", "project-memory", "allow"),
+            ("orchestrator", "skill", "project-ops", "allow"),
             ("orchestrator", "skill", "backend-engineering", "deny"),
             ("implementer", "subagent", "reviewer", "deny"),
             ("implementer", "question", "*", "deny"),
