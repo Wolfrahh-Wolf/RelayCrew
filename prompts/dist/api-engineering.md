@@ -73,25 +73,19 @@ Each topic has one home. If your text touches another skill's topic, write one l
 
 | Skill | References it owns |
 |---|---|
-| `requirements-engineering` | requirement-elicitation, functional-nonfunctional-requirements, acceptance-criteria |
-| `product-technical-planning` | prd, user-stories, task-breakdown, estimation |
-| `system-architecture` | architecture-patterns, system-design, scalability, design-patterns, adr |
-| `technical-research` | technology-evaluation, documentation-research, feasibility-analysis, source-evaluation, context7, gh-grep |
-| `frontend-engineering` | react, nextjs, state-management, accessibility, frontend-performance, ui-ux |
-| `backend-engineering` | nodejs, express, python-backend, authentication, authorization, error-handling, caching, backend-performance |
-| `database-engineering` | relational-design, sql, postgresql, mongodb, orms, indexing, query-optimization, transactions, migrations |
-| `languages-clean-code` | javascript, typescript, python, java, cpp, solid, refactoring, dependency-management |
-| `api-engineering` | rest, graphql, api-contracts, openapi, versioning, validation, rate-limiting |
-| `testing-strategy` | test-pyramid, unit-testing, integration-testing, e2e-testing, playwright, regression-testing, test-coverage |
-| `test-driven-development` | red-green-refactor, tdd-workflow, test-design, mocking-fixtures |
-| `code-review` | correctness, maintainability, performance-review, architecture-review, review-checklist |
-| `debugging` | bug-reproduction, fault-isolation, logging-tracing, root-cause-analysis, regression-prevention |
-| `security-engineering` | threat-modelling, owasp-top-10, application-security, api-security, authentication-security, authorization-security, data-protection, secrets-management, dependency-security, infrastructure-security, audit-reporting |
-| `git-version-control` | branching, conventional-commits, merge-rebase, pull-requests, github-cli |
-| `devops-deployment` | docker, docker-compose, ci-cd, hosting, environment-management, release-management, rollback, monitoring |
-| `technical-documentation` | readme, api-documentation, architecture-documentation, changelog, docs-sync |
-| `sdlc-workflows` | feature-development, bug-fixing, project-onboarding, codebase-refactoring |
-| `project-memory` | memory-management, task-tracking |
+| `architecture-planning` | requirements-and-acceptance, system-design-and-adrs, task-breakdown-and-estimation, tech-evaluation-and-spikes |
+| `frontend-engineering` | stack-react-nextjs, stack-jinja-html, state-and-ui-ux, accessibility-and-perf |
+| `backend-engineering` | stack-node-express, stack-python-backend, stack-nextjs-backend, stack-java, stack-cpp, auth-and-authorization, error-handling-and-resilience, caching-and-performance |
+| `api-engineering` | rest-and-contracts, openapi-and-versioning, graphql, rate-limiting |
+| `database-engineering` | stack-postgres, stack-mongodb, schema-and-migrations, queries-indexing-perf |
+| `testing-engineering` | strategy-and-tdd, unit-and-integration, e2e-and-playwright, test-design-and-doubles |
+| `code-review` | review-guide |
+| `debugging` | debugging-playbook |
+| `security-engineering` | threat-model-and-owasp, auth-api-data-security, secrets-and-deps, infra-and-cicd-security, audit-reporting |
+| `git-version-control` | git-and-gh-workflow |
+| `devops-deployment` | containers-and-envs, cicd-pipelines, release-rollback-monitoring |
+| `technical-documentation` | readme-changelog-sync, specs-and-api-docs |
+| `project-ops` | onboarding-and-playbooks, tasks-and-memory |
 
 ---
 
@@ -109,42 +103,31 @@ Deliver `skill-source/<skill>/SKILL.md` and `skill-source/<skill>/references/*.m
 
 - Group: Software Engineering
 - Used by agents: architect, implementer, reviewer, security-auditor
-- Purpose: Design consistent, compatible, well-specified interfaces.
+- Purpose: Keep APIs clear, compatible, and secure.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: api-engineering
-description: "Use when designing, documenting or changing APIs: REST, GraphQL, OpenAPI contracts, versioning, validation, pagination and rate limiting."
+description: "Use when designing, documenting, reviewing, or securing API contracts: REST, OpenAPI, versioning, GraphQL, or rate limiting."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- Server implementation: backend-engineering
-- Human-facing API guides: technical-documentation
-- API attack testing: security-engineering
+- Server handler implementation: load backend-engineering
+- Deep security audits: load security-engineering
 
-## Research targets
-
-- OpenAPI specification current version
-- RFC 9110 HTTP semantics
-- RFC 9457 problem details
-- graphql
-
-## References: exactly 7 files
+## References: exactly 4 files
 
 | File | Must cover |
 |---|---|
-| `references/rest.md` | Resource modelling, methods, status codes, idempotency, pagination, filtering, error format. |
-| `references/graphql.md` | Schema design, resolvers, N+1, pagination, errors, query cost limits, evolution. |
-| `references/api-contracts.md` | Contract-first process and docs/API-CONTRACTS.md; consumers, compatibility, contract tests. |
-| `references/openapi.md` | Writing and validating OpenAPI documents, reuse, examples, code generation. |
-| `references/versioning.md` | Breaking change rules, strategies, deprecation and sunset. |
-| `references/validation.md` | Schema validation at boundaries, allow lists, coercion, error reporting. |
-| `references/rate-limiting.md` | Algorithms, keys, headers, distributed limits, client backoff. |
+| `references/rest-and-contracts.md` | REST contract design and error formats. |
+| `references/openapi-and-versioning.md` | OpenAPI specification, compatibility, and versioning. |
+| `references/graphql.md` | GraphQL schema and resolvers. |
+| `references/rate-limiting.md` | API rate-limiting strategies and headers. |
 
 ## Deliver
 
-Produce `skill-source/api-engineering/SKILL.md` and every reference above, 8 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/api-engineering/SKILL.md` and every reference above, 5 files in total, in the output format. Run the self-check before you answer.
