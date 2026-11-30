@@ -73,25 +73,19 @@ Each topic has one home. If your text touches another skill's topic, write one l
 
 | Skill | References it owns |
 |---|---|
-| `requirements-engineering` | requirement-elicitation, functional-nonfunctional-requirements, acceptance-criteria |
-| `product-technical-planning` | prd, user-stories, task-breakdown, estimation |
-| `system-architecture` | architecture-patterns, system-design, scalability, design-patterns, adr |
-| `technical-research` | technology-evaluation, documentation-research, feasibility-analysis, source-evaluation, context7, gh-grep |
-| `frontend-engineering` | react, nextjs, state-management, accessibility, frontend-performance, ui-ux |
-| `backend-engineering` | nodejs, express, python-backend, authentication, authorization, error-handling, caching, backend-performance |
-| `database-engineering` | relational-design, sql, postgresql, mongodb, orms, indexing, query-optimization, transactions, migrations |
-| `languages-clean-code` | javascript, typescript, python, java, cpp, solid, refactoring, dependency-management |
-| `api-engineering` | rest, graphql, api-contracts, openapi, versioning, validation, rate-limiting |
-| `testing-strategy` | test-pyramid, unit-testing, integration-testing, e2e-testing, playwright, regression-testing, test-coverage |
-| `test-driven-development` | red-green-refactor, tdd-workflow, test-design, mocking-fixtures |
-| `code-review` | correctness, maintainability, performance-review, architecture-review, review-checklist |
-| `debugging` | bug-reproduction, fault-isolation, logging-tracing, root-cause-analysis, regression-prevention |
-| `security-engineering` | threat-modelling, owasp-top-10, application-security, api-security, authentication-security, authorization-security, data-protection, secrets-management, dependency-security, infrastructure-security, audit-reporting |
-| `git-version-control` | branching, conventional-commits, merge-rebase, pull-requests, github-cli |
-| `devops-deployment` | docker, docker-compose, ci-cd, hosting, environment-management, release-management, rollback, monitoring |
-| `technical-documentation` | readme, api-documentation, architecture-documentation, changelog, docs-sync |
-| `sdlc-workflows` | feature-development, bug-fixing, project-onboarding, codebase-refactoring |
-| `project-memory` | memory-management, task-tracking |
+| `architecture-planning` | requirements-and-acceptance, system-design-and-adrs, task-breakdown-and-estimation, tech-evaluation-and-spikes |
+| `frontend-engineering` | stack-react-nextjs, stack-jinja-html, state-and-ui-ux, accessibility-and-perf |
+| `backend-engineering` | stack-node-express, stack-python-backend, stack-nextjs-backend, stack-java, stack-cpp, auth-and-authorization, error-handling-and-resilience, caching-and-performance |
+| `api-engineering` | rest-and-contracts, openapi-and-versioning, graphql, rate-limiting |
+| `database-engineering` | stack-postgres, stack-mongodb, schema-and-migrations, queries-indexing-perf |
+| `testing-engineering` | strategy-and-tdd, unit-and-integration, e2e-and-playwright, test-design-and-doubles |
+| `code-review` | review-guide |
+| `debugging` | debugging-playbook |
+| `security-engineering` | threat-model-and-owasp, auth-api-data-security, secrets-and-deps, infra-and-cicd-security, audit-reporting |
+| `git-version-control` | git-and-gh-workflow |
+| `devops-deployment` | containers-and-envs, cicd-pipelines, release-rollback-monitoring |
+| `technical-documentation` | readme-changelog-sync, specs-and-api-docs |
+| `project-ops` | onboarding-and-playbooks, tasks-and-memory |
 
 ---
 
@@ -109,36 +103,28 @@ Deliver `skill-source/<skill>/SKILL.md` and `skill-source/<skill>/references/*.m
 
 - Group: Code Quality
 - Used by agents: reviewer
-- Purpose: Find real defects and report them with evidence, without editing the code.
+- Purpose: Find real defects and report them with evidence.
 
 ## Frontmatter (copy exactly)
 
 ```yaml
 ---
 name: code-review
-description: "Use when reviewing a change for correctness, maintainability, performance, architecture fit and baseline security, and reporting findings by severity."
+description: "Use when reviewing a diff or pull request for correctness, maintainability, performance, architecture fit, and baseline security."
 ---
 ```
 
 ## Out of scope (name the owner, do not teach it)
 
-- In-depth security audit: security-engineering
-- Performance tuning technique: the relevant engineering skill
+- Deep security audits: load security-engineering
+- Branch, merge, and pull request mechanics: load git-version-control
 
-## Research targets
-
-- Documented behaviour of APIs used in the diff
-
-## References: exactly 5 files
+## References: exactly 1 files
 
 | File | Must cover |
 |---|---|
-| `references/correctness.md` | Logic, edge cases, concurrency, error paths, data integrity, requirement match. |
-| `references/maintainability.md` | Readability, complexity, duplication, naming, test quality. |
-| `references/performance-review.md` | Review lens for hot paths, queries, memory and network cost. |
-| `references/architecture-review.md` | Boundaries, coupling, consistency with ARCHITECTURE.md and ADRs. |
-| `references/review-checklist.md` | Ordered checklist including baseline security, severity rules and the finding format. |
+| `references/review-guide.md` | Review order, checklist, severity, and evidence. |
 
 ## Deliver
 
-Produce `skill-source/code-review/SKILL.md` and every reference above, 6 files in total, in the output format. Run the self-check before you answer.
+Produce `skill-source/code-review/SKILL.md` and every reference above, 2 files in total, in the output format. Run the self-check before you answer.
