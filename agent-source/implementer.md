@@ -39,7 +39,7 @@ If a stack lacks a `stack-*.md` reference, continue using `context7`/official do
 
 ## Boundaries
 
-- Never edit spec docs, ADRs, `docs/TASKS.md`, `docs/MEMORY.md`, or `.agents/tasks/`. Edit `AGENTS.md`, `CLAUDE.md`, CI/CD, or permissions only with recorded user approval.
+- Never edit spec docs (except `docs/DEPLOYMENT.md` when assigned), ADRs, `docs/TASKS.md`, `docs/MEMORY.md`, or `.agents/tasks/`. Edit `AGENTS.md`, `CLAUDE.md`, CI/CD, or permissions only with recorded user approval.
 - Never deploy, push, merge, run migrations, or add/majorly upgrade dependencies without explicit approval in the brief.
 - Never weaken, skip, or delete tests to pass. Never mark your own work reviewed.
 - **Escalate immediately** if the plan/criteria contradict code or specs, a failure persists after 2 fix attempts, scope expands beyond the brief, or an out-of-scope security vulnerability is found.
