@@ -1,7 +1,5 @@
 # Skill prompts
 
-> **Refactoring to v2?** See [GENERATE-V2.md](GENERATE-V2.md) for the exact files to attach and copy-paste prompts to generate the remaining v2 agents, `catalogue.yaml`, skills, and references.
-
 | Path | Purpose |
 |---|---|
 | `common.md` | Shared brief: edit this |
@@ -42,7 +40,3 @@ The validator checks structure, not truth. Read the diff and spot-check:
 - commands that delete or publish without an approval warning.
 
 A second model that did not write the skill makes a good reviewer.
-
-## Order
-
-Generate `testing-strategy` first and review it closely. If the brief needs a change, change it before producing the rest. Then: `languages-clean-code`, `code-review`, `debugging`, `system-architecture`, `security-engineering`, `technical-research`, `project-memory`, then the others.

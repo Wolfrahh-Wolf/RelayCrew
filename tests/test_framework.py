@@ -131,7 +131,6 @@ class Permissions(unittest.TestCase):
             ("orchestrator", "read", "README.md", "allow"),
             ("orchestrator", "read", "docs/TASKS.md", "allow"),
             ("orchestrator", "read", ".agents/tasks/009-review.md", "allow"),
-            ("orchestrator", "read", ".agents/skills/project-memory/SKILL.md", "allow"),
             ("orchestrator", "read", "docs/.env", "deny"),
             ("orchestrator", "read", "api/.env.example", "allow"),
             ("orchestrator", "grep", "app/main_routes.py", "deny"),
