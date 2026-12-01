@@ -12,6 +12,27 @@ python scripts/validate.py
 python -m unittest discover -s tests
 ```
 
+### Optional: Pre-commit hooks
+
+Install pre-commit to auto-format and validate before every commit:
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+This installs hooks that run on every `git commit`:
+- Remove trailing whitespace, ensure newline at EOF
+- Validate YAML and JSON files
+- Detect private keys and merge conflict markers
+- Block large file additions (>1 MB)
+- Prevent direct commits to `main`
+- Format Python files with ruff
+- Lint Python files with ruff (auto-fixes where possible)
+- Run full RelayCrew validation (`validate.py --require-all`)
+
+If you need to bypass the hooks (e.g., fixing a merge conflict), use `git commit --no-verify`.
+
 ## Where to change things
 
 | Change | Edit | Then |
