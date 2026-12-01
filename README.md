@@ -144,6 +144,10 @@ RelayCrew includes **13 skills** with **43 references** located in `skill-source
 
 All skills strictly conform to the RelayCrew skill specification and pass automated validation via `python scripts/validate.py --require-all`.
 
+## Prompt Engineering Skill
+
+To turn rough, informal user requests into structured RelayCrew prompts, RelayCrew ships a **standalone prompt-engineering skill** at `docs/relaycrew-prompt-engineering/SKILL.md` (injected into target projects via `sync.py`). It accepts messy input — typos, mixed languages, bundled outcomes — and produces clean, field-structured prompts the coordinator can triage without guessing. Zero hallucination, conditional approvals handled, multi-outcome splitting, and a verbatim Clarification rule on every output.
+
 ---
 
 ## Platform Support
