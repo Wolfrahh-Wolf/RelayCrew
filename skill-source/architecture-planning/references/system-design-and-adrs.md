@@ -35,9 +35,9 @@ Decision rules for architecture style, boundaries, failure behavior, capacity, a
 |---|---|---|---|---|---|---|
 | Payment provider | slow, 5xx, duplicate webhook | from measured p99.9 (assumption until measured) | idempotency key, 2 retries, jittered backoff, one layer | order "payment pending", queue retry | payments pool only (bulkhead) | error rate, queue age |
 
-- Retries: one layer only, bounded, jittered, idempotent operations only. Retries at every layer multiply load during overload.
+- Retries: one layer only, bounded, jittered, idempotent operations only (implementation rules: `backend-engineering`/`error-handling-and-resilience.md`).
 - Queues are bounded; alert on depth and age; shed at the producer. Autoscaling has a maximum tied to downstream capacity.
-- Separate health checks for liveness and for readiness; one combined check gets busy instances killed.
+- Separate health checks for liveness and for readiness; one combined check gets busy instances killed (`backend-engineering`/`error-handling-and-resilience.md` for probe implementation rules).
 
 ### Capacity and scaling
 - Estimate: DAU x requests/user/day / 86,400 = average rps; multiply by an assumed peak factor; divide by measured per-instance rps; add N+1.
