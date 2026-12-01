@@ -107,3 +107,10 @@ Type(scope): Title Case Description
 - Commit messages must follow the convention. Automated in tests.
 - Never push to `main` from here — use feature branches and PRs.
 - `docs/REFACTOR-SPEC.md` is locked on the `refact` branch; changes require review.
+
+## Cross-reference rules
+
+- **Standard format:** In `SKILL.md` Standards section, use `` `skill-name/file.md` `` (e.g., `` `backend-engineering`/`error-handling-and-resilience.md` ``). The validator enforces this.
+- **Same-skill refs:** If the referenced file is in the same skill's `references/` folder, prefix with the skill name anyway: `` `architecture-planning`/`system-design-and-adrs.md` ``.
+- **Bare skill names:** `` `backend-engineering` `` alone is **not** a cross-reference — always include the file: `` `backend-engineering`/`error-handling-and-resilience.md` ``.
+- **Broken links:** If a referenced file is missing, renamed, or moved, update the reference to the new path. The validator will warn on `python scripts/validate.py`.

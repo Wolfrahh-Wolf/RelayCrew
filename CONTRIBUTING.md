@@ -30,3 +30,6 @@ Never edit generated files (`prompts/skills`, `prompts/dist`, or the agent files
 - Verify platform behaviour against current official documentation and link it in the pull request.
 - Before a release: `python scripts/validate.py --require-all`.
 - Commits follow Conventional Commits. Update `CHANGELOG.md`.
+- **Cross-references:** In `SKILL.md` Standards, always use `` `skill-name/file.md` `` format (e.g., `` `backend-engineering`/`error-handling-and-resilience.md` ``). Never use bare filenames like `` `containers-and-envs.md` `` without the skill prefix.
+- **File moves:** Use `git mv` for renames and moves. Never `rm` then `write` — git tracks renames and the validator catches broken links on the next run.
+- **Missing references:** If a cross-reference file is missing or renamed, proceed with judgment and note the broken link in `Docs impact`. Never hallucinate content from a dead link.
