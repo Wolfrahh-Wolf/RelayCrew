@@ -282,7 +282,7 @@ def check_skill(skill: dict, report: Report) -> None:
             report.error(f"{sid}/{name}: must start with a level-one title")
         count = body.count("\n")
         if count > 160:
-            report.error(f"{sid}/{name}: {count} lines (limit 160; split per REFACTOR-SPEC)")
+            report.error(f"{sid}/{name}: {count} lines (limit 160; split into separate references per the three-tier source model)")
         elif count > 130:
             report.warn(f"{sid}/{name}: {count} lines (target <= 130)")
         elif count < 35:
