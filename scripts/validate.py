@@ -52,8 +52,15 @@ def headings(text: str) -> list:
 
 
 def section(text: str, title: str) -> str:
-    match = re.search(rf"^{re.escape(title)}[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    return match.group(1) if match else ""
+    match = re.search(rf"^{re.escape(title)}[ \t]*$\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    # Strip a trailing ## heading that the lookahead consumed
+    if match:
+        body = match.group(1)
+        end = re.search(r"\n## ", body)
+        if end:
+            body = body[:end.start()]
+        return body.rstrip("\n")
+    return ""
 
 
 def check_catalogue(catalogue: dict, report: Report) -> None:
@@ -150,6 +157,47 @@ def check_markdown(path, text: str, report: Report) -> None:
         resolved = (path.parent / target.split("#")[0]).resolve()
         if not resolved.exists():
             report.error(f"{label}: broken link {target}")
+    # Check backticked cross-references in the Standards section only.
+    # Standards is where we put "(`reference-file.md` for details)" style refs.
+    # Pattern: backtick/slash/backtick  (e.g. `skill-name`/`file.md`)
+    compound = re.compile(r"`([^`]+)`/`([^`]+)`")
+    standards = section(text, "## Standards")
+    for m in compound.finditer(standards):
+        skill_part, file_part = m.group(1), m.group(2)
+        ref = f"{skill_part}/{file_part}"
+        # Skip code patterns: no .md extension, contains *, operators, CSS/ARIA selectors
+        if not file_part.endswith(".md"):
+            continue
+        if any(c in (skill_part + file_part) for c in ("*", "/")):
+            continue
+        if skill_part in ("and", "or", "use", "aria"):
+            continue
+        resolved = (path.parent / ref).resolve()
+        if not resolved.exists():
+            # Try: skill-local reference (e.g. `system-design-and-adrs.md` → skill/references/)
+            local_ref = f"references/{file_part}"
+            local = (path.parent / local_ref).resolve()
+            if local.exists():
+                continue
+            # Try: cross-skill reference (SKILL_SOURCE/skill_part/file_part)
+            cross = (SKILL_SOURCE / skill_part / "references" / file_part).resolve()
+            if cross.exists():
+                continue
+            report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
+    # Standalone .md files in Standards (e.g. `containers-and-envs.md`)
+    standalone = re.compile(r"(?:^|(?<=\W))`([^`\s]+\.md)`(?:\W|$)")
+    for m in standalone.finditer(standards):
+        ref = m.group(1)
+        if ref.startswith("docs/") or ref in ("AGENTS.md", "README.md", "CHANGELOG.md"):
+            continue
+        resolved = (path.parent / ref).resolve()
+        if not resolved.exists():
+            # Try: skill-local reference (references/ref.md)
+            local = (path.parent / "references" / ref).resolve()
+            if local.exists():
+                continue
+            if not (SKILL_SOURCE / ref).resolve().exists():
+                report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
 
 
 def check_skill(skill: dict, report: Report) -> None:
