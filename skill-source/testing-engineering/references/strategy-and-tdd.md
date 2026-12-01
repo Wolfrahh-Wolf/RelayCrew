@@ -16,7 +16,7 @@ Level selection, risk allocation, the test-first cycle, tester/implementer modes
 - If a unit test can fail for the same reason, do not write the higher-level test for that reason. Wiring defects (config, headers, SQL, routes) need one level up.
 - One happy-path E2E per critical journey; push error and edge cases down. When a criterion needs two levels, write the fast one first and keep the slow one minimal.
 - Shape follows architecture: logic-heavy core = pyramid; thin CRUD over a DB = more integration; UI-heavy = component tests plus a small E2E set; many services = per-boundary contract tests plus a tiny cross-service E2E set.
-- Budgets: unit suite < 60 s; E2E small enough per pull request (shard or cut beyond ~10 min); give integration its own command if it is slow.
+- Budgets: unit suite fast, E2E small enough per PR (shard or cut beyond ~10 min); give integration its own command if it is slow (numeric budgets, escalation: `testing-engineering/SKILL.md`).
 
 ### Risk allocation
 | Impact if wrong | Likelihood of defect | Effort |
@@ -80,7 +80,7 @@ it('rejects an address without an at sign', () => {
 |---|---|
 | Ice-cream cone (many E2E, few unit) | Move rules down; keep journeys only |
 | Hourglass (unit + E2E, no integration) | Add boundary tests; wiring bugs escape otherwise |
-| Mirror test (expectation computed with the production formula) | Hand-computed literal from the requirement |
+| Mirror test (expectation computed with the production formula) | Hand-computed literal from the requirement (`test-design-and-doubles.md`) |
 | Same rule asserted at three levels | Keep the lowest level that can fail |
 | Snapshot sprawl, `-u` without reading the diff | Small snapshots; review each baseline change |
 | Retry until green | Retries are a signal; fix or quarantine with approval |

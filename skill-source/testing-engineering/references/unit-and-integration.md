@@ -91,7 +91,7 @@ def test_duplicate_sku_is_rejected(conn):
 | `TRUNCATE` helper against a non-disposable DB | Data loss | Environment guard; only on a DB the test file created |
 | Cleanup only on success | State leaks into later tests | `afterEach`, fixture `yield`, or `finally` |
 | `--forceExit` for a hanging Jest run | Hides leaked handles | `--detectOpenHandles`, close the handle |
-| Asserting call counts and private state in a unit | Refactors break it | Assert returned value or visible effect |
+| Asserting call counts and private state in a unit | Refactors break it | Assert returned value or visible effect (outcome-over-calls: `test-design-and-doubles.md`) |
 | Missing `await` | Passes without checking | Lint rule plus `tsc --noEmit` |
 
 ## Checks

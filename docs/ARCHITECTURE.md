@@ -1,0 +1,78 @@
+# RelayCrew: Architecture
+
+## Overview
+
+RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude Code, and Antigravity configs. It defines 7 specialist agents, 13 engineering skills, and a three-tier source model that keeps documentation delta-only and link-traced.
+
+## Three-Tier Source Model
+
+| Tier | File | Rule |
+|---|---|---|
+| **0** | `AGENTS.md` | Global rules (triage, handoff, quality gates, safety). Max 130 lines. |
+| **1** | `agent-source/*.md` | Role-specific workflow, boundaries, escalation. No duplicated global rules. |
+| **2** | `SKILL.md` | Router + non-negotiable domain guardrails. Target 45–75 lines, hard cap 100. |
+| **3** | `references/*.md` | Delta-only knowledge (opinionated defaults, decision tables, traps). Target 70–130 lines, hard cap 160. |
+
+**Rules:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name. Split a reference only when it exceeds 160 lines or mixes two independent triggers.
+
+## Agent Team
+
+| Agent | Role | Scope |
+|---|---|---|
+| **orchestrator** | Control-plane | Triage, serial delegation, task state, quality gates, docs sync. Zero shell. |
+| **architect** | Design | Requirements, system design, specs (PRD, ARCHITECTURE, DB, API-CONTRACTS, DESIGN, SECURITY, DEPLOYMENT), ADRs, task breakdown. Read-only to source code. |
+| **implementer** | Code | Production code, delivery configs, README, CHANGELOG. Full code authoring. |
+| **tester** | Verification | Unit, integration, E2E, Playwright tests. Independent from implementer. |
+| **reviewer** | Quality | Read-only review of correctness, maintainability, performance, baseline security. |
+| **security-auditor** | Deep audit | Read-only audit of auth, secrets, payments, migrations, infra, dependencies. |
+| **debugger** | Root cause | Read-only reproduction, isolation, and root-cause proof. |
+
+## Skill Taxonomy (13 Skills)
+
+| # | Skill | Agents | Key References |
+|---|---|---|---|
+| 1 | `architecture-planning` | `architect` | requirements, ADRs, estimation, tech evaluation |
+| 2 | `frontend-engineering` | `implementer`, `reviewer`, `debugger` | React/Next.js, Jinja/HTML, state, accessibility, perf |
+| 3 | `backend-engineering` | `implementer`, `reviewer`, `debugger` | Node/Express, Python, Java, C++, auth, error handling, caching |
+| 4 | `api-engineering` | `architect`, `implementer`, `reviewer`, `security-auditor` | REST, OpenAPI, GraphQL, rate limiting |
+| 5 | `database-engineering` | `architect`, `implementer`, `reviewer`, `debugger` | PostgreSQL, MongoDB, schema, migrations, queries |
+| 6 | `testing-engineering` | `tester`, `implementer`, `reviewer` | Strategy, TDD, unit/integration, E2E/Playwright, doubles |
+| 7 | `code-review` | `reviewer` | Review checklist, severity, evidence |
+| 8 | `debugging` | `debugger` | Reproduction, isolation, root-cause proof |
+| 9 | `security-engineering` | `security-auditor`, `architect`, `reviewer` | OWASP, auth, data security, secrets, infra, CI/CD |
+| 10 | `git-version-control` | `implementer`, `debugger` | Branching, commits, history, GitHub CLI |
+| 11 | `devops-deployment` | `implementer`, `security-auditor`, `debugger` | Containers, CI/CD, releases, rollbacks, monitoring |
+| 12 | `technical-documentation` | `implementer`, `architect` | README, CHANGELOG, specs, API docs |
+| 13 | `project-ops` | `orchestrator` | Onboarding, playbooks, tasks, memory |
+
+Source of truth: `catalogue.yaml`. Skills and references are generated into `skill-source/`.
+
+## Execution & Load Caps
+
+| Environment | Subagents | Skills/Agent | References/Agent |
+|---|---|---|---|
+| **OpenCode** (local, 16GB+ VRAM) | 1 (strictly serial) | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
+| **Claude Code / Antigravity** (cloud) | 1 writer or 2–3 read-only | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
+
+## Project Docs Onboarding (Serial Fill Order)
+
+Fill during onboarding in this exact order (mark non-applicable docs `N/A — <reason>` in 1 line):
+
+1. `docs/TECH-STACK.md` — Locked languages, frameworks, DB, versions. Flag missing `stack-*` refs.
+2. `README.md` *(root)* — Overview, setup, verified install/dev/test/lint/build commands.
+3. `docs/PRD.md` — Goals, non-goals, user flows, acceptance criteria.
+4. `docs/ARCHITECTURE.md` + `docs/adr/` — Components, boundaries, data flow, ADRs.
+5. `docs/DB.md` — Schema/entities, indexes, migration & rollback notes.
+6. `docs/API-CONTRACTS.md` — Endpoints/events, payloads, error format, auth & rate limits.
+7. `docs/DESIGN.md` — UI layout, color palette, typography, tokens, interaction states.
+8. `docs/SECURITY.md` — Auth model, trust boundaries, data classification, security rules.
+9. `docs/DEPLOYMENT.md` — Environments, CI/CD, release steps, rollback, healthchecks.
+10. `docs/MEMORY.md` — Concise 1–2 line entries pointing to `docs/adr/XXXX-*.md`.
+11. `docs/TASKS.md` — Module-wise task index seeded from initial backlog.
+
+## Cross-Reference Rules
+
+- **Standard format:** In `SKILL.md` Standards, use `` `skill-name/file.md` ``. The validator enforces this.
+- **Same-skill refs:** If the file is in the same skill's `references/`, prefix with the skill name anyway: `` `architecture-planning`/`system-design-and-adrs.md` ``.
+- **Bare skill names are not references:** `` `backend-engineering` `` alone is invalid — always include the file.
+- **Broken links:** If a referenced file is missing, renamed, or moved, update the reference. The validator warns on `python scripts/validate.py --require-all`.

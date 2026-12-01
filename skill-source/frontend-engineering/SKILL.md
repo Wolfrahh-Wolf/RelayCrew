@@ -43,8 +43,7 @@ Open **1 `stack-*` reference** for the project's UI stack plus **1–2 core refe
 - Implement all states: default, hover, focus, active, disabled, loading, error, empty. Preserve user input on error.
 - Use design tokens from `docs/DESIGN.md` or the token file; no hard-coded colors, spacing, or arbitrary `z-index`.
 - Every interactive pattern works with keyboard only and respects `prefers-reduced-motion`.
-- Measure before optimizing (field data, then Lighthouse/DevTools); fix the worst Core Web Vital first (targets and loading rules in `accessibility-and-perf.md`).
-- Animate only compositor-friendly properties and keep main-thread interactions responsive (`accessibility-and-perf.md`).
+- Measure before optimizing (field data, then Lighthouse/DevTools); fix the worst Core Web Vital first (numeric thresholds and implementation details: `frontend-engineering/accessibility-and-perf.md`).
 
 ## Verification
 

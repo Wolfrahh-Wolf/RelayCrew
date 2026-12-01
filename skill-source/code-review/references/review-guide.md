@@ -93,7 +93,7 @@ if (!res.ok) throw new Error(`upstream status ${res.status}`);
 
 ### Maintainability and tests
 - Reportable: misleading name (`getOrCreateCart` called from a GET), comment contradicting code, copies of a business rule that already disagree, mandated lint rule broken. Not reportable: spelling preference, two small look-alike blocks, formatting the project has not adopted.
-- Test smells that cannot fail: asserts only "defined"/"did not throw"; asserts on its own mock; unawaited assertion; large snapshot; expected value computed by the code under test; `sleep` for async; `only`/`skip`. Run the thought experiment: delete the line or invert the condition, then see if any test notices.
+- Test smells that cannot fail: asserts only "defined"/"did not throw"; expected value computed by the code under test; `sleep` for async. Run the thought experiment: delete the line or invert the condition, then see if any test notices. Full test-design rules: `testing-engineering`.
 - Behavior changed but no test edited, or a test weakened/skipped to pass: `high` if it covered an AC.
 
 ### Architecture fit

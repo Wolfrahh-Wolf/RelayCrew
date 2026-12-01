@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Dual Permission Profiles (`--mode autonomous` vs `--mode strict`)**: Added configurable permission mode in `sync.py`. `autonomous` mode allows routine in-repository shell commands and tests automatically while strictly gatekeeping non-reversible actions (push, publish, merge, rebase, clean, deploy, external directories) behind user approval prompts.
 - **Enhanced Safe Execution Boundaries**: Expanded non-reversible action guardrails across `opencode.jsonc`, `settings.json`, and OpenCode permission sets for `pnpm publish`, `yarn publish`, `git reset`, and `git clean`.
+- **Cross-Reference Integrity Validation**: `validate.py` checks all backticked cross-references in `SKILL.md` Standards sections. Supports two patterns: `skill-name/file.md` (single backtick block with slash) and `skill-name`/`file.md` (two separate backticks). Resolves references via three strategies: skill-local (`skill/references/file.md`), cross-skill (`SKILL_SOURCE/skill/file.md`), and warns if neither exists. Stale or missing references produce warnings.
+- **Cross-Reference Rules Section in AGENTS.md**: New cross-reference rules covering standard format, same-skill refs, bare skill name prohibition, and broken link handling.
+- **Contributor Cross-Reference Guidelines**: Documented in `CONTRIBUTING.md` — all cross-references in Standards must use `skill-name/file.md` format; file renames must use `git mv`; missing references require judgment with `Docs impact` note.
+- **Missing Cross-Reference Fallback**: Added instruction in `templates/project/AGENTS.md` — if a cross-reference file is missing or renamed, proceed with judgment and note the broken link in `Docs impact`.
+
+### Changed
+
+- **All SKILL.md Standards Standardized**: Cross-references updated to `skill-name/file.md` format across 8 skill files (`architecture-planning`, `backend-engineering`, `debugging`, `devops-deployment`, `frontend-engineering`, `project-ops`, `technical-documentation`, `testing-engineering`).
+- **validate.py section() Fixed**: Regex corrected to properly capture content between headings — added newline after heading pattern and strips trailing `## ` consumed by lookahead.
+- **Branch Renamed**: `refact/fix` → `fix/cross-ref` to resolve git ref conflict (`refs/heads/refact` exists on remote).
 
 ## [0.1.0] - 2026-11-27
 

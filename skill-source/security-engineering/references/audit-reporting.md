@@ -9,7 +9,7 @@ How to state scope, rate severity, gather evidence, and write findings and the f
 - Adopt the brief's scope if given; otherwise derive it from changed files and `docs/ARCHITECTURE.md` and say so. Missing critical inputs → list which checks could not run.
 - Audit only the user's project via static review and safe local checks; tools that install, use the network, or write files need approval first.
 
-### Severity (use the `AGENTS.md` scale; justify likelihood and impact separately)
+### Severity (use the scale from `threat-model-and-owasp.md`; justify likelihood and impact separately)
 | Severity | Typical examples |
 |---|---|
 | `critical` | Cross-tenant read by any user; committed live cloud key; unauthenticated admin function |

@@ -1,6 +1,6 @@
 # Caching & Performance
 
-Language-agnostic rules for cache layers, keys, TTL, stampede control, connection pooling, N+1, backpressure, and profiling in backend services (assumes Redis/Valkey-style shared cache; query and index design: `database-engineering`; rate-limit contract: `api-engineering`).
+Language-agnostic rules for cache layers, keys, TTL, stampede control, connection pooling, N+1, backpressure, and profiling in backend services (assumes Redis/Valkey-style shared cache; query and index design: `database-engineering`; rate-limit contract + Redis atomic counters: `api-engineering` + `database-engineering`).
 
 ## Rules & Decisions
 
@@ -32,13 +32,13 @@ Language-agnostic rules for cache layers, keys, TTL, stampede control, connectio
 
 ### Connection pooling & concurrency
 - Pool every DB, Redis, and HTTP client; create **once per process**, close on shutdown. Start with Little's Law: `pool ≈ target_RPS_per_instance × avg_hold_time_s × 1.2–1.5`, then load-test.
-- Total connections = `instances × pool_size` must stay below DB `max_connections` minus admin/migration slots (≈80% rule). More connections rarely means more throughput; a small pool plus a queue beats saturating the DB. PgBouncer transaction mode breaks session state, advisory locks, and some prepared statements.
+- Total connections = `instances × pool_size` must stay below DB `max_connections` minus admin/migration slots (≈80% rule). More connections rarely means more throughput; a small pool plus a queue beats saturating the DB. PgBouncer traps (session state, advisory locks, prepared statements): `database-engineering`.
 - Set acquire timeout (fail in ≤2 s, below the request deadline), idle timeout below LB/DB idle limits, and max lifetime/recycle. Pool-wait metrics are the first signal of saturation.
 - Hold a connection only for the query/transaction, never across outbound HTTP calls.
 - Event-loop runtimes: no CPU or blocking work on the loop (details: `stack-node-express.md`, `stack-python-backend.md`). Thread-per-request runtimes: bound worker pools and cap queue length.
 
 ### N+1 and fan-out
-- Detect with query-count assertions in tests, ORM query logging in dev, and slow-query logs (>100 ms). Fix with eager loading (`include`/`selectinload`/`@EntityGraph`/`join fetch`), a batched `WHERE id IN (...)`, or DataLoader-style per-request batching. Prefer `IN`-batched loading over JOIN for large child collections (row multiplication).
+- N+1 detection and SQL remediation (eager loading, batched `WHERE id IN (...)`, DataLoader): `database-engineering` (`queries-indexing-perf.md`). Detect with query-count assertions and ORM query logging.
 - Bound parallel fan-out with a semaphore (e.g., 10–20 concurrent calls); `Promise.all` over unbounded arrays is a self-inflicted DoS.
 
 ### Backpressure & load shedding
@@ -92,3 +92,7 @@ if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) 
 - [ ] Cache outage test: with Redis down, endpoints still return correct data from the source of truth within the deadline.
 - [ ] Query-count or slow-query evidence shows no N+1 on changed endpoints; pool sizes × instances stay under DB limits.
 - [ ] Load-test results (before/after) against pre-set latency/error thresholds are recorded for performance-sensitive changes.
+
+## See also
+
+- Rate-limit contract, algorithms, partition keys, headers: `api-engineering` (`rate-limiting.md`)

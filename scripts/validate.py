@@ -52,8 +52,15 @@ def headings(text: str) -> list:
 
 
 def section(text: str, title: str) -> str:
-    match = re.search(rf"^{re.escape(title)}[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    return match.group(1) if match else ""
+    match = re.search(rf"^{re.escape(title)}[ \t]*$\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    # Strip a trailing ## heading that the lookahead consumed
+    if match:
+        body = match.group(1)
+        end = re.search(r"\n## ", body)
+        if end:
+            body = body[:end.start()]
+        return body.rstrip("\n")
+    return ""
 
 
 def check_catalogue(catalogue: dict, report: Report) -> None:
@@ -150,6 +157,75 @@ def check_markdown(path, text: str, report: Report) -> None:
         resolved = (path.parent / target.split("#")[0]).resolve()
         if not resolved.exists():
             report.error(f"{label}: broken link {target}")
+    # Check backticked cross-references in the Standards section only.
+    # Standards is where we put "(`reference-file.md` for details)" style refs.
+    # Two patterns exist in the files:
+    #   1. Single backtick block with slash: `skill-name/file.md`
+    #   2. Two separate backtick blocks: `skill-name`/`file.md`
+    standards = section(text, "## Standards")
+
+    def _try_resolve(skill_part, file_part):
+        """Return True if the reference can be resolved."""
+        # Direct: path/references/file.md (skill-local)
+        local = (path.parent / "references" / file_part).resolve()
+        if local.exists():
+            return True
+        # Cross-skill: SKILL_SOURCE/skill_part/file.md
+        cross = (SKILL_SOURCE / skill_part / "references" / file_part).resolve()
+        if cross.exists():
+            return True
+        return False
+
+    # Pattern 1: single backtick block containing a slash (e.g. `skill-name/file.md`)
+    compound1 = re.compile(r"`([^`/]+/[^`]+\.md)`")
+    for m in compound1.finditer(standards):
+        full_ref = m.group(1)
+        parts = full_ref.split("/", 1)
+        if len(parts) != 2:
+            continue
+        skill_part, file_part = parts
+        if full_ref.startswith("docs/"):
+            continue
+        if skill_part in ("AGENTS", "README", "CHANGELOG"):
+            continue
+        if any(c in (skill_part + file_part) for c in ("*", "/")):
+            continue
+        if skill_part in ("and", "or", "use", "aria"):
+            continue
+        ref = f"{skill_part}/{file_part}"
+        if not _try_resolve(skill_part, file_part):
+            report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
+
+    # Pattern 2: two separate backtick blocks with slash between them
+    compound2 = re.compile(r"`([^`]+)`/`([^`]+)`")
+    for m in compound2.finditer(standards):
+        skill_part, file_part = m.group(1), m.group(2)
+        ref = f"{skill_part}/{file_part}"
+        if not file_part.endswith(".md"):
+            continue
+        if any(c in (skill_part + file_part) for c in ("*", "/")):
+            continue
+        if skill_part in ("and", "or", "use", "aria"):
+            continue
+        if not _try_resolve(skill_part, file_part):
+            report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
+    # Standalone .md files in Standards (e.g. `containers-and-envs.md`)
+    standalone = re.compile(r"(?:^|(?<=\W))`([^`\s]+\.md)`(?:\W|$)")
+    for m in standalone.finditer(standards):
+        ref = m.group(1)
+        # Skip compound refs (already handled by Pattern 1 above)
+        if "/" in ref:
+            continue
+        if ref.startswith("docs/") or ref in ("AGENTS.md", "README.md", "CHANGELOG.md"):
+            continue
+        resolved = (path.parent / ref).resolve()
+        if not resolved.exists():
+            # Try: skill-local reference (references/ref.md)
+            local = (path.parent / "references" / ref).resolve()
+            if local.exists():
+                continue
+            if not (SKILL_SOURCE / ref).resolve().exists():
+                report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
 
 
 def check_skill(skill: dict, report: Report) -> None:
@@ -206,7 +282,7 @@ def check_skill(skill: dict, report: Report) -> None:
             report.error(f"{sid}/{name}: must start with a level-one title")
         count = body.count("\n")
         if count > 160:
-            report.error(f"{sid}/{name}: {count} lines (limit 160; split per REFACTOR-SPEC)")
+            report.error(f"{sid}/{name}: {count} lines (limit 160; split into separate references per the three-tier source model)")
         elif count > 130:
             report.warn(f"{sid}/{name}: {count} lines (target <= 130)")
         elif count < 35:

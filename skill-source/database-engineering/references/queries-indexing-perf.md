@@ -38,7 +38,7 @@ Engine-neutral query/index design, plan reading, pagination, transaction scope, 
 | Small admin table, jump-to-page | `OFFSET`/`skip` capped (e.g., ≤ 10k) | Unbounded page numbers |
 | Total counts | Cached/approximate count or omit | `COUNT(*)` per request on large tables |
 
-- Keyset needs a **unique, deterministic** sort key: always add `id` as the tiebreaker, with a matching composite index.
+- Keyset pagination needs a **unique, deterministic** sort key: always add `id` as the tiebreaker, with a matching composite index. HTTP cursor contract (opaque cursor, page-size limits, `nextCursor`): `api-engineering` (`rest-and-contracts.md`).
 
 ### Transactions and isolation
 - Keep transactions to the minimum statements; no HTTP calls, queues, or user waits inside; set `statement_timeout`/`maxTimeMS`.

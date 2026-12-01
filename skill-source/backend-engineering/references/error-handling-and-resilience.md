@@ -1,6 +1,6 @@
 # Error Handling & Resilience
 
-Language-agnostic rules for error taxonomy, safe error mapping, timeouts, retries, circuit breakers, degradation, and graceful shutdown in backend services (runtime-specific handlers live in the `stack-*` references; response contract design: `api-engineering`).
+Language-agnostic rules for error taxonomy, safe error mapping, timeouts, retries, circuit breakers, degradation, and graceful shutdown in backend services (runtime-specific handlers live in the `stack-*` references; response contract + rate-limit headers + client backoff: `api-engineering` + `backend-engineering`).
 
 ## Rules & Decisions
 
@@ -16,7 +16,7 @@ Language-agnostic rules for error taxonomy, safe error mapping, timeouts, retrie
 | Dependency failure | 502 / 503 / 504 | Generic | Log `error` + dependency name, classify retryable |
 | Programmer bug / invariant | 500 | Generic + request ID | Log `fatal` with stack; shut down if state is unknown |
 
-- Use one problem-details shape (RFC 9457 `application/problem+json`: `type`, `title`, `status`, `detail` for 4xx only) plus `requestId`/`traceId`. Never return `200` with an error body.
+- Use `application/problem+json` error responses per `api-engineering` contract (`rest-and-contracts.md`). Never return `200` with an error body.
 - Throw **typed** application errors from services (`NotFound`, `Conflict`, `DependencyUnavailable`, ...) carrying a safe message and a retryable flag; **one** outermost handler maps them to HTTP and logs once. Handlers never build error responses ad hoc.
 - Never expose stack traces, SQL/driver text, file paths, hostnames, dependency names, or echoed secrets. Translate driver errors (unique violation → `Conflict`, serialization failure → retryable) at the repository boundary and preserve the cause for logs.
 - Log once, at the boundary that handles the error (not at every rethrow). Required fields: level, `requestId`, route, status, duration, error class + message + stack. Redact bodies, tokens, and PII before logging.
@@ -37,7 +37,7 @@ Language-agnostic rules for error taxonomy, safe error mapping, timeouts, retrie
 
 - Backoff = exponential with **full jitter** (`sleep = rand(0, min(cap, base * 2^n))`), max 3 attempts, total time under the deadline. Retries multiply across layers (3 × 3 × 3 = 27 calls): enforce a retry budget (e.g., retries ≤10% of requests) on high-traffic paths.
 - Circuit breaker for chronically failing dependencies: open on error rate (e.g., >50% over ≥20 calls in 10 s) or slow-call rate, half-open with a few probes, fail fast with a typed `DependencyUnavailable`. Pair with a bulkhead (separate pool/semaphore per dependency) so one slow service cannot consume all workers.
-- Idempotency keys: client sends `Idempotency-Key`; server stores key + request fingerprint + response (TTL 24 h) in the same transaction as the side effect; replay returns the stored response, mismatched fingerprint returns 422.
+- Idempotency keys: `Idempotency-Key` header — server stores key + request fingerprint + response (TTL 24 h) in the same transaction; replay returns stored response, mismatch returns 422. Contract details: `api-engineering` (`rest-and-contracts.md`).
 - Do not write to the DB and publish to a broker in two separate steps (dual write). Use a transactional outbox or publish from committed state. Consumers ack after success, retry with backoff, then dead-letter with the original payload and error class.
 
 ### Graceful shutdown (all runtimes)
@@ -94,3 +94,8 @@ async function charge(order: Order, deadline: Deadline) {
 - [ ] No response body contains stack traces, SQL, paths, or dependency hostnames; each error response carries `requestId`.
 - [ ] Retries exist at one layer only, are bounded, jittered, and limited to idempotent or key-protected operations.
 - [ ] A shutdown test confirms readiness flips first, in-flight work finishes, pools close, and exit occurs before the orchestrator's kill deadline.
+
+## See also
+
+- Error response contract (RFC 9457 `problem+json`), `Idempotency-Key` HTTP semantics: `api-engineering` (`rest-and-contracts.md`)
+- Rate-limit contract + client backoff: `api-engineering` (`rate-limiting.md`)

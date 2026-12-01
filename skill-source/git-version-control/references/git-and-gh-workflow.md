@@ -49,7 +49,7 @@ Format `<type>[(scope)][!]: <description>`, optional body and footers after blan
 | Anything breaking, any type | `!` before the colon and/or uppercase `BREAKING CHANGE: <what breaks, migration>` footer (MAJOR) |
 - Dependency bump = `build` (`fix` if it resolves a defect users hit; major bumps need approval). A test-file fix is `test`; a production fix found by a test is `fix`. If one change spans two types, split the commit.
 - Scope: a stable component noun from the project's list (`git log --format=%s -50`); never a file name, task ID, or person; omit rather than be vague.
-- Description: imperative, lowercase, no trailing period, ≤72 chars, says what, specifically. Body explains **why** (wrap ~72). Footers: `Refs: #n`; use closing keywords only if the project does. `breaking change:` in lowercase is not a breaking marker.
+- Description: imperative, no trailing period, ≤72 chars, says what, specifically. Body explains **why** (wrap ~72). Footers: `Refs: #n`; use closing keywords only if the project does. `breaking change:` in lowercase is not a breaking marker. Description casing follows `AGENTS.md` (Title Case default); this reference uses lowercase for examples only.
 - Revert: `revert: <desc>` with body `This reverts commit <sha>` and the reason.
 - Atomic and buildable: one logical change, tests with their code, no WIP/debug/secrets/`.env`/artifacts. Stage by path (`git add <path>`), read `git diff --cached`. Never `--no-verify`, disable signing, or edit `user.name`/`user.email`.
 - Wrong message: unpushed last commit → amend (rewrite, approval); pushed on a shared branch → fix via the squash subject or a follow-up. PowerShell: write the message with a single-quoted here-string to a file and `git commit -F <file>`.

@@ -36,10 +36,11 @@ Rules for choosing where state lives (React 19, Next.js 15+, Zustand 5, TanStack
 | Control state | Requirement |
 |---|---|
 | Hover | Wrap in `@media (hover: hover)` so touch taps do not stick |
-| Focus | `:focus-visible` ring with contrast >= 3:1; not hidden by sticky bars |
 | Active | Feedback within 100 ms using `transform`/`opacity` |
 | Disabled | `disabled` on submit while pending; `aria-disabled="true"` when focus and an explanation must stay reachable |
 | Pending | `aria-busy="true"` and label change ("Saving...") to block double submit |
+| Focus | `:focus-visible` ring — full a11y rules (contrast, reflow, ARIA, live regions): see `accessibility-and-perf.md` |
+| Error | Field errors: `aria-describedby`; banners for form-wide failures. Message announcements: `aria-live="polite"` / `role="alert"`. Full a11y: see `accessibility-and-perf.md` |
 
 | View state | Rule |
 |---|---|
@@ -49,12 +50,9 @@ Rules for choosing where state lives (React 19, Next.js 15+, Zustand 5, TanStack
 | Error | Preserve input, say what failed safely, offer retry or recovery |
 | Permission | `401` redirects to login; `403` shows denial without revealing record details |
 
-- Field errors sit next to the input (`aria-describedby`); banners are for form-wide or server failures.
-- Essential messages (errors, Undo) never live only in an auto-dismissing toast. Use `aria-live="polite"`; reserve `role="alert"` for critical failures.
-
 ### Responsive layout and tokens
 - Mobile-first `min-width` queries for page chrome; `@container` (`container-type: inline-size`) for reusable components.
-- Reflow at 320 CSS px without two-axis scrolling (wide tables get a labelled overflow wrapper). Never set `user-scalable=no` or `maximum-scale=1`.
+- Reflow at 320 CSS px without two-axis scrolling (wide tables get a labelled overflow wrapper); full reflow a11y: see `accessibility-and-perf.md`. Never set `user-scalable=no` or `maximum-scale=1`.
 - Use `100dvh`, not `100vh`, for full-screen mobile layouts.
 - Tokens in three tiers: primitive (`--blue-600`) -> semantic (`--color-action`, `--surface-card`) -> optional component (`--button-bg`). Components reference semantic tokens only; themes override semantic tokens on `:root`.
 - Keep a named `z-index` scale (`--z-dropdown`, `--z-sticky`, `--z-modal`, `--z-toast`); no `9999`.

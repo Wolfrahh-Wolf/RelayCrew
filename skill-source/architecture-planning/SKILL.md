@@ -42,10 +42,10 @@ Open only what the task needs (1–3 refs; most requests need two).
 - Quality attributes carry a metric, target, condition, and verification method; adjectives like "fast" or "scalable" are defects.
 - Every acceptance criterion is observable at a boundary and covers at least one error, boundary, or permission case.
 - Default to the simplest architecture that meets the stated targets; name the trigger that would justify more (for example, module extraction).
-- One decision per ADR; accepted ADRs are never edited except the supersession link; only the user moves status to `accepted`.
+- One decision per ADR; accepted ADRs are never edited except the supersession link; only the user moves status to `accepted` (`architecture-planning/system-design-and-adrs.md`).
 - Slice vertically: each story delivers observable value; each task has one outcome, one verification, one agent, and its own tests.
-- Estimates are low/likely/high ranges with a basis and assumptions; anything unsizable becomes a time-boxed spike or **open** question.
-- Technology choices pass hard gates (runtime support, licence, required capability, not abandoned) before any weighted scoring.
+- Estimates are low/likely/high ranges with a basis and assumptions; anything unsizable becomes a time-boxed spike or **open** question (`architecture-planning/task-breakdown-and-estimation.md` for estimation mechanics and spike briefs).
+- Technology choices pass hard gates (runtime support, licence, required capability, not abandoned) before weighted scoring (`architecture-planning/tech-evaluation-and-spikes.md` for gates and scoring).
 - A spike has a falsifiable question, success and failure criteria, and a time box written before work starts; its code is discarded.
 - Mark every unconfirmed claim **unverified** and every assumption as an assumption.
 

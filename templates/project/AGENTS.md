@@ -63,6 +63,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 
 - **Subagent concurrency:** Run **1 active subagent at a time (strictly serial)** in local/OpenCode environments. In cloud environments (Claude Code / Antigravity), run 1 writer at a time or up to 2–3 read-only specialists in parallel.
 - **Skills & References:** Load **1–2 skills** per agent (hard cap **3**) and **2–4 references** (hard cap **4**: 1 `stack-*` reference + 1–3 task-specific references). Open a reference only when the skill's routing table matches the task.
+- **Missing cross-reference:** If a referenced file is missing, renamed, or returns 404, proceed with judgment and note the broken link in `Docs impact`. Never hallucinate content from a dead link. If a skill name is mentioned but no file exists, skip it and record `missing ref: <name>` in `Docs impact`.
 - **Missing stack refs:** If the project uses a stack without a `stack-*.md` reference, record it in `docs/TECH-STACK.md` and `Docs impact` / `Follow-ups`.
 
 ## Workflow

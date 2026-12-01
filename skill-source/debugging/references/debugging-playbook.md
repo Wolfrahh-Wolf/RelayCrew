@@ -84,8 +84,8 @@ Run it in `git worktree add --detach <scratch>/bisect-work <bad>`; save `git bis
 
 ### Regression test spec and handoff
 - Spec fields: Name, Level, Setup (clock, seed, data fixed), Action, Assert (exact values), Before fix (FAILS with same message), After fix, Guards (wrong fixes it also catches).
-- Level: one function → unit; wiring/key mismatch → integration (mocked units pass); UI-only → minimal end-to-end; boundary data shape → contract/schema check. Use the lowest level that fails for the right reason.
-- Verify the test: fails without the fix with the original message, passes with it, fails again when only the fix is reverted. Races: state run counts both ways.
+- Level: one function → unit; wiring/key mismatch → integration (mocked units pass); UI-only → minimal end-to-end; boundary data shape → contract/schema check. Use the lowest level that fails for the right reason (level selection and sensitivity proof: `testing-engineering`/`strategy-and-tdd.md`).
+- Verify the test: fails without the fix with the original message, passes with it, fails again when only the fix is reverted (fail-before/pass-after/revert-to-fail: `testing-engineering`). Races: state run counts both ways.
 - Guard rails by class: config key → validate at startup (name, never value); string-key mismatch → shared typed constant; duplicates → uniqueness constraint (`database-engineering`, needs approval); clock/TZ → injected clock plus a non-UTC test run.
 - Same-pattern search: write the pattern in one sentence, run several literal queries, mark each hit same / safe / uncertain with file and line. Report extras; never fix them in scope.
 - Close the handoff with: Fix (file:function, before → after), Why, Test spec, Guard rail, Same pattern, Scope warning, Re-verify (a source change invalidates earlier test, review, audit results), Cleanup done.
