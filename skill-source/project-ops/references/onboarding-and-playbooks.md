@@ -7,7 +7,7 @@ Delta rules for filling the project docs in locked order and sequencing speciali
 ### Onboarding fill order
 | # | Document | Owner | Done when |
 |---|---|---|---|
-| 1 | `docs/TECH-STACK.md` | orchestrator drafts, user confirms | Languages, frameworks, DB, versions copied from lockfiles; missing `stack-*` refs flagged |
+| 1 | `docs/TECH-STACK.md` | architect drafts, user confirms | Languages, frameworks, DB, versions copied from lockfiles; missing `stack-*` refs flagged |
 | 2 | `README.md` | implementer | Install, dev, test, lint, build commands each run once; result recorded |
 | 3 | `docs/PRD.md` | architect + user | Goals, non-goals, flows, numbered acceptance criteria; user confirmed |
 | 4 | `docs/ARCHITECTURE.md` + `docs/adr/` | architect | Components, boundaries, data flow; one ADR per non-obvious decision |
