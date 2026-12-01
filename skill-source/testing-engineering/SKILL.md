@@ -42,12 +42,12 @@ Open only what the task needs (max 2 for most tasks; 4 is the hard cap).
 - Every criterion maps to at least one test; expected values come from the requirement or hand calculation, never from running the code under test.
 - Every new test is seen failing for the intended reason (assertion on the missing behavior, not import, typo, or setup) before it counts.
 - Assert observable behavior; assert calls only when the call is the specified behavior.
-- No sleeps, wall-clock reads, unseeded randomness, live third parties, shared mutable state, or order dependence; each test builds and cleans up its own data (isolation, teardown: `test-design-and-doubles.md`; variance control: `unit-and-integration.md`).
+- No sleeps, wall-clock reads, unseeded randomness, live third parties, shared mutable state, or order dependence; each test builds and cleans up its own data (isolation, teardown: `testing-engineering/test-design-and-doubles.md`; variance control: `testing-engineering/unit-and-integration.md`).
 - A test that passes only on retry is flaky and reported as a defect; quarantine needs user approval, owner, expiry, and proof of flakiness.
 - Run browser and integration tests only against local or dedicated test environments with fake data; saved auth state and credentials are secrets.
 - Mock only boundaries you own; bind doubles to the real signature; restore patches, timers, and env changes automatically.
 - Use coverage to find gaps (branch coverage on, include rules set); never exclude files or lower thresholds to pass.
-- Budget: unit suite fast, integration and E2E scoped per PR (numeric budgets and escalation thresholds: `strategy-and-tdd.md`).
+- Budget: unit suite fast, integration and E2E scoped per PR (numeric budgets and escalation thresholds: `testing-engineering/strategy-and-tdd.md`).
 
 ## Verification
 

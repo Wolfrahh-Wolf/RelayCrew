@@ -34,12 +34,12 @@ Open the reference that matches the task; open both only for onboarding that als
 
 ## Standards
 
-- Follow the onboarding fill order and playbook sequences in `onboarding-and-playbooks.md`; never start a doc before its predecessors are done or marked `N/A — <reason>`.
+- Follow the onboarding fill order and playbook sequences in `project-ops/onboarding-and-playbooks.md`; never start a doc before its predecessors are done or marked `N/A — <reason>`.
 - Run one delegation at a time; delegate the next step only after the previous report is accepted with evidence.
 - Briefs carry paths, scope, and acceptance criteria, never pasted file bodies or chat history; state lives in files, not conversation.
-- Every task has a stable ID, module, owner agent, numbered testable acceptance criteria, and a status; at most one is `in-progress` (`tasks-and-memory.md` for index, status rules, and sizing).
+- Every task has a stable ID, module, owner agent, numbered testable acceptance criteria, and a status; at most one is `in-progress` (`project-ops/tasks-and-memory.md` for index, status rules, and sizing).
 - Close a task only with per-criterion evidence from an agent other than the author, then sync touched docs and the TASKS index.
-- Keep `docs/MEMORY.md` entries to 1–2 lines pointing to `docs/adr/XXXX-*.md`; supersede stale entries instead of appending contradictions (`tasks-and-memory.md` for MEMORY format and pruning).
+- Keep `docs/MEMORY.md` entries to 1–2 lines pointing to `docs/adr/XXXX-*.md`; supersede stale entries instead of appending contradictions (`project-ops/tasks-and-memory.md` for MEMORY format and pruning).
 - Never write secrets, tokens, PII, transcripts, or facts derivable from the code into tasks or memory; use `<API_TOKEN>` placeholders.
 
 ## Verification

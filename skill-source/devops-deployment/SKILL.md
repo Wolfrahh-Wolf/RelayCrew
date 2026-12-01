@@ -35,14 +35,14 @@ Open only what the task needs (1–2 typical, max 4). No `stack-*` ref applies. 
 ## Standards
 
 - Build one image per commit and deploy the same immutable digest to every environment; never `latest`, never rebuild per environment.
-- Dockerfiles: multi-stage, pin base by tag and digest, non-root user, exec-form `CMD`, no secrets in layers (`containers-and-envs.md`).
-- Configuration comes from env vars or a platform secret store; `.env.example` lists every variable, `.env` is git-ignored, and the app validates config at startup (`containers-and-envs.md`).
-- CI/CD: least-privilege `permissions: {}` with per-job grants, SHA-pinned actions, OIDC over static keys, untrusted values out of `run:` (`cicd-pipelines.md`).
+- Dockerfiles: multi-stage, pin base by tag and digest, non-root user, exec-form `CMD`, no secrets in layers (`devops-deployment/containers-and-envs.md`).
+- Configuration comes from env vars or a platform secret store; `.env.example` lists every variable, `.env` is git-ignored, and the app validates config at startup (`devops-deployment/containers-and-envs.md`).
+- CI/CD: least-privilege `permissions: {}` with per-job grants, SHA-pinned actions, OIDC over static keys, untrusted values out of `run:` (`devops-deployment/cicd-pipelines.md`).
 - Image scan gates the push on fixed CRITICAL/HIGH findings; exceptions are time-boxed with a tracking issue.
 - Production deploys go through a protected environment, deploy by digest, and end with a smoke test.
-- Releases follow SemVer from the manifest version, use an annotated `vX.Y.Z` tag, never move or delete a published tag (`release-rollback-monitoring.md` for versioning mechanics).
-- Every release has a rehearsed rollback: previous digests retained, N and N-1 both compatible with the live schema, thresholds recorded in `docs/DEPLOYMENT.md` (`release-rollback-monitoring.md`).
-- Probes: liveness does no I/O, readiness is shallow, never fan out (`release-rollback-monitoring.md` for probe design).
+- Releases follow SemVer from the manifest version, use an annotated `vX.Y.Z` tag, never move or delete a published tag (`devops-deployment/release-rollback-monitoring.md` for versioning mechanics).
+- Every release has a rehearsed rollback: previous digests retained, N and N-1 both compatible with the live schema, thresholds recorded in `docs/DEPLOYMENT.md` (`devops-deployment/release-rollback-monitoring.md`).
+- Probes: liveness does no I/O, readiness is shallow, never fan out (`devops-deployment/release-rollback-monitoring.md` for probe design).
 - Alert on symptoms (5xx rate, latency SLO, readiness) with a runbook link; keep metric labels low-cardinality and logs free of secrets and PII.
 - Container hosting runs at least 2 replicas with CPU/memory limits, HTTPS with HSTS, and a billing alert; VMs are managed through IaC, not SSH edits.
 

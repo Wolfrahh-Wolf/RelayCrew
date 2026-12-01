@@ -159,35 +159,63 @@ def check_markdown(path, text: str, report: Report) -> None:
             report.error(f"{label}: broken link {target}")
     # Check backticked cross-references in the Standards section only.
     # Standards is where we put "(`reference-file.md` for details)" style refs.
-    # Pattern: backtick/slash/backtick  (e.g. `skill-name`/`file.md`)
-    compound = re.compile(r"`([^`]+)`/`([^`]+)`")
+    # Two patterns exist in the files:
+    #   1. Single backtick block with slash: `skill-name/file.md`
+    #   2. Two separate backtick blocks: `skill-name`/`file.md`
     standards = section(text, "## Standards")
-    for m in compound.finditer(standards):
+
+    def _try_resolve(skill_part, file_part):
+        """Return True if the reference can be resolved."""
+        # Direct: path/references/file.md (skill-local)
+        local = (path.parent / "references" / file_part).resolve()
+        if local.exists():
+            return True
+        # Cross-skill: SKILL_SOURCE/skill_part/file.md
+        cross = (SKILL_SOURCE / skill_part / "references" / file_part).resolve()
+        if cross.exists():
+            return True
+        return False
+
+    # Pattern 1: single backtick block containing a slash (e.g. `skill-name/file.md`)
+    compound1 = re.compile(r"`([^`/]+/[^`]+\.md)`")
+    for m in compound1.finditer(standards):
+        full_ref = m.group(1)
+        parts = full_ref.split("/", 1)
+        if len(parts) != 2:
+            continue
+        skill_part, file_part = parts
+        if full_ref.startswith("docs/"):
+            continue
+        if skill_part in ("AGENTS", "README", "CHANGELOG"):
+            continue
+        if any(c in (skill_part + file_part) for c in ("*", "/")):
+            continue
+        if skill_part in ("and", "or", "use", "aria"):
+            continue
+        ref = f"{skill_part}/{file_part}"
+        if not _try_resolve(skill_part, file_part):
+            report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
+
+    # Pattern 2: two separate backtick blocks with slash between them
+    compound2 = re.compile(r"`([^`]+)`/`([^`]+)`")
+    for m in compound2.finditer(standards):
         skill_part, file_part = m.group(1), m.group(2)
         ref = f"{skill_part}/{file_part}"
-        # Skip code patterns: no .md extension, contains *, operators, CSS/ARIA selectors
         if not file_part.endswith(".md"):
             continue
         if any(c in (skill_part + file_part) for c in ("*", "/")):
             continue
         if skill_part in ("and", "or", "use", "aria"):
             continue
-        resolved = (path.parent / ref).resolve()
-        if not resolved.exists():
-            # Try: skill-local reference (e.g. `system-design-and-adrs.md` → skill/references/)
-            local_ref = f"references/{file_part}"
-            local = (path.parent / local_ref).resolve()
-            if local.exists():
-                continue
-            # Try: cross-skill reference (SKILL_SOURCE/skill_part/file_part)
-            cross = (SKILL_SOURCE / skill_part / "references" / file_part).resolve()
-            if cross.exists():
-                continue
+        if not _try_resolve(skill_part, file_part):
             report.warn(f"{label}: cross-reference `{ref}` does not resolve to an existing file")
     # Standalone .md files in Standards (e.g. `containers-and-envs.md`)
     standalone = re.compile(r"(?:^|(?<=\W))`([^`\s]+\.md)`(?:\W|$)")
     for m in standalone.finditer(standards):
         ref = m.group(1)
+        # Skip compound refs (already handled by Pattern 1 above)
+        if "/" in ref:
+            continue
         if ref.startswith("docs/") or ref in ("AGENTS.md", "README.md", "CHANGELOG.md"):
             continue
         resolved = (path.parent / ref).resolve()
