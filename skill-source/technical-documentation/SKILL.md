@@ -38,11 +38,11 @@ Open only what the task needs (usually one).
 - Docs describe what is true now: no roadmap promises; unbuilt design carries `Planned (task: <slug>)` until built and verified.
 - State each fact once and link to its home (`.env.example`, `docs/API-CONTRACTS.md`, `docs/DB.md`) instead of copying it.
 - Keep Diátaxis types apart: tutorial, how-to, reference, explanation; split a page that mixes them.
-- Prove every documented command and example on a clean local or test target; never run destructive, remote-writing, or secret-dependent commands without approval for that exact action.
+- Prove every documented command and example on a clean local or test target; never run destructive, remote-writing, or secret-dependent commands without approval for that exact action (`readme-changelog-sync.md` for proving mechanics).
 - Use placeholders (`<API_TOKEN>`, `localhost`) for secrets and hosts; never real values, production hostnames, or personal data.
 - A changelog entry describes a change a user or operator would notice, in one sentence, with `**Breaking:**` and a migration line when existing users must act.
 - Update only statements that became false, incomplete, or misleading; list unrelated stale text as a follow-up and leave it.
-- When code and a document disagree, quote both with file and line, state the options and their cost, and ask; change neither silently.
+- When code and a document disagree, quote both with file and line, state the options and their cost, and ask; change neither silently (`readme-changelog-sync.md` for code-versus-doc drift resolution).
 - Never flip a `Status` line or mark a requirement approved; only the user approves a specification.
 
 ## Verification
