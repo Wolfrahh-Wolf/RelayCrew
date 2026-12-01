@@ -69,7 +69,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 ## Workflow
 
 1. Understand the goal. Ask blocking questions together; otherwise state assumptions.
-2. Check `docs/TASKS.md` and `.agents/tasks/` once per session to resume open work (post-compaction: read only the active task file).
+2. Check `docs/TASKS.md` and `.agents/tasks/` once per session to resume open work (post-compaction: read `Context summary` in the active task file first, then the full task file).
 3. Classify the request (class + risk) in one line.
 4. Persist the task file and `docs/TASKS.md` row before sending the first delegation (for `Review / Audit`, `Standard`, `Complex`, `Unclear failure`).
 5. Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
@@ -85,6 +85,7 @@ Every delegation brief contains:
 ```
 Goal: <one outcome>
 Task file: <path or "none">
+Context summary: <read from task file's "Context summary" section>
 Context: <facts, paths, earlier findings, verbatim errors>
 Scope: <what may change>
 Out of scope: <what must not>
@@ -101,10 +102,16 @@ Status: Done | Blocked | Failed
 Summary: <what was done or found>
 Changes: <files changed, or "none">
 Evidence: <commands or checks and their results>
+Failure reason: <why it broke, if Failed — root cause or hypothesis>
+Context summary: <2–3 lines: what was done, decided, deferred>
+Handoff notes: <anything the next agent needs to know, or "none">
+Next step: <exactly one action for the next agent, or "none">
 Research: <context7 and gh_grep queries used, or why none were needed>
 Docs impact: <docs updated, docs needing update, missing stack-* refs, or "none">
 Open questions: <or "none">
 ```
+
+**Context summary on handoff.** After every delegation outcome, the coordinator writes to the task file: (a) a 2–3 line `Context summary` (what was done, decided, deferred), (b) `What failed`/`Failure reason` if the agent reported a failure, (c) `Handoff notes`, (d) `Next step`. On post-compaction resume, read the context summary first, then the full task file.
 
 ## Research rules
 
