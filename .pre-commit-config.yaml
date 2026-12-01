@@ -1,0 +1,57 @@
+# Pre-commit hooks for RelayCrew.
+# Install: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
+#
+# Hooks run in order. If any hook fails, the commit is blocked
+# and you fix the issue locally before trying again.
+
+repos:
+  # ── Standard hooks ──────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: Remove trailing whitespace
+      - id: end-of-file-fixer
+        name: Ensure files end with newline
+      - id: check-yaml
+        name: Validate YAML syntax
+        args: [--allow-multiple-documents]
+      - id: check-json
+        name: Validate JSON syntax
+      - id: check-merge-conflict
+        name: Block files with merge conflict markers
+      - id: detect-private-key
+        name: Block commits containing private keys
+      - id: check-added-large-files
+        name: Prevent committing large files
+        args: ["--maxkb=1000"]
+      - id: no-commit-to-branch
+        name: Prevent direct commits to main
+        args: ["--branch", "main"]
+
+  # ── Python formatting ───────────────────────────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.4
+    hooks:
+      - id: ruff-format
+        name: Format Python files (ruff)
+        args: ["--target-version", "py310"]
+      - id: ruff
+        name: Lint Python files (ruff)
+        args: ["--fix", "--target-version", "py310"]
+
+  # ── RelayCrew validation ────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: relaycrew-validate
+        name: RelayCrew validation (all skills present)
+        entry: python scripts/validate.py --require-all
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [commit]
+        description: >-
+          Full release validation — builds prompts, checks every skill
+          exists, verifies all cross-references, and runs the test suite.
+          This hook is mandatory; it runs before every commit.
