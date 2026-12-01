@@ -2,3 +2,6 @@
 # Do not edit manually; edit prompts/common.md and catalogue.yaml instead.
 prompts/skills/
 prompts/dist/
+
+# Python bytecode cache
+__pycache__/
