@@ -21,9 +21,9 @@ Delta rules for the module-wise `docs/TASKS.md` index, task files, and `docs/MEM
 
 ```markdown
 ## orders
-- [x] ORD-03 · done · implementer · refund endpoint → tasks/ORD-03.md
-- [ ] ORD-04 · in-progress · tester · refund timeout path → tasks/ORD-04.md
-- [ ] ORD-05 · blocked · (user: confirm refund limit) · partial refunds → tasks/ORD-05.md
+- [x] ORD-03 · done · implementer · refund endpoint → .agents/tasks/refund-endpoint.md
+- [ ] ORD-04 · in-progress · tester · refund timeout path → .agents/tasks/refund-timeout-path.md
+- [ ] ORD-05 · blocked · (user: confirm refund limit) · partial refunds → .agents/tasks/partial-refunds.md
 ```
 
 | Status | Meaning | Exit evidence |
