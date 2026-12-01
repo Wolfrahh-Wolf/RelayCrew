@@ -41,7 +41,7 @@ Delta rules for REST resource design, status/error semantics, pagination, idempo
 
 ### Concurrency and caching
 - Return a strong `ETag` on mutable resources; require `If-Match` on `PUT`/`PATCH`/`DELETE` and answer `412` on mismatch (`428` if the header is required but absent). This replaces ad hoc `version` fields in request bodies.
-- Authenticated or user-scoped `GET` responses send `Cache-Control: private` (or `no-store` for sensitive data); add `Vary: Authorization, Accept` wherever a shared cache could see them.
+- Authenticated or user-scoped `GET` responses: HTTP cache headers (`Cache-Control`, `Vary`) per `backend-engineering/references/caching-and-performance.md`.
 - Timestamps are RFC 3339 UTC strings; money is integer minor units plus a currency code, never a float.
 - Expose opaque string IDs even when the DB uses integers, so storage can change without a version bump.
 

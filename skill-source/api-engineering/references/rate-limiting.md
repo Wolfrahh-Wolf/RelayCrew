@@ -46,31 +46,22 @@ Default: token bucket at the edge, sliding-window counter per key in the app.
 - Send them on successful responses too so clients self-throttle; keep values consistent with the enforcing counter (compute once per request).
 - `429` body is `application/problem+json` (see `rest-and-contracts.md`); never reveal other clients' usage.
 
-### Redis implementation rules
-- Do read-modify-write in **one atomic unit**: a Lua script (`EVALSHA`) or `INCR`+`EXPIRE` set via a single script. `MULTI/EXEC` alone does not make check-then-act atomic.
-- Use Redis server time (`TIME`) inside the script, not client clocks, or skewed app nodes over/under-admit.
-- Set a TTL on every key (window + slack); unbounded keys leak memory.
-- Cluster: all keys touched by one script must share a hash tag (`rl:{user42}:...`).
-- Sliding-window log members must be unique (`now-requestId`), and the log is trimmed on every call.
+### Redis implementation rules (atomic counters)
+- Redis atomic counter implementation details (Lua script, `EVALSHA`, cluster hash-tags, server time, TTL, sliding-window log): see `backend-engineering/references/caching-and-performance.md`.
 - Count the request **before** the work for protection; refund on rejected-by-validation only if the policy says so.
 
 ### Client backoff (document in the contract)
-- Honor `Retry-After` as a floor; add full jitter (random in `[0, delay]`), then exponential growth capped at a max; stop after N attempts (3–5).
-- Retry only `429`, `503`, and network errors on idempotent methods; non-idempotent `POST` needs an `Idempotency-Key` first.
+- Client retry/backoff rules (full jitter, exponential, max attempts, idempotent `POST`): see `backend-engineering/references/error-handling-and-resilience.md`.
+- Honor `Retry-After` as a floor; add full jitter, exponential growth capped at a max; stop after N attempts (3–5).
 - Server escalation: repeated `429` from one key within a window may raise `Retry-After`; do not hand out `Retry-After` > 60s on interactive endpoints.
 
 ## Patterns & Pitfalls
 
 ```ts
-// Bad: non-atomic check-then-act, client clock, no TTL, runs after DB read
-const row = await db.user.findUnique(...);
-const n = await redis.get(key); if (+n >= LIMIT) return res.sendStatus(429);
-await redis.set(key, +n + 1);
-
-// Good: first middleware; one atomic script decides and returns remaining/reset
+// Good: first middleware; one atomic script decides and returns remaining/reset (Redis internals: backend-engineering/caching-and-performance.md)
 const [allowed, remaining, resetSec] = await redis.evalSha(TOKEN_BUCKET_SHA, {
   keys: [`rl:{${keyId}}`], arguments: [String(capacity), String(refillPerSec), String(cost)],
-}); // script uses redis.call('TIME'), HSET, PEXPIRE
+});
 if (!allowed) return res.set('Retry-After', String(resetSec)).status(429).type('application/problem+json').json(problem429);
 ```
 
