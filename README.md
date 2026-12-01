@@ -173,7 +173,7 @@ tests/                Automated test suite (permissions, rendering, sync, import
 
 ## Contributing
 
-Contributions are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request. Make sure all checks pass:
+Contributions are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request. All contributors must abide by our [Code of Conduct](CODE_OF_CONDUCT.md). Make sure all CI checks pass:
 ```bash
 python scripts/validate.py --require-all
 python -m unittest tests/test_framework.py
