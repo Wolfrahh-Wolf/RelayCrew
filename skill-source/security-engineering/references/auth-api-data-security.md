@@ -7,7 +7,7 @@ Audit checks for authentication, authorization, API risks, input sinks, and data
 ### Authentication
 | Area | Expect | Report when |
 |---|---|---|
-| Password hash | Argon2id (`m=19456 KiB,t=2,p=1` or stronger trade-off); scrypt `N=2^17,r=8,p=1`; bcrypt cost ≥10 + 72-byte bound; PBKDF2-SHA256 ≥600k (FIPS only) | Fast digest, reversible encryption, fixed salt, cost not stored per hash, no rehash on login |
+| Password hash | Argon2id (`m>=65536, t>=3, p>=4`); scrypt `N=2^17,r=8,p=1`; bcrypt cost ≥12 + 72-byte bound; PBKDF2-SHA256 ≥600k (FIPS only). Baseline from `backend-engineering` (`auth-and-authorization.md`). | Fast digest, reversible encryption, fixed salt, cost not stored per hash, no rehash on login |
 | Pepper | Stored in secrets store/HSM, in addition to a slow hash | Pepper replaces slow hash, or sits in the DB |
 | Throttling | Per account + per source on login/reset/MFA; progressive delay | Permanent lockout (DoS on users) or no throttle |
 | MFA | Enforced for privileged roles; passkeys/WebAuthn > TOTP > SMS | Any path skips it: reset, remember-device, legacy route, API token, support override |
@@ -22,7 +22,7 @@ Audit checks for authentication, authorization, API risks, input sinks, and data
 - Both function-level and object-level checks are required; tenant/owner come from the verified session, never the request. Policy runs centrally, before side effects, deny by default, fail closed.
 - Tenancy: scope every tenant query (one mechanism: repository, ORM scope, or RLS); put tenant in cache keys, queue names, storage paths, websocket rooms; audit admin/report/migration paths as separate entry points.
 - Jobs run with the creating request's identity or a narrow service identity; cached responses are keyed by authorization context.
-- PostgreSQL RLS: owners, superusers, and `BYPASSRLS` roles ignore policies unless `FORCE`; confirm the installed version.
+- PostgreSQL RLS: owners, superusers, and `BYPASSRLS` roles ignore policies unless `FORCE` (mechanics: `database-engineering`/`stack-postgres.md`).
 
 ### API Top 10:2023 audit rows
 | Risk | Check |
