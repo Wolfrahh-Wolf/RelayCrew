@@ -27,7 +27,7 @@ Delta rules for versioned releases, rollout and rollback strategy, rollback-safe
   - Cloud Run: `gcloud run services update-traffic <svc> --to-revisions <prev>=100`; later deploys need `--to-latest` to resume normal routing.
   - Kubernetes: `kubectl rollout undo deployment/<name>` then `rollout status`.
 - Traps: `rollout undo` does not revert ConfigMaps, Secrets, CRDs, or HPA changes; under GitOps (Argo CD/Flux) a manual undo is reverted by the next sync, so **revert the commit**; Cloud Run env-var changes create new revisions, so roll back config and image together.
-- **Schema compatibility decides whether rollback is possible.** Ship breaking schema changes as expand → migrate/backfill → verify one release → contract (drop) in a *later* release; never drop/rename in the same release that removes old-code support. If a destructive migration already ran, the answer is forward-fix, decided before deploying. Migration authoring: `database-engineering`.
+- Schema compatibility decides whether rollback is possible. Ship breaking schema changes across releases: expand → migrate/backfill → verify → contract (drop). Migration authoring: `database-engineering` (`schema-and-migrations.md`).
 - Define thresholds **before** each deploy and record them in `docs/DEPLOYMENT.md`:
   - Automatic: 5xx rate above baseline by X% for Y min (e.g. >2% for 5 min), p99 above SLO, `/readyz` failing 3 consecutive checks on the new version.
   - Manual: critical regression, security finding in deployed code, failed smoke test.
@@ -46,7 +46,7 @@ Delta rules for versioned releases, rollout and rollback strategy, rollback-safe
 | Readiness `/readyz` | Can serve traffic | Shallow, own dependencies only (pool/cache), timeout <2 s; never fan out to other services |
 | Startup (Kubernetes) | Slow boots | Use `startupProbe` instead of inflating liveness delays |
 
-- Probes are unauthenticated, return no sensitive data, and match the Compose `healthcheck` settings for parity. If readiness checks a shared DB, set a failure threshold so a blip does not eject every replica at once. Handler code lives in `backend-engineering`.
+- Probes are unauthenticated, return no sensitive data, and match the Compose `healthcheck` settings for parity. If readiness checks a shared DB, set a failure threshold so a blip does not eject every replica at once. Handler code and probe mechanics: `backend-engineering` (`error-handling-and-resilience.md`).
 
 ### Signals and alerting
 - Logs: JSON with `level`, `timestamp`, `message`, `service`, `traceId`; one access line per request; redact secrets and PII; correlate via W3C `traceparent`.
