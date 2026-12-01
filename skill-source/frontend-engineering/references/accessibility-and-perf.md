@@ -47,9 +47,9 @@ Delta rules for WCAG 2.2 AA implementation and Core Web Vitals work on web UI; f
 | CLS | <= 0.1 | > 0.25 | Missing image dimensions, late fonts, content injected above, layout-property animations |
 
 - Order of evidence: field data (Search Console / CrUX) -> PageSpeed Insights -> DevTools Performance trace -> Lighthouse CI as a PR gate. Do not optimize a metric already Good; fix the worst first.
-- LCP: never `loading="lazy"` on the LCP image; add `fetchpriority="high"`, or Next.js `<Image priority>` (check the locked version; newer releases may rename it, unverified). Preload CSS background or dynamically chosen LCP images.
+- LCP: never `loading="lazy"` on the LCP image; add `fetchpriority="high"`. Framework image and font components: load `stack-react-nextjs.md`. Preload CSS background or dynamically chosen LCP images.
 - INP: split long tasks (`scheduler.yield()` is Chromium-only, fall back to `setTimeout`), wrap non-urgent updates in `startTransition`, virtualize lists (`@tanstack/react-virtual`) past ~1,500 DOM nodes, and load third parties with `next/script` `lazyOnload` or a click-to-load facade.
-- CLS: reserve space for images, embeds, and ads; use `next/font` or `font-display: optional` with size-adjusted fallbacks; animate only `transform` and `opacity`.
+- CLS: reserve space for images, embeds, and ads; use self-hosted fonts with `font-display: optional` or a size-adjusted fallback; animate only `transform` and `opacity`.
 - Bundle: analyze before and after adding a dependency (`@next/bundle-analyzer`, `source-map-explorer`); dynamic-import heavy, below-the-fold, or client-only widgets; prefer ESM libraries for tree shaking; set a size budget (`size-limit`) that fails CI.
 - Rendering cost: `React.memo`/`useMemo` only after the profiler shows a cost; fix state placement and list keys first. `content-visibility: auto` with `contain-intrinsic-size` for long offscreen sections.
 
@@ -72,7 +72,7 @@ Delta rules for WCAG 2.2 AA implementation and Core Web Vitals work on web UI; f
 
 // Good
 <button type="button" onClick={save}><img src="/save.svg" alt="" aria-hidden="true" />Save</button>
-<Image src="/hero.webp" alt="Dashboard overview" width={1200} height={600} priority />
+<img src="/hero.webp" alt="Dashboard overview" width="1200" height="600" fetchpriority="high" />
 ```
 
 | Pitfall | Effect | Fix |
