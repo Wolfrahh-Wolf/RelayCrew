@@ -8,9 +8,11 @@ You are contributing to the RelayCrew framework — a neutral multi-agent delive
 |---|---|
 | `agent-source/` | Neutral agent definitions (single source of truth for roles, workflows, boundaries) |
 | `catalogue.yaml` | Skills taxonomy — IDs, agents, descriptions, references (single source of truth) |
-| `skill-source/` | Generated skill files (`SKILL.md` + `references/*.md`) from `catalogue.yaml` |
+| `skill-source/` | Generated skill files (`SKILL.md` + `references/*.md`) from `catalogue.yaml` — committed |
 | `agent_map.yaml` | Platform frontmatter, tool bindings, permission sets per agent |
-| `prompts/` | Skill authoring briefs and prompt definitions from `catalogue.yaml` |
+| `prompts/common.md` | Shared skill-authoring brief (source; regenerated prompts embed it) |
+| `prompts/skills/` | Generated per-skill assignment — **gitignored**, run `build_prompts.py` to recreate |
+| `prompts/dist/` | Generated paste-ready briefs — **gitignored**, run `build_prompts.py` to recreate |
 | `scripts/` | `sync.py` (inject), `validate.py` (consistency), `build_prompts.py` (generate) |
 | `tests/` | Automated test suite — permissions, rendering, validation |
 | `templates/project/` | Scaffold files injected into target projects (`AGENTS.md`, `docs/`, etc.) |
@@ -44,15 +46,15 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
 
 ## How to work in this repo
 
-1. **Edit the source, not the output.** `catalogue.yaml` and `agent-source/*.md` are the sources. `skill-source/` and `prompts/` are generated — regenerate with scripts.
-2. **Validate before committing.** Run all three gates:
+1. **Edit the source, not the output.** `catalogue.yaml` and `agent-source/*.md` are the sources. `skill-source/` is committed; `prompts/skills/` and `prompts/dist/` are gitignored — regenerate with `python scripts/build_prompts.py`.
+2. **Validate before committing.** Run all three gates (or install pre-commit hooks to automate):
    ```
    python scripts/build_prompts.py
    python scripts/validate.py --require-all
    python -m unittest tests/test_framework.py
    ```
 3. **One commit per change.** Small, focused commits with Title Case conventional commit messages.
-4. **Self-hosting.** The agents in this repo work on the framework itself. Orchestrator delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, `prompts/`, or `scripts/`.
+4. **Self-hosting.** The agents in this repo work on the framework itself. Orchestrator delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, or `scripts/`. When changing `prompts/common.md`, regenerate prompts before committing.
 
 ### Adding a skill
 
