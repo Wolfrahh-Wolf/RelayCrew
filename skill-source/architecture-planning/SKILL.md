@@ -36,7 +36,7 @@ Open only what the task needs (1–3 refs; most requests need two).
 
 ## Standards
 
-- Read the repo, docs, and history before asking the user; send all blocking questions together, each with a proposed default.
+- Read the repo, docs, and history before asking the user; ask clarifying questions whenever needed, with a proposed default when helpful.
 - Every requirement is one sentence, has a unique never-reused ID, and is testable; untestable values are marked **open** with an owner, never invented.
 - State needs, not solutions ("repeat lookups within 50 ms", not "use Redis"); solution choices belong in design or an ADR.
 - Quality attributes carry a metric, target, condition, and verification method; adjectives like "fast" or "scalable" are defects.

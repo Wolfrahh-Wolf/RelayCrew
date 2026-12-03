@@ -31,8 +31,8 @@ Open only what the task needs (max 4 total).
 ## Standards
 
 - Follow the project's own conventions first (`CONTRIBUTING`, commit-lint config, existing history, branch protection); use the defaults here only when none exist.
-- Never commit or push to the default or any protected branch; one purpose per branch named `<type>/<task-id>-<slug>`, started from a fetched `origin/<default>`.
-- Write Conventional Commits 1.0.0 subjects (imperative, ≤72 chars, one logical change per commit); mark breaking changes with `!` and an uppercase `BREAKING CHANGE:` footer.
+- Never commit or push to the default or any protected branch; use `git` CLI on feature branches (`feat/`, `fix/`, `test/`, `refactor/`, `docs/`, `chore/` + sub-branches as needed), started from a fetched `origin/<default>`.
+- Commit frequently in small, self-contained logical file groups using Conventional Commits 1.0.0 subjects (imperative, ≤72 chars; mark breaking changes with `!` and an uppercase `BREAKING CHANGE:` footer).
 - Stage by path and read `git diff --cached` before committing; never commit secrets, `.env` files, debug output, or build artifacts; never bypass hooks (`--no-verify`) or signing.
 - Rebase only private commits, merge shared branches, revert published commits; create a backup branch before any history rewrite.
 - Force-push only your own unmerged branch with `--force-with-lease=<ref>:<expected-sha>`; never bare `--force`, never on default or protected branches.

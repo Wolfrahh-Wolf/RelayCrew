@@ -48,29 +48,31 @@ User Request
      ▼
 [ Triage & Classification ]
      │
-     ├───────────────┬────────────────────────┐
-     ▼               ▼                        ▼
- (Trivial)       (Standard)               (Complex)
-Implementer          │                 System Architecture
-     │               ▼                        │
-     │       Architect (Plan & Specs)         ▼
-     │               │                 User Approves Plan
-     │               ▼                        │
-     └──────► Implementer (Code) ◄────────────┘
-                     │
-                     ▼
-             Tester (Independent Tests)
-                     │
-                     ▼
-             Reviewer (Quality & Architecture)
-                     │
-                     ├─► Security-Auditor (Mandatory for High-Risk)
-                     │
-                     ▼
-          [ Documentation Sync ]
-                     │
-                     ▼
-         Done (With Verifiable Evidence)
+     ├───────────────┬────────────────────────────────┐
+     ▼               ▼                                ▼
+ (Trivial)       (Standard)                       (Complex)
+     │               │                                │
+     │               ▼                                ▼
+     │         Explore (if needed)            Explore (Codebase)
+     │               │                                │
+     │               ▼                                ▼
+     │         Architect (Plan) ◄──────────────► Architect (Plan)
+     │               │                                │
+     │               └──────────► [ Human Plan Review ] ◄──┘
+     │                                    │
+     ▼                                    ▼
+Implementer (Code + Logical Commits) ◄────┘
+     │
+     ▼ (Standard & Complex)
+Tester (Independent Tests) ──► Reviewer (Quality) ──► Security-Auditor (If High-Risk)
+     ▲                                                         │
+     └────────────── Findings Loop (max 2 cycles → Escalate) ──┘
+                                   │
+                                   ▼
+                        [ Docs Sync & Final Commit ]
+                                   │
+                                   ▼
+                        [ Push & Prompt: PR or Merge ]
 ```
 
 - **Task Files:** Persistent execution context lives in `.agents/tasks/<slug>.md`.
