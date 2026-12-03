@@ -52,8 +52,8 @@ Source of truth: `catalogue.yaml`. Skills and references are generated into `ski
 | Environment | Subagents | Skills/Agent | References/Agent |
 |---|---|---|---|
 | **OpenCode** (local, 16GB+ VRAM) | 1 (strictly serial) | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
-| **Claude Code** (cloud) | 1 writer or unlimited read-only | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
-| **Antigravity** (cloud) | 1 writer or 2–3 read-only | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
+| **Claude Code** (cloud) | 1 writer/file or unlimited non-code-writing specialists | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
+| **Antigravity** (cloud) | 1 writer/file or 2–3 non-code-writing specialists | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
 
 ## Project Docs Onboarding (Serial Fill Order)
 

@@ -61,7 +61,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 
 ## Concurrency & Skill Caps
 
-- **Subagent concurrency:** OpenCode (local) is **strictly serial (1 active subagent at a time)**. Claude Code has **no limit on parallel read-only specialists** (1 writer at a time). Antigravity runs 1 writer at a time or up to 2–3 read-only specialists in parallel.
+- **Subagent concurrency:** OpenCode (local) is **strictly serial (1 active subagent at a time)**. Claude Code has **no limit on parallel non-source-code-writing specialists** (e.g. `explore`, `architect`, `reviewer`, `security-auditor`, `debugger`, `tester`; 1 writer per file). Antigravity runs up to 2–3 such specialists in parallel (1 writer per file).
 - **Skills & References:** Load **1–2 skills** per agent (hard cap **3**) and **2–4 references** (hard cap **4**: 1 `stack-*` reference + 1–3 task-specific references). Open a reference only when the skill's routing table matches the task.
 - **Missing/outdated refs:** If a cross-reference is broken/404, note it in `Docs impact` and proceed with judgment (never hallucinate). Record missing or outdated `stack-*.md` refs in `docs/TECH-STACK.md`, `Docs impact`, and escalate in chat.
 
