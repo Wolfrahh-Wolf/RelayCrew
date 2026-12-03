@@ -7,12 +7,13 @@ permission_sets:
   base:
     - ["*", "*", deny]
     - [read, "*", allow]
-    - [read, "*.env", deny]
-    - [read, "*.env.*", deny]
+    - [read, "*.env", ask]
+    - [read, "*.env.*", ask]
     - [read, "*.env.example", allow]
     - [glob, "*", allow]
 
   specialist:
+    - [question, "*", allow]
     - [grep, "*", allow]
     - [skill, "*", allow]
     - [webfetch, "*", allow]
@@ -31,6 +32,9 @@ permission_sets:
     - ["playwright_*", "*", allow]
 
   shell_ask:
+    - [shell, "*", ask]
+
+  shell_ask_readonly:
     - [shell, "*", ask]
 
   shell_autonomous:
@@ -96,20 +100,8 @@ agents:
       mode: primary
       sets: [base, tool_output]
       rules:
-        - [read, "*", deny]
-        - [read, "AGENTS.md", allow]
-        - [read, "CLAUDE.md", allow]
-        - [read, "README.md", allow]
-        - [read, "CHANGELOG.md", allow]
-        - [read, "docs/*", allow]
-        - [read, ".agents/*", allow]
-        - [read, "*.env", deny]
-        - [read, "*.env.*", deny]
-        - [read, "*.env.example", allow]
         - [list, "*", allow]
-        - [grep, "AGENTS.md", allow]
-        - [grep, "docs/*", allow]
-        - [grep, ".agents/*", allow]
+        - [grep, "*", allow]
         - [question, "*", allow]
         - [edit, ".agents/tasks/*", allow]
         - [edit, "docs/TASKS.md", allow]
@@ -150,15 +142,17 @@ agents:
     core_skills: [backend-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask, git_read, gh_read, test_run]
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, test_run]
       rules:
         - ["github_*", "*", ask]
         - [edit, "*", allow]
+        - [edit, "docs/TECH-STACK.md", deny]
         - [edit, "docs/PRD.md", deny]
         - [edit, "docs/DESIGN.md", deny]
         - [edit, "docs/ARCHITECTURE.md", deny]
         - [edit, "docs/DB.md", deny]
         - [edit, "docs/API-CONTRACTS.md", deny]
+        - [edit, "docs/SECURITY.md", deny]
         - [edit, "docs/adr/*", deny]
         - [edit, "docs/TASKS.md", deny]
         - [edit, "docs/MEMORY.md", deny]
@@ -203,6 +197,23 @@ agents:
         - [edit, "*_test.py", allow]
         - [edit, "conftest.py", allow]
         - [edit, "*/conftest.py", allow]
+        - [edit, "fixtures/*", allow]
+        - [edit, "*/fixtures/*", allow]
+        - [edit, "test-data/*", allow]
+        - [edit, "*/test-data/*", allow]
+        - [edit, "testdata/*", allow]
+        - [edit, "*/testdata/*", allow]
+        - [edit, "mocks/*", allow]
+        - [edit, "*/mocks/*", allow]
+        - [edit, "__mocks__/*", allow]
+        - [edit, "*/__mocks__/*", allow]
+        - [edit, "playwright/*", allow]
+        - [edit, "*/playwright/*", allow]
+        - [edit, "snapshots/*", allow]
+        - [edit, "*/snapshots/*", allow]
+        - [edit, "__snapshots__/*", allow]
+        - [edit, "*/__snapshots__/*", allow]
+        - [edit, "*.snap", allow]
     claude:
       tools: [Read, Grep, Glob, Write, Edit, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__playwright__*"]
     antigravity:
@@ -213,7 +224,7 @@ agents:
     core_skills: [code-review]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask, git_read, gh_read]
+      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read]
       rules: []
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
@@ -225,7 +236,7 @@ agents:
     core_skills: [security-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask, git_read]
+      sets: [base, specialist, tool_output, shell_ask_readonly, git_read]
       rules: []
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]

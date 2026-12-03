@@ -51,7 +51,7 @@ class Permissions(unittest.TestCase):
 
     def test_secrets(self):
         for agent in common.load_agent_map()["agents"]:
-            self.expect([(agent, "read", ".env", "deny"), (agent, "read", "api/.env.local", "deny"),
+            self.expect([(agent, "read", ".env", "ask"), (agent, "read", "api/.env.local", "ask"),
                          (agent, "read", ".env.example", "allow")])
 
     def test_edit_ownership(self):
@@ -64,12 +64,16 @@ class Permissions(unittest.TestCase):
             ("architect", "edit", "README.md", "deny"),
             ("implementer", "edit", "src/app.ts", "allow"),
             ("implementer", "edit", "README.md", "allow"),
+            ("implementer", "edit", "docs/TECH-STACK.md", "deny"),
+            ("implementer", "edit", "docs/SECURITY.md", "deny"),
             ("implementer", "edit", "docs/PRD.md", "deny"),
             ("implementer", "edit", "docs/TASKS.md", "deny"),
             ("implementer", "edit", "AGENTS.md", "ask"),
             ("implementer", "edit", ".opencode/agents/reviewer.md", "ask"),
             ("implementer", "edit", ".env", "ask"),
             ("tester", "edit", "tests/test_api.py", "allow"),
+            ("tester", "edit", "tests/fixtures/users.json", "allow"),
+            ("tester", "edit", "playwright/.auth/user.json", "allow"),
             ("tester", "edit", "src/auth/login.test.ts", "allow"),
             ("tester", "edit", "src/auth/login.ts", "deny"),
             ("reviewer", "edit", "src/app.ts", "deny"),
@@ -96,7 +100,7 @@ class Permissions(unittest.TestCase):
             ("implementer", "shell", "git push origin main", "ask"),
             ("implementer", "shell", "git reset --hard HEAD~1", "ask"),
             ("tester", "shell", "python test_api.py", "allow"),
-            ("reviewer", "shell", "npm audit", "allow"),
+            ("reviewer", "shell", "npm audit", "ask"),
         ], mode="autonomous")
 
     def test_tool_output_stays_readable(self):
@@ -114,8 +118,9 @@ class Permissions(unittest.TestCase):
             ("orchestrator", "skill", "project-ops", "allow"),
             ("orchestrator", "skill", "backend-engineering", "deny"),
             ("implementer", "subagent", "reviewer", "deny"),
-            ("implementer", "question", "*", "deny"),
+            ("implementer", "question", "*", "allow"),
             ("implementer", "github_create_pull_request", "*", "ask"),
+            ("implementer", "playwright_browser_click", "*", "allow"),
             ("reviewer", "github_create_pull_request", "*", "deny"),
             ("reviewer", "context7_query-docs", "*", "allow"),
             ("architect", "gh_grep_searchGitHub", "*", "allow"),
@@ -125,15 +130,15 @@ class Permissions(unittest.TestCase):
 
     def test_orchestrator_context_firewall(self):
         self.expect([
-            ("orchestrator", "read", "app/main_routes.py", "deny"),
-            ("orchestrator", "read", "src/app.ts", "deny"),
+            ("orchestrator", "read", "app/main_routes.py", "allow"),
+            ("orchestrator", "read", "src/app.ts", "allow"),
             ("orchestrator", "read", "AGENTS.md", "allow"),
             ("orchestrator", "read", "README.md", "allow"),
             ("orchestrator", "read", "docs/TASKS.md", "allow"),
             ("orchestrator", "read", ".agents/tasks/009-review.md", "allow"),
-            ("orchestrator", "read", "docs/.env", "deny"),
+            ("orchestrator", "read", "docs/.env", "ask"),
             ("orchestrator", "read", "api/.env.example", "allow"),
-            ("orchestrator", "grep", "app/main_routes.py", "deny"),
+            ("orchestrator", "grep", "app/main_routes.py", "allow"),
             ("orchestrator", "grep", "AGENTS.md", "allow"),
             ("orchestrator", "grep", "docs/TASKS.md", "allow"),
             ("orchestrator", "list", ".agents/tasks", "allow"),
