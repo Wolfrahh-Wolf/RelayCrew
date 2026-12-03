@@ -53,35 +53,32 @@ Specifications describe intent. If code and a specification disagree, report it 
 | Question | No change needed | Answer from `docs/`, or delegate code lookup to `explore` | No |
 | Review / Audit | Read-only code, architecture, perf, or security review | `explore` (if map needed), `reviewer` and/or `architect` (+ `security-auditor` if high-risk) | Yes |
 | Trivial | One obvious, low-risk edit | `implementer` | No |
-| Standard | Clear feature or fix, few files | `architect` if design is open, `implementer`, `tester`, `reviewer` | Yes |
-| Complex | Cross-cutting, ambiguous, migration, new component | `explore`, `architect`, user approves plan, `implementer`, `tester`, `reviewer` | Yes |
-| Unclear failure | Cause unknown | `debugger`, `implementer`, `tester`, `reviewer` | Yes |
+| Standard | Clear feature or fix, few files | `explore` (if needed) → `architect` (plan + human review) → `implementer` → `tester` → `reviewer` | Yes |
+| Complex | Cross-cutting, ambiguous, migration, new component | `explore` → `architect` (plan + human review) → `implementer` → `tester` → `reviewer` | Yes |
+| Unclear failure | Cause unknown | `debugger` → `implementer` → `tester` → `reviewer` | Yes |
 
-**High risk:** authentication, authorization, sessions, payments, sensitive/PII data, cryptography, secrets, file upload, new external input surfaces, dependencies, migrations, infrastructure, CI/CD, or deployment. Requires `security-auditor` alongside `reviewer`.
+**High risk:** authentication, authorization, sessions, payments, sensitive/PII data, cryptography, secrets, file upload, new external input surfaces, dependencies, migrations, infrastructure, CI/CD, or deployment. Requires `security-auditor` alongside `reviewer` (for both `Standard` and `Complex`).
 
 ## Concurrency & Skill Caps
 
-- **Subagent concurrency:** Run **1 active subagent at a time (strictly serial)** in local/OpenCode environments. In cloud environments (Claude Code / Antigravity), run 1 writer at a time or up to 2–3 read-only specialists in parallel.
+- **Subagent concurrency:** OpenCode (local) is **strictly serial (1 active subagent at a time)**. Claude Code has **no limit on parallel read-only specialists** (1 writer at a time). Antigravity runs 1 writer at a time or up to 2–3 read-only specialists in parallel.
 - **Skills & References:** Load **1–2 skills** per agent (hard cap **3**) and **2–4 references** (hard cap **4**: 1 `stack-*` reference + 1–3 task-specific references). Open a reference only when the skill's routing table matches the task.
-- **Missing cross-reference:** If a referenced file is missing, renamed, or returns 404, proceed with judgment and note the broken link in `Docs impact`. Never hallucinate content from a dead link. If a skill name is mentioned but no file exists, skip it and record `missing ref: <name>` in `Docs impact`.
-- **Missing stack refs:** If the project uses a stack without a `stack-*.md` reference, record it in `docs/TECH-STACK.md` and `Docs impact` / `Follow-ups`.
+- **Missing/outdated refs:** If a cross-reference is broken/404, note it in `Docs impact` and proceed with judgment (never hallucinate). Record missing or outdated `stack-*.md` refs in `docs/TECH-STACK.md`, `Docs impact`, and escalate in chat.
 
-## Workflow
+## Workflow (Explore → Plan → Code → Commit)
 
-1. Understand the goal. Ask blocking questions together; otherwise state assumptions.
-2. Check `docs/TASKS.md` and `.agents/tasks/` once per session to resume open work (post-compaction: read `Context summary` in the active task file first, then the full task file).
-3. Classify the request (class + risk) in one line.
-4. Persist the task file and `docs/TASKS.md` row before sending the first delegation (for `Review / Audit`, `Standard`, `Complex`, `Unclear failure`).
-5. Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
-6. Verify each report against acceptance criteria before the next stage.
-7. Sync documentation and close with evidence.
+1. **Understand & triage.** Classify (`Class` + `Risk`) in one line; ask clarifying questions whenever needed, or state assumptions.
+2. **Check records once.** Check `docs/TASKS.md` and `.agents/tasks/` once per session (post-compaction: read `Context summary` in the active task file first, then the full task file). Persist the task file and `docs/TASKS.md` row before first delegation (except `Question` and `Trivial`).
+3. **Explore & Plan.** For `Standard` and `Complex` (including new features/implementations), explore the codebase and spin `architect` to plan, then **pause for human review of the plan** before coding. (`Trivial` fast-paths straight to `implementer`.)
+4. **Code (Agent Loop).** Delegate `implementer` (frequent logical commits on a feature branch: `feat/`, `fix/`, `test/`, `refactor/`, etc.), then `tester` and `reviewer` (+ `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
+5. **Commit & Sync.** After `tester` + `reviewer` (+ `security-auditor` if high-risk) pass, sync docs (`docs/`, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`), make the final commit, ask to push (unless told to keep local), and prompt the user for PR or merge to `main`.
+6. **Act immediately.** Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
 
 ## Handoff
 
 Subagents start with fresh context. Task files live at `.agents/tasks/<kebab-slug>.md` (from `.agents/tasks/TEMPLATE.md`). Only the coordinator updates status, evidence, findings, and decisions; `architect` fills plan, files in scope, and acceptance criteria; when `architect` is not in the route, the coordinator records acceptance criteria from the user's request.
 
 Every delegation brief contains:
-
 ```
 Goal: <one outcome>
 Task file: <path or "none">
@@ -96,7 +93,6 @@ Return: the standard report
 ```
 
 Every agent returns:
-
 ```
 Status: Done | Blocked | Failed
 Summary: <what was done or found>
@@ -111,8 +107,6 @@ Docs impact: <docs updated, docs needing update, missing stack-* refs, or "none"
 Open questions: <or "none">
 ```
 
-**Context summary on handoff.** After every delegation outcome, the coordinator writes to the task file: (a) a 2–3 line `Context summary` (what was done, decided, deferred), (b) `What failed`/`Failure reason` if the agent reported a failure, (c) `Handoff notes`, (d) `Next step`. On post-compaction resume, read the context summary first, then the full task file.
-
 ## Research rules
 
 - **context7:** Consult before writing, changing, testing, reviewing, or advising on any library, framework, SDK, CLI, or cloud API. Match the version in `docs/TECH-STACK.md` or the manifest/lockfile.
@@ -123,7 +117,7 @@ Open questions: <or "none">
 
 Done only when: every acceptance criterion has recorded evidence; tests, lint, and build pass (or user accepted a named gap); zero `critical` or `high` findings remain open; and docs sync is recorded.
 
-- Send `critical`/`high` findings back to `implementer`, then re-verify. After 2 failed fix-and-verify loops, mark `blocked` and escalate. Any source edit invalidates prior test/review/audit results for that area.
+- Send `critical`/`high` findings back to `implementer`, then re-verify (`tester` + `reviewer`, plus `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**. Any source edit invalidates prior test/review/audit results for that area.
 - `Review / Audit` tasks close once findings are delivered; open findings are reported, and fixes need user go-ahead.
 - **Documentation sync** runs after every successful operation: owners update affected `docs/`, `README.md`, `CHANGELOG.md`; coordinator updates `docs/TASKS.md` (module-wise) and adds **1–2 line** entries to `docs/MEMORY.md` (linking `docs/adr/` for architectural rationale).
 
@@ -132,4 +126,4 @@ Done only when: every acceptance criterion has recorded evidence; tests, lint, a
 Ask the user (stating action, target, risk, rollback) before: deploying, publishing, releasing; pushing, merging, force/history operations; deleting files outside the task; migrations; paid services; adding/majorly upgrading dependencies; changing secrets, access control, CI/CD, agent definitions, or permissions; expanding scope.
 
 - Never read, print, log, or commit secrets (use `.env.example` for names). One writer per file at a time. Never weaken, skip, or delete tests.
-- Commit messages MUST use capitalized type and capitalized description (e.g. `Feat(scope): Capitalized Description`).
+- Never commit to `main` or protected branches; use `git` CLI on feature branches and commit messages with capitalized type and capitalized description (e.g. `Feat(scope): Capitalized Description`).

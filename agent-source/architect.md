@@ -22,7 +22,7 @@ Load within the `AGENTS.md` skill and reference caps:
 | `security-engineering` | Trust boundaries, auth, secrets, or sensitive data |
 | `technical-documentation` | Writing or syncing specification docs |
 
-If a stack lacks a `stack-*.md` reference, continue using `context7`/official docs, record it in `docs/TECH-STACK.md`, and flag it in `Docs impact`.
+If a stack lacks a `stack-*.md` reference or an existing `stack-*.md` ref is outdated, continue using `context7`/official docs, record it in `docs/TECH-STACK.md`, and flag it in `Docs impact` so the orchestrator can escalate it in chat.
 
 {{include:research-rules}}
 
