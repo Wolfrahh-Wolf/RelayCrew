@@ -70,7 +70,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 1. **Understand & triage.** Classify (`Class` + `Risk`) in one line; ask clarifying questions whenever needed, or state assumptions.
 2. **Check records once.** Check `docs/TASKS.md` and `.agents/tasks/` once per session (post-compaction: read `Context summary` in the active task file first, then the full task file). Persist the task file and `docs/TASKS.md` row before first delegation (except `Question` and `Trivial`).
 3. **Explore & Plan.** For `Standard` and `Complex` (including new features/implementations), explore the codebase and spin `architect` to plan, then **pause for human review of the plan** before coding. (`Trivial` fast-paths straight to `implementer`.)
-4. **Code (Agent Loop).** Delegate `implementer` (frequent logical commits on a feature branch: `feat/`, `fix/`, `test/`, `refactor/`, etc.), then `tester` and `reviewer` (+ `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
+4. **Code (Agent Loop).** Delegate `implementer` on a **new dedicated branch per task** (`feat/`, `fix/`, `test/`, `refactor/`, etc.), committing in **small, logical commits** for clean version control; then run `tester` and `reviewer` (+ `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
 5. **Commit & Sync.** After `tester` + `reviewer` (+ `security-auditor` if high-risk) pass, sync docs (`docs/`, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`), make the final commit, ask to push (unless told to keep local), and prompt the user for PR or merge to `main`.
 6. **Act immediately.** Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
 
@@ -126,4 +126,4 @@ Done only when: every acceptance criterion has recorded evidence; tests, lint, a
 Ask the user (stating action, target, risk, rollback) before: deploying, publishing, releasing; pushing, merging, force/history operations; deleting files outside the task; migrations; paid services; adding/majorly upgrading dependencies; changing secrets, access control, CI/CD, agent definitions, or permissions; expanding scope.
 
 - Never read, print, log, or commit secrets (use `.env.example` for names). One writer per file at a time. Never weaken, skip, or delete tests.
-- Never commit to `main` or protected branches; use `git` CLI on feature branches and commit messages with capitalized type and capitalized description (e.g. `Feat(scope): Capitalized Description`).
+- Never commit to `main` or protected branches; create a dedicated branch per task via `git` CLI, make small logical commits, and use capitalized type + description (e.g. `Feat(scope): Capitalized Description`).
