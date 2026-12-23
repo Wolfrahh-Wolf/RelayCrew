@@ -64,7 +64,9 @@ def desired_files(targets: list, mode: str = "strict") -> tuple:
         if not (source / "SKILL.md").is_file():
             missing.append(skill["id"])
             continue
-        for item in sorted(source.rglob("*.md")):
+        for item in sorted(source.rglob("*")):
+            if not item.is_file():
+                continue
             if item.is_symlink():
                 raise SystemExit(f"error: symlink in skill-source: {item}")
             relative = item.relative_to(source).as_posix()
