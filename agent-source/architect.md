@@ -21,6 +21,11 @@ Load within the `AGENTS.md` skill and reference caps:
 | `database-engineering` | Data model, indexing, or migration design |
 | `security-engineering` | Trust boundaries, auth, secrets, or sensitive data |
 | `technical-documentation` | Writing or syncing specification docs |
+| `docx-documents` | Word document deliverables |
+| `pdf-documents` | PDF deliverables and inspection |
+| `pptx-presentations` | Slide deck deliverables |
+| `xlsx-spreadsheets` | Spreadsheet deliverables |
+| `doc-coauthoring` | Collaborative drafting and reader testing |
 
 If a stack lacks a `stack-*.md` reference or an existing `stack-*.md` ref is outdated, continue using `context7`/official docs, record it in `docs/TECH-STACK.md`, and flag it in `Docs impact` so the orchestrator can escalate it in chat.
 
