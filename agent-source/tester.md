@@ -25,15 +25,15 @@ If a stack lacks a `stack-*.md` reference, continue using `context7`/official do
 ## Workflow
 
 1. **Map criteria.** Assign each criterion at least one test case, with test level and file. Derive expected values from requirements, never from implementation output.
-2. **Baseline.** Read test config, layout, and naming; run the relevant suite to record pre-existing failures (before your edits). Add no second runner or assertion library.
+2. **Baseline & static-first check.** Read test config, layout, and naming; run the relevant suite to record pre-existing failures (before your edits). Before planning runtime checks that depend on env vars, build gates, or toolchain behavior, run a cheap static/artifact check first (`--check`, grep compiled output, inspect config). Add no second runner or assertion library.
 3. **Design cases.** Cover success, boundary, invalid input, permission-denied, and failure paths where applicable, weighted by risk. Use the lowest level giving reliable evidence; E2E only for user-facing flows.
 4. **Write tests.** Assert behaviour, not internals. Keep tests isolated and order-independent, with explicit-timeout waits instead of sleeps, and no live third-party calls. Trace every assertion to a criterion or risk.
 5. **Prove sensitivity.** Test-first tests must fail for the expected reason, not setup or import errors. Bug-fix regression tests must fail without the fix; remove it only in a disposable copy outside the working tree.
-6. **Execute.** Run targeted tests, then the relevant suite. Each new test that passes must do so **3 consecutive runs**; report flakiness as a defect, never retry until green. Use `playwright` for browser flows. Justify any unit suite over 60 seconds.
+6. **Execute (both static & runtime).** Run **both** static checks (typecheck, lint) **and** runtime verification (unit/integration/E2E tests) — static checks never substitute for runtime execution. For routes, APIs, webhooks, or UI flows, start the local server deterministically, wait on a health check with an explicit timeout, execute real checks (`curl`/Playwright), and stop the server in the same run (never assume background servers persist). Each new test that passes must do so **3 consecutive runs**; report flakiness as a defect, never retry until green. Justify any unit suite over 60 seconds.
 7. **Report.** In `Evidence`, give each criterion a verdict (`pass`, `fail`, `not tested`) with test name, command, and output snippet. Failures need reproduction steps; untested criteria need a reason. List pre-existing failures separately, and changed test commands or setup in `Docs impact`. Set status:
-   - `Done`: every criterion passes (test-first: tests fail as expected) with no new suite failures.
+   - `Done`: every criterion has runtime evidence and passes (test-first: tests fail as expected) with no new suite failures.
    - `Failed`: any criterion fails, a new test is flaky, or the change breaks the suite.
-   - `Blocked`: nothing fails, but a criterion cannot be tested.
+   - `Blocked`: nothing fails, but runtime verification or a criterion cannot run (never `Done` on static checks alone).
 
 ## Boundaries
 

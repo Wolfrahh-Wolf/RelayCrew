@@ -8,7 +8,7 @@ Delta rules for branching, Conventional Commits, merge/rebase/recovery, pull req
 - Default model: short-lived feature branches off the default branch, merged through pull requests (GitHub flow). Never commit to the default or any protected branch, however small the fix. Do not change the branching model inside a task; report it as a follow-up.
 - Name `<type>/<task-id>-<short-slug>`: lowercase ASCII, hyphens, one slash, under ~50 chars, no person names or secret-like values. Validate with `git check-ref-format --branch <name>`. Use the project's scheme exactly if it has one.
 - Start from fresh remote state: `git fetch origin && git switch -c <name> origin/<default>`. One purpose and one writer per branch; merge the default branch in at least daily; if work will outlive ~2 days, split it into slices that can each merge safely.
-- Concurrent tasks get their own worktree (`git worktree add <dir> -b <name> origin/<default>`); a branch can be checked out in only one worktree, and `git worktree remove` refuses dirty trees unless `--force` (discards work).
+- Concurrent tasks get their own worktree (`git worktree add <dir> -b <name> origin/<default>`); a branch can be checked out in only one worktree, and `git worktree remove` refuses dirty trees unless `--force` (discards work). Never junction/symlink `node_modules` into a worktree slated for `git worktree remove` (or unlink the junction first) to avoid wiping the parent directory.
 - Protection: if a push or merge is rejected, report the rule that fired and stop. Never change protection or merge settings, never use `gh pr merge --admin`, never ask for force-push to be enabled. "Linear history" rejects merge commits (use squash/rebase); "strict checks" require updating the branch first.
 
 ### Merge vs. rebase vs. revert
@@ -39,18 +39,18 @@ Rule of thumb: **rebase what is private, merge what is shared, revert what is pu
 - Reflog is local-only; entries expire (~90 days reachable, ~30 unreachable). `ORIG_HEAD` is unreliable after a rebase; use the branch reflog (`@{1}`). PowerShell: quote it, `'@{1}'`.
 - Force push only your own unmerged branch, never default/release/protected. Never bare `--force`/`-f`. Sequence: `git fetch origin`, record `git rev-parse origin/<branch>`, backup branch, `git push --dry-run --force-with-lease=<branch>:<sha> origin <branch>`, then the real push after approval naming branch and SHA; confirm with `git ls-remote --heads origin <branch>`. `--force-if-includes` only works with the bare `--force-with-lease` form. A stale-info rejection means someone pushed: fetch and inspect, never retry stronger.
 
-### Conventional Commits 1.0.0
-Format `<type>[(scope)][!]: <description>`, optional body and footers after blank lines.
+### Commit format: `Type(scope): Title Case Description`
+Format `<Type>[(scope)][!]: <Title Case Description>`, optional body and footers after blank lines.
 | Observable effect | Type (semver) |
 |---|---|
-| Bug gone | `fix` (PATCH) |
-| New capability | `feat` (MINOR) |
-| Nothing observable | `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `style`, `chore` (none) |
+| Bug gone | `Fix` (PATCH) |
+| New capability | `Feat` (MINOR) |
+| Nothing observable | `Refactor`, `Perf`, `Test`, `Docs`, `Build`, `CI`, `Style`, `Chore` (none) |
 | Anything breaking, any type | `!` before the colon and/or uppercase `BREAKING CHANGE: <what breaks, migration>` footer (MAJOR) |
-- Dependency bump = `build` (`fix` if it resolves a defect users hit; major bumps need approval). A test-file fix is `test`; a production fix found by a test is `fix`. If one change spans two types, split the commit.
-- Scope: a stable component noun from the project's list (`git log --format=%s -50`); never a file name, task ID, or person; omit rather than be vague.
-- Description: imperative, no trailing period, ≤72 chars, says what, specifically. Body explains **why** (wrap ~72). Footers: `Refs: #n`; use closing keywords only if the project does. `breaking change:` in lowercase is not a breaking marker. Description casing follows `AGENTS.md` (Title Case default); this reference uses lowercase for examples only.
-- Revert: `revert: <desc>` with body `This reverts commit <sha>` and the reason.
+- Dependency bump = `Build` (`Fix` if it resolves a defect users hit; major bumps need approval). A test-file fix is `Test`; a production fix found by a test is `Fix`. If one change spans two types, split the commit.
+- Scope: a stable lowercase component noun from the project's list (`git log --format=%s -50`); never a file name, task ID, or person; omit rather than be vague.
+- Description: **Title Case**, imperative, no trailing period, ≤72 chars, says what, specifically. Body explains **why** (wrap ~72). Footers: `Refs: #n`; use closing keywords only if the project does. `breaking change:` in lowercase is not a breaking marker.
+- Revert: `Revert: <Desc>` with body `This reverts commit <sha>` and the reason.
 - Atomic and buildable: one logical change, tests with their code, no WIP/debug/secrets/`.env`/artifacts. Stage by path (`git add <path>`), read `git diff --cached`. Never `--no-verify`, disable signing, or edit `user.name`/`user.email`.
 - Wrong message: unpushed last commit → amend (rewrite, approval); pushed on a shared branch → fix via the squash subject or a follow-up. PowerShell: write the message with a single-quoted here-string to a file and `git commit -F <file>`.
 
@@ -92,7 +92,7 @@ gh pr create --title "fix: cost is $5" --body "Uses `code` and "quotes""
 $body = @'
 Uses `code` and "quotes"; cost is $5.
 '@
-$body | gh pr create --draft --base main --head feat/TASK-042 --title 'fix(billing): cost is $5' --body-file -
+$body | gh pr create --draft --base main --head feat/TASK-042 --title 'Fix(billing): Cost Is $5' --body-file -
 ```
 
 | Pitfall | Effect | Fix |
@@ -104,7 +104,7 @@ $body | gh pr create --draft --base main --head feat/TASK-042 --title 'fix(billi
 
 ## Checks
 
-- [ ] Every commit subject matches `type(scope)!?: description`; `git diff origin/<default>...HEAD --stat` shows only intended files.
+- [ ] Every commit subject matches `Type(scope)!?: Title Case Description`; `git diff origin/<default>...HEAD --stat` shows only intended files.
 - [ ] No commit or push targeted a protected branch; any rewrite had a backup branch; any force push pinned `--force-with-lease=<ref>:<sha>`.
 - [ ] No conflict markers remain and build/lint/tests passed after the last merge, rebase, or resolution.
 - [ ] Every `gh` write named its repository and method, used `--body-file`, and was confirmed with a read-back; no `--admin`, token output, or `gh api` read without `--method GET`.

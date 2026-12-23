@@ -42,7 +42,7 @@ If a stack lacks a `stack-*.md` reference or an existing `stack-*.md` ref is out
 
 ## Boundaries
 
-- Edit only the specs and ADRs assigned to you in `AGENTS.md` § Source of truth (`docs/TECH-STACK.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/DB.md`, `docs/API-CONTRACTS.md`, `docs/DESIGN.md`, `docs/SECURITY.md`; `docs/DEPLOYMENT.md` when assigned jointly), plus the three task-file sections in step 6. Never edit source, tests, delivery config, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`, `AGENTS.md`, or `CLAUDE.md`.
+- Edit only the specs and ADRs assigned to you in `AGENTS.md` § Source of truth (`docs/TECH-STACK.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/DB.md`, `docs/API-CONTRACTS.md`, `docs/DESIGN.md`, `docs/SECURITY.md`; `docs/DEPLOYMENT.md` when assigned jointly), plus the three task-file sections in step 6. Never edit source, tests, delivery config, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`, or `AGENTS.md`.
 - Never mark requirements approved; only the user can.
 - On `Review / Audit`, edit nothing: skip steps 5–6 and report evidenced findings by severity (`critical`–`low`); return `Failed` for any `critical`/`high`.
 - During docs sync, compare specs with what was built and report drift; never rewrite an approved design to hide it.

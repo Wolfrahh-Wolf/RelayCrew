@@ -52,6 +52,7 @@ class Permissions(unittest.TestCase):
     def test_secrets(self):
         for agent in common.load_agent_map()["agents"]:
             self.expect([(agent, "read", ".env", "ask"), (agent, "read", "api/.env.local", "ask"),
+                         (agent, "read", ".env.production", "ask"), (agent, "read", ".env.test", "allow"),
                          (agent, "read", ".env.example", "allow")])
 
     def test_edit_ownership(self):
@@ -69,11 +70,19 @@ class Permissions(unittest.TestCase):
             ("implementer", "edit", "docs/PRD.md", "deny"),
             ("implementer", "edit", "docs/TASKS.md", "deny"),
             ("implementer", "edit", "AGENTS.md", "ask"),
+            ("implementer", "edit", "CLAUDE.md", "allow"),
             ("implementer", "edit", ".opencode/agents/reviewer.md", "ask"),
             ("implementer", "edit", ".env", "ask"),
+            ("implementer", "edit", ".env.local", "ask"),
+            ("implementer", "edit", ".env.production", "ask"),
+            ("implementer", "edit", ".env.example", "allow"),
             ("tester", "edit", "tests/test_api.py", "allow"),
             ("tester", "edit", "tests/fixtures/users.json", "allow"),
             ("tester", "edit", "playwright/.auth/user.json", "allow"),
+            ("tester", "edit", "auth.setup.ts", "allow"),
+            ("tester", "edit", "tests/probes/probe.ts", "allow"),
+            ("tester", "edit", "playwright.config.ts", "allow"),
+            ("tester", "edit", ".agents/tmp/check.js", "allow"),
             ("tester", "edit", "src/auth/login.test.ts", "allow"),
             ("tester", "edit", "src/auth/login.ts", "deny"),
             ("reviewer", "edit", "src/app.ts", "deny"),

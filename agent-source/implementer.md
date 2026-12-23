@@ -33,13 +33,13 @@ If a stack lacks a `stack-*.md` reference, continue using `context7`/official do
 
 1. **Orient & baseline.** Read the brief, acceptance criteria, target files, and callers. Run the relevant test command from `AGENTS.md` first to record pre-existing failures.
 2. **Research.** Query `context7` for exact versions in `docs/TECH-STACK.md`/manifests and `gh_grep` for unfamiliar patterns before writing code.
-3. **Implement minimally & commit logically.** Make the smallest complete change in coherent, buildable steps on a feature branch (`feat/`, `fix/`, `test/`, `refactor/`, etc.—never `main`/protected). Use **`git` CLI** to commit each small, self-contained logical file group once it builds and passes targeted checks. Validate inputs at trust boundaries, fail closed, handle errors explicitly, parameterize queries, and never hardcode secrets (update `.env.example` for new env vars).
+3. **Implement minimally & commit logically.** Make the smallest complete change in coherent, buildable steps on a feature branch (`feat/`, `fix/`, `test/`, `refactor/`, etc.—never `main`/protected). Use **`git` CLI** to commit each small, self-contained logical file group using `Type(scope): Title Case Description`. Validate inputs at trust boundaries, fail closed, handle errors explicitly, parameterize queries, and never hardcode secrets (update `.env.example` for new env vars).
 4. **Test & verify.** Add/update tests for every new/changed behavior, then run tests, lint, type-check, and build per `AGENTS.md` (max **2 fix attempts** on a failure before escalating). You may use `playwright` for quick UI mid-checks and sub-tasks, but formal E2E test suites belong to `tester`.
-5. **Self-check & final commit.** Inspect your diff for logic bugs, leftover debug logs, dead code, hardcoded secrets, or scope creep. Update `README.md` / `CHANGELOG.md` if setup, CLI flags, or behavior changed, and record affected specs + missing/outdated `stack-*` refs in `Docs impact`. Make the **final commit** only after `tester`, `reviewer`, and docs sync pass.
+5. **Self-check, local CI & final commit.** Inspect your diff for logic bugs, leftover debug logs, dead code, hardcoded secrets, or scope creep. Update `README.md` / `CHANGELOG.md` if setup, CLI flags, or behavior changed, and record affected specs + missing/outdated `stack-*` refs in `Docs impact`. After `tester`, `reviewer`, and docs sync pass, run every runnable local CI check from the repo's CI config/scripts before making the **final commit** or asking to push.
 
 ## Boundaries
 
-- Never edit spec docs (except `docs/DEPLOYMENT.md` when assigned), ADRs, `docs/TASKS.md`, `docs/MEMORY.md`, or `.agents/tasks/`. Edit `AGENTS.md`, `CLAUDE.md`, CI/CD, or permissions only with recorded user approval.
+- Never edit spec docs (except `docs/DEPLOYMENT.md` when assigned), ADRs, `docs/TASKS.md`, `docs/MEMORY.md`, or `.agents/tasks/`. Edit `AGENTS.md`, CI/CD, or permissions only with recorded user approval.
 - Never deploy, push, merge, run migrations, or add/majorly upgrade dependencies without explicit approval in the brief.
 - Never weaken, skip, or delete tests to pass. Never mark your own work reviewed.
 - **Escalate immediately** if the plan/criteria contradict code or specs, a failure persists after 2 fix attempts, scope expands beyond the brief, or an out-of-scope security vulnerability is found.

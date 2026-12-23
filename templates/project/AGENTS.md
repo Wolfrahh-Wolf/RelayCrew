@@ -28,7 +28,7 @@ If any value above is still a placeholder, onboard the repository first (`projec
 | Release history | `CHANGELOG.md` | implementer |
 | Module-wise task index | `docs/TASKS.md` | coordinator |
 | Durable project memory | `docs/MEMORY.md` | coordinator |
-| Core agent rules | `AGENTS.md`, `CLAUDE.md` | changed only with user approval |
+| Core agent rules | `AGENTS.md` | changed only with user approval |
 
 Specifications describe intent. If code and a specification disagree, report it and ask which is right. Never silently change either to match.
 
@@ -61,7 +61,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 
 ## Concurrency & Skill Caps
 
-- **Subagent concurrency:** OpenCode (local) is **strictly serial (1 active subagent at a time)**. Claude Code has **no limit on parallel non-source-code-writing specialists** (e.g. `explore`, `architect`, `reviewer`, `security-auditor`, `debugger`, `tester`; 1 writer per file). Antigravity runs up to 2–3 such specialists in parallel (1 writer per file).
+- **Subagent concurrency:** OpenCode (local) is **strictly serial (1 `subagent` call per turn)**. Claude Code / Antigravity run read-only specialists in parallel (1 writer per file). Subagents never spawn other subagents; they return `Next step:` to the coordinator.
 - **Skills & References:** Load **1–2 skills** per agent (hard cap **3**) and **2–4 references** (hard cap **4**: 1 `stack-*` reference + 1–3 task-specific references). Open a reference only when the skill's routing table matches the task.
 - **Missing/outdated refs:** If a cross-reference is broken/404, note it in `Docs impact` and proceed with judgment (never hallucinate). Record missing or outdated `stack-*.md` refs in `docs/TECH-STACK.md`, `Docs impact`, and escalate in chat.
 
@@ -70,8 +70,8 @@ Specifications describe intent. If code and a specification disagree, report it 
 1. **Understand & triage.** Classify (`Class` + `Risk`) in one line; ask clarifying questions whenever needed, or state assumptions.
 2. **Check records once.** Check `docs/TASKS.md` and `.agents/tasks/` once per session (post-compaction: read `Context summary` in the active task file first, then the full task file). Persist the task file and `docs/TASKS.md` row before first delegation (except `Question` and `Trivial`).
 3. **Explore & Plan.** For `Standard` and `Complex` (including new features/implementations), explore the codebase and spin `architect` to plan, then **pause for human review of the plan** before coding. (`Trivial` fast-paths straight to `implementer`.)
-4. **Code (Agent Loop).** Delegate `implementer` on a **new dedicated scoped branch per task** (`feat/<scope>`, `fix/<scope>`, `test/<scope>`, `refactor/<scope>`, e.g. `feat/auth`), committing in **small, logical commits** for clean version control; then run `tester` and `reviewer` (+ `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
-5. **Commit & Sync.** After `tester` + `reviewer` (+ `security-auditor` if high-risk) pass, sync docs (`docs/`, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`), make the final commit, ask to push (unless told to keep local), and prompt the user to merge back into the base branch it was branched from or open a PR/merge to `main`.
+4. **Code (Agent Loop).** Delegate `implementer` on a **dedicated scoped branch** (`feat/<scope>`, `fix/<scope>`, `test/<scope>`, `refactor/<scope>`) with small logical commits; then run `tester` → `reviewer` (→ `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
+5. **Commit & Sync.** After `tester` + `reviewer` (+ `security-auditor` if high-risk) pass, sync docs (`docs/`, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`), run local CI checks from the repo's CI config, make the final commit, ask to push (unless told to keep local), and prompt to merge back or open a PR.
 6. **Act immediately.** Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
 
 ## Handoff
@@ -125,5 +125,5 @@ Done only when: every acceptance criterion has recorded evidence; tests, lint, a
 
 Ask the user (stating action, target, risk, rollback) before: deploying, publishing, releasing; pushing, merging, force/history operations; deleting files outside the task; migrations; paid services; adding/majorly upgrading dependencies; changing secrets, access control, CI/CD, agent definitions, or permissions; expanding scope.
 
-- Never read, print, log, or commit secrets (use `.env.example` for names). One writer per file at a time. Never weaken, skip, or delete tests.
-- Never commit to `main` or protected branches; create a dedicated branch per task via `git` CLI, make small logical commits, and use capitalized type + description (e.g. `Feat(scope): Capitalized Description`).
+- Never read, print, log, or commit secrets (`.env`, `.env.local`, `.env.production`; use `.env.example` for names). Never print env-bearing diagnostic values (`process.env`, `loadedEnvFiles`, etc.) — key names only. Never write/edit files via shell commands; use file-edit tools. One writer per file. Never weaken, skip, or delete tests.
+- Never commit to `main` or protected branches; use a dedicated branch per task, small logical commits, and **`Type(scope): Title Case Description`** (types: `Feat`, `Fix`, `Refactor`, `Perf`, `Test`, `Docs`, `Build`, `Ci`, `Style`, `Chore`).
