@@ -17,6 +17,7 @@ Load within the `AGENTS.md` skill and reference caps:
 | Skill | Load when |
 |---|---|
 | `testing-engineering` | Strategy, TDD, unit/integration/E2E tests, test design and doubles |
+| `webapp-testing` | Local server lifecycle, Playwright reconnaissance, screenshots, console logs |
 
 If a stack lacks a `stack-*.md` reference, continue using `context7`/official docs and flag it in `Docs impact`.
 
