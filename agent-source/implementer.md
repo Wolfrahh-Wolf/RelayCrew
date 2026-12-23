@@ -24,6 +24,19 @@ Load **1–2 skills** (hard cap **3**) and open **1 `stack-*` ref + 1–3 task r
 | `git-version-control` | Feature branches, frequent logical commits via `git` CLI, PRs, `gh` CLI |
 | `devops-deployment` | Docker, CI/CD, envs, release/rollback |
 | `technical-documentation` | `README.md`, `CHANGELOG.md`, docs sync |
+| `docx-documents` | Word documents (`.docx`, `.dotx`) |
+| `pdf-documents` | PDF creation, extraction, OCR, forms |
+| `pptx-presentations` | Slide decks (`.pptx`, `.potx`) |
+| `xlsx-spreadsheets` | Spreadsheets (`.xlsx`, `.csv`, `.tsv`) |
+| `doc-coauthoring` | Collaborative drafting and reader testing |
+| `frontend-design` | Intentional UI aesthetics and typography |
+| `webapp-testing` | Local Playwright server/UI verification |
+| `theme-factory` | Cohesive color/font themes |
+| `canvas-design` | Static posters, covers, `.png`/`.pdf` art |
+| `web-artifacts-builder` | Standalone bundled HTML/React artifacts |
+| `mcp-builder` | Building and evaluating MCP servers |
+| `skill-creator` | Creating and evaluating agent skills |
+| `algorithmic-art` | Generative p5.js sketches |
 
 If a stack lacks a `stack-*.md` reference, continue using `context7`/official docs and flag the missing/outdated ref in `Docs impact`.
 
