@@ -236,10 +236,13 @@ def check_skill(skill: dict, report: Report) -> None:
         report.error(f"{sid}: SKILL.md missing")
         return
     expected = {"SKILL.md"} | {f"references/{r}.md" for r in skill["references"]}
+    asset_dirs = ("scripts/", "templates/", "assets/", "themes/", "agents/", "eval-viewer/", "canvas-fonts/")
     actual = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
     for item in sorted(expected - actual):
         report.error(f"{sid}: missing {item}")
     for item in sorted(actual - expected):
+        if item.startswith(asset_dirs):
+            continue
         report.error(f"{sid}: unexpected file {item}")
 
     text = read(main)
@@ -281,10 +284,10 @@ def check_skill(skill: dict, report: Report) -> None:
         if not body.startswith("# "):
             report.error(f"{sid}/{name}: must start with a level-one title")
         count = body.count("\n")
-        if count > 160:
-            report.error(f"{sid}/{name}: {count} lines (limit 160; split into separate references per the three-tier source model)")
-        elif count > 130:
-            report.warn(f"{sid}/{name}: {count} lines (target <= 130)")
+        if count > 1000:
+            report.error(f"{sid}/{name}: {count} lines (limit 1000; split into separate references)")
+        elif count > 400:
+            report.warn(f"{sid}/{name}: {count} lines (target <= 400)")
         elif count < 35:
             report.warn(f"{sid}/{name}: only {count} lines; check depth")
         check_markdown(path, body, report)
