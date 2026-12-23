@@ -180,3 +180,156 @@ skills:
     references:
       onboarding-and-playbooks: "Project onboarding order and workflow playbooks."
       tasks-and-memory: "Task records, task index, and project memory entries."
+
+  - id: docx-documents
+    group: Documents & Office
+    agents: [implementer, architect]
+    description: "Use when creating, reading, editing, commenting on, or converting Word documents (.docx, .dotx) with formatting, tables, headers, or tracked changes."
+    purpose: Create and edit faithful, validated Word documents.
+    excludes:
+      - "PDF files: load pdf-documents"
+      - "Slide decks: load pptx-presentations"
+      - "Spreadsheets: load xlsx-spreadsheets"
+    references:
+      docx-guide: "Complete guide for creating, editing, validating, and previewing Word documents."
+
+  - id: pdf-documents
+    group: Documents & Office
+    agents: [implementer, architect]
+    description: "Use when reading, extracting text or tables, merging, splitting, rotating, watermarking, OCRing, creating, or filling forms in PDF files."
+    purpose: Manipulate, extract, generate, and fill PDF files reliably.
+    excludes:
+      - "Word documents: load docx-documents"
+      - "Slide decks: load pptx-presentations"
+      - "Spreadsheets: load xlsx-spreadsheets"
+    references:
+      pdf-guide: "Core recipes for reading, creating, merging, splitting, OCR, and watermarking PDFs."
+      forms: "Fillable and annotation-based PDF form workflows."
+      reference: "Advanced PDF library and CLI troubleshooting reference."
+
+  - id: pptx-presentations
+    group: Documents & Office
+    agents: [implementer, architect]
+    description: "Use when creating, reading, editing, templating, or converting PowerPoint slide decks (.pptx, .potx), layouts, charts, or speaker notes."
+    purpose: Build and edit clean, visually verified presentations.
+    excludes:
+      - "Word documents: load docx-documents"
+      - "PDF files: load pdf-documents"
+      - "Spreadsheets: load xlsx-spreadsheets"
+    references:
+      pptx-guide: "Complete workflows for creating, editing, validating, and previewing slide decks."
+
+  - id: xlsx-spreadsheets
+    group: Documents & Office
+    agents: [implementer, architect]
+    description: "Use when creating, reading, editing, cleaning, charting, or recalculating spreadsheets (.xlsx, .xlsm, .xltx, .csv, .tsv) with Excel formulas."
+    purpose: Produce formula-driven, error-free spreadsheets and tabular data.
+    excludes:
+      - "Word documents: load docx-documents"
+      - "PDF files: load pdf-documents"
+      - "Database schemas or SQL pipelines: load database-engineering"
+    references:
+      xlsx-guide: "Rules for Excel formulas, styling, cleaning, recalculation, and zero-error checks."
+
+  - id: doc-coauthoring
+    group: Documents & Office
+    agents: [architect, implementer]
+    description: "Use when collaboratively drafting, refining, or reader-testing proposals, assignments, essays, specs, decision docs, or structured writeups."
+    purpose: Draft clear, accurate, reader-verified documents iteratively.
+    excludes:
+      - "Binary Office/PDF generation: load docx-documents, pdf-documents, or pptx-presentations"
+      - "README/CHANGELOG sync: load technical-documentation"
+    references:
+      coauthoring-workflow: "Three-stage workflow: context gathering, refinement, and reader testing."
+
+  - id: frontend-design
+    group: Design & Creative
+    agents: [implementer]
+    description: "Use when designing distinctive, intentional visual UI direction, typography, color palettes, motion, and non-templated layouts for web interfaces."
+    purpose: Avoid generic templated UI with deliberate aesthetic direction.
+    excludes:
+      - "React/Next.js code and performance: load frontend-engineering"
+      - "Bundled single-file HTML apps: load web-artifacts-builder"
+    references:
+      visual-design-guide: "Aesthetic direction, typography, color, layout, and motion checklist."
+
+  - id: webapp-testing
+    group: Testing & Validation
+    agents: [tester, implementer]
+    description: "Use when verifying local web apps interactively with Playwright: server lifecycle, DOM reconnaissance, screenshots, UI debugging, and browser console logs."
+    purpose: Verify rendered local web apps deterministically with Playwright.
+    excludes:
+      - "Unit/integration strategy and TDD: load testing-engineering"
+      - "Non-UI root-cause isolation: load debugging"
+    references:
+      webapp-testing-guide: "Playwright server lifecycle, reconnaissance, screenshots, and log capture."
+
+  - id: theme-factory
+    group: Design & Creative
+    agents: [implementer]
+    description: "Use when styling slide decks, documents, reports, or HTML pages with curated color palettes and font pairings or generating a custom cohesive theme."
+    purpose: Apply cohesive palettes and typography across deliverables.
+    excludes:
+      - "Full UI layout and motion design: load frontend-design"
+      - "Slide XML generation: load pptx-presentations"
+    references:
+      theme-factory-guide: "Curated theme catalog, selection workflow, and custom-theme rules."
+
+  - id: canvas-design
+    group: Design & Creative
+    agents: [implementer]
+    description: "Use when creating original static visual designs, posters, flyers, covers, or graphic compositions as .png or .pdf files using bundled typography."
+    purpose: Produce polished print-ready posters, covers, and visual compositions.
+    excludes:
+      - "Interactive web UIs: load frontend-design or web-artifacts-builder"
+      - "Generative p5.js art: load algorithmic-art"
+    references:
+      canvas-design-guide: "Design philosophy, craftsmanship rules, and PNG/PDF rendering guide."
+
+  - id: web-artifacts-builder
+    group: Software Engineering
+    agents: [implementer]
+    description: "Use when building multi-component interactive HTML artifacts bundled into a single file using React, TypeScript, Vite, Tailwind CSS, and shadcn/ui."
+    purpose: Scaffold and bundle standalone interactive HTML web artifacts.
+    excludes:
+      - "Full-stack production apps: load frontend-engineering and backend-engineering"
+      - "Aesthetic direction alone: load frontend-design"
+    references:
+      artifacts-builder-guide: "Init, development, and single-file HTML bundling workflow."
+
+  - id: mcp-builder
+    group: Software Engineering
+    agents: [implementer]
+    description: "Use when designing, building, or evaluating Model Context Protocol (MCP) servers in Python (FastMCP) or TypeScript (MCP SDK)."
+    purpose: Build safe, well-typed, evaluated MCP servers.
+    excludes:
+      - "Standard REST/GraphQL APIs: load api-engineering"
+    references:
+      mcp-builder-guide: "Four-phase MCP server development and evaluation workflow."
+      mcp-best-practices: "Tool naming, design, pagination, errors, and transports."
+      python-mcp-server: "Python FastMCP implementation guide."
+      node-mcp-server: "Node/TypeScript MCP SDK implementation guide."
+      node-mcp-server-v2: "Node/TypeScript MCP SDK v2 implementation guide."
+      evaluation: "MCP evaluation suite design and execution."
+
+  - id: skill-creator
+    group: Delivery & Project Operations
+    agents: [implementer]
+    description: "Use when creating, refining, evaluating, or benchmarking agent skills and optimizing skill descriptions for reliable triggering."
+    purpose: Author, test, evaluate, and improve agent skills systematically.
+    excludes:
+      - "Project documentation sync: load technical-documentation"
+    references:
+      skill-creator-guide: "Iterative skill creation, evaluation, and description optimization workflow."
+      schemas: "JSON schemas for evals, grading, benchmarks, and comparisons."
+
+  - id: algorithmic-art
+    group: Design & Creative
+    agents: [implementer]
+    description: "Use when creating original generative or algorithmic art with p5.js, seeded randomness, flow fields, particle systems, and interactive parameter controls."
+    purpose: Build reproducible, interactive generative artwork with p5.js.
+    excludes:
+      - "Static print posters/covers: load canvas-design"
+      - "Product web UIs: load frontend-design"
+    references:
+      algorithmic-art-guide: "Algorithmic philosophy, seeded randomness, and interactive p5.js guide."
