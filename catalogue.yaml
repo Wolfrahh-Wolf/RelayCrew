@@ -7,7 +7,7 @@ skills:
   - id: architecture-planning
     group: Architecture & Planning
     agents: [architect]
-    description: "Use when defining requirements, acceptance criteria, system design, ADRs, task breakdown, estimates, tech evaluations, or spikes."
+    description: "Use when defining requirements (FR/NFR), acceptance criteria, system design, ADRs, vertical task breakdown, low/likely/high estimates, tech evaluations, or time-boxed spikes before coding."
     purpose: Turn vague requests into unambiguous, traceable design decisions.
     excludes:
       - "API contract detail: load api-engineering"
@@ -22,7 +22,7 @@ skills:
   - id: frontend-engineering
     group: Software Engineering
     agents: [implementer, reviewer, debugger]
-    description: "Use when building, reviewing, or debugging UI: React, Next.js, Jinja/HTML, state, UI/UX, accessibility, or frontend performance."
+    description: "Use when building, reviewing, or debugging web UI: React components, hooks, Next.js App Router, Server vs Client Components, Jinja2/HTML templates, state management, accessibility (WCAG), or Core Web Vitals (LCP, INP, CLS)."
     purpose: Deliver accessible, performant, and maintainable front-end code.
     excludes:
       - "Next.js server code, Route Handlers, and Server Actions: load backend-engineering"
@@ -37,7 +37,7 @@ skills:
   - id: backend-engineering
     group: Software Engineering
     agents: [implementer, reviewer, debugger]
-    description: "Use when building, reviewing, or debugging server-side code: Node/Express, Python, Next.js server, Java, C++, auth, error handling, caching, or performance."
+    description: "Use when implementing, reviewing, or debugging server-side code: handlers, middleware, background jobs, auth, error handling, caching, or performance in Node/Express, Python, Next.js server, Java, or C++."
     purpose: Deliver secure, observable, production-ready server behaviour.
     excludes:
       - "HTTP, OpenAPI, or GraphQL contract design and rate-limit headers: load api-engineering"
@@ -56,7 +56,7 @@ skills:
   - id: api-engineering
     group: Software Engineering
     agents: [architect, implementer, reviewer, security-auditor]
-    description: "Use when designing, documenting, reviewing, or securing API contracts: REST, OpenAPI, versioning, GraphQL, or rate limiting."
+    description: "Use when designing, documenting, reviewing, or securing API contracts: REST resources, RFC 9457 errors, Idempotency-Key, pagination, OpenAPI specs, versioning, GraphQL schemas/DataLoaders, or rate limiting."
     purpose: Keep APIs clear, compatible, and secure.
     excludes:
       - "Server handler implementation: load backend-engineering"
@@ -70,7 +70,7 @@ skills:
   - id: database-engineering
     group: Software Engineering
     agents: [architect, implementer, reviewer, debugger]
-    description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MongoDB, schemas, migrations, queries, indexes, or database performance."
+    description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MongoDB, schemas, constraints, expand/contract migrations, backfills, queries, indexes, EXPLAIN plans, or database performance."
     purpose: Keep data correct, performant, and safely changeable.
     excludes:
       - "Application caching and connection pooling: load backend-engineering"
@@ -84,7 +84,7 @@ skills:
   - id: testing-engineering
     group: Testing & Validation
     agents: [tester, implementer, reviewer]
-    description: "Use when planning, writing, running, or reviewing tests: strategy, TDD, unit, integration, Playwright E2E, test design, or test doubles."
+    description: "Use when planning, writing, running, or reviewing tests: strategy, TDD, Vitest/Jest/pytest unit and integration tests, Playwright E2E, mocks/fakes, coverage, or flaky test fixes."
     purpose: Provide evidence that behaviour meets acceptance criteria.
     excludes:
       - "Root-cause analysis of unexplained failures: load debugging"
@@ -98,7 +98,7 @@ skills:
   - id: code-review
     group: Code Quality
     agents: [reviewer]
-    description: "Use when reviewing a diff or pull request for correctness, maintainability, performance, architecture fit, and baseline security."
+    description: "Use when reviewing code — a diff, commit range, or pull request — including re-review after fixes: correctness, maintainability, performance, architecture fit, baseline security, and approve/changes-required verdicts."
     purpose: Find real defects and report them with evidence.
     excludes:
       - "Deep security audits: load security-engineering"
@@ -109,7 +109,7 @@ skills:
   - id: debugging
     group: Debugging & Troubleshooting
     agents: [debugger]
-    description: "Use when a failure has an unknown cause, a fix did not work, or behaviour is intermittent: reproduce, isolate, and prove the root cause."
+    description: "Use when a failure has an unknown cause, a fix failed, CI is red unexpectedly, or behaviour is intermittent: reproduce minimally, isolate with bisect/hypotheses, and prove the root cause."
     purpose: Prove the root cause with evidence before any fix.
     excludes:
       - "Writing regression tests: load testing-engineering"
@@ -120,7 +120,7 @@ skills:
   - id: security-engineering
     group: Security Engineering
     agents: [security-auditor, architect, reviewer]
-    description: "Use when threat modeling or auditing high-risk changes: OWASP, auth, API and data security, secrets, dependencies, infrastructure, or CI/CD."
+    description: "Use when threat modeling or auditing high-risk changes: OWASP Top 10:2025, ASVS, STRIDE, auth/IDOR, secrets exposure, dependency advisories, containers, or CI/CD pipeline security."
     purpose: Identify security risks and give actionable remediation.
     excludes:
       - "Implementing sessions, tokens, and password hashing: load backend-engineering"
@@ -135,7 +135,7 @@ skills:
   - id: git-version-control
     group: Delivery & Project Operations
     agents: [implementer, debugger]
-    description: "Use when branching, committing, merging, rebasing, bisecting, or handling pull requests with Git and the GitHub CLI."
+    description: "Use when branching, creating worktrees, committing, resolving merge/rebase conflicts, force-pushing safely, recovering lost commits, or opening and merging pull requests with Git and the GitHub CLI (gh)."
     purpose: Keep history clean and every remote write deliberate.
     excludes:
       - "Reviewing code content: load code-review"
@@ -146,7 +146,7 @@ skills:
   - id: devops-deployment
     group: Delivery & Project Operations
     agents: [implementer, security-auditor, debugger]
-    description: "Use when containerising, configuring environments or CI/CD, or handling deployments, releases, rollbacks, and monitoring."
+    description: "Use when writing or reviewing Dockerfiles, Compose, environment/secret config, CI/CD pipelines (GitHub Actions, OIDC, action pinning), deployments, SemVer releases, rollbacks, health probes, or monitoring."
     purpose: Ship repeatably, observably, and reversibly.
     excludes:
       - "Infrastructure and pipeline security audits: load security-engineering"
@@ -159,7 +159,7 @@ skills:
   - id: technical-documentation
     group: Delivery & Project Operations
     agents: [implementer, architect]
-    description: "Use when writing or syncing README, CHANGELOG, specifications, API docs, or other project documentation."
+    description: "Use when writing or syncing README.md, CHANGELOG.md, docs/ specifications, API documentation, Mermaid diagrams, or resolving code-versus-doc drift."
     purpose: Keep documentation accurate, concise, and owned.
     excludes:
       - "Design decisions and ADR content: load architecture-planning"
@@ -172,7 +172,7 @@ skills:
   - id: project-ops
     group: Delivery & Project Operations
     agents: [orchestrator]
-    description: "Use when onboarding a project, running workflow playbooks, or managing task records and project memory."
+    description: "Use when onboarding a repository in docs/ order, choosing workflow playbooks, writing delegation briefs, or managing docs/TASKS.md, task files, and docs/MEMORY.md."
     purpose: Coordinate work and keep project state accurate.
     excludes:
       - "Requirements, design, and task breakdown: load architecture-planning"
