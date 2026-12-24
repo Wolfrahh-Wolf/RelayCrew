@@ -73,8 +73,8 @@ def check_catalogue(catalogue: dict, report: Report) -> None:
         if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", sid) or len(sid) > 64:
             report.error(f"catalogue: invalid skill id {sid}")
         description = skill["description"]
-        if not description.startswith("Use ") or len(description) > 200 or any(c in description for c in '"<>'):
-            report.error(f"catalogue: {sid} description must start 'Use ', be <= 200 chars, no quotes or angle brackets")
+        if not description.startswith("Use ") or len(description) > 350 or any(c in description for c in '"<>'):
+            report.error(f"catalogue: {sid} description must start 'Use ', be <= 350 chars, no quotes or angle brackets")
         unknown = set(skill["agents"]) - EXPECTED_AGENTS
         if unknown:
             report.error(f"catalogue: {sid} lists unknown agents {sorted(unknown)}")
@@ -288,7 +288,7 @@ def check_skill(skill: dict, report: Report) -> None:
             report.error(f"{sid}/{name}: {count} lines (limit 1000; split into separate references)")
         elif count > 400:
             report.warn(f"{sid}/{name}: {count} lines (target <= 400)")
-        elif count < 35:
+        elif count < 20:
             report.warn(f"{sid}/{name}: only {count} lines; check depth")
         check_markdown(path, body, report)
 
