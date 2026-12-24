@@ -12,6 +12,10 @@ Owner: architect (bootstrapped on onboarding).
 | Database / Cache | <e.g., PostgreSQL / Redis> | <version> | <manifest> |
 | Testing | <e.g., pytest / vitest> | <version> | <manifest> |
 
+## Dev Verification
+
+- Command: `<e.g., npm run verify:dev>` (containers up, env exported, cache/limits flushed, seeded test user with real bcrypt hash — no secrets here)
+
 ## Missing `stack-*` Skill References
 
 List any technology above that lacks a `stack-*.md` reference in RelayCrew so it can be added to the framework:

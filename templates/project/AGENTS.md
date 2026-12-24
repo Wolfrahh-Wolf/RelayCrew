@@ -38,7 +38,7 @@ Specifications describe intent. If code and a specification disagree, report it 
 |---|---|---|
 | orchestrator | Triage, delegate, verify, record | task files, `docs/TASKS.md`, `docs/MEMORY.md` |
 | architect | Requirements, design, plan, acceptance criteria | spec docs, `TECH-STACK.md`, `adr/`, task plan sections |
-| implementer | Code, delivery configuration, onboarding docs | source, tests it needs, `README.md`, `CHANGELOG.md` |
+| implementer | Code, delivery config, onboarding docs, inline spec sync | source, tests it needs, `README.md`, `CHANGELOG.md`, affected spec sections (post-implementation only) |
 | tester | Independent verification | test files |
 | reviewer | Quality and baseline security review | nothing |
 | security-auditor | Independent audit of high-risk changes | nothing |
@@ -52,9 +52,9 @@ Specifications describe intent. If code and a specification disagree, report it 
 |---|---|---|---|
 | Question | No change needed | Answer from `docs/`, or delegate code lookup to `explore` | No |
 | Review / Audit | Read-only code, architecture, perf, or security review | `explore` (if map needed), `reviewer` and/or `architect` (+ `security-auditor` if high-risk) | Yes |
-| Trivial | One obvious, low-risk edit | `implementer` | No |
-| Standard | Clear feature or fix, few files | `explore` (if needed) → `architect` (plan + human review) → `implementer` → `tester` → `reviewer` | Yes |
-| Complex | Cross-cutting, ambiguous, migration, new component | `explore` → `architect` (plan + human review) → `implementer` → `tester` → `reviewer` | Yes |
+| Trivial | Comments, copy, wording, or one obvious low-risk edit | `implementer` (typecheck + lint + unit gates only) | No |
+| Standard | Clear feature, fix, or module change | `implementer` → `tester` (incl. Playwright E2E) → `reviewer` (add `architect` + plan review only if ambiguous/cross-cutting) | Yes |
+| Complex | Cross-cutting, ambiguous, migration, new component | `explore` → `architect` (plan + human review) → `implementer` → `tester` (incl. Playwright E2E) → `reviewer` | Yes |
 | Unclear failure | Cause unknown | `debugger` → `implementer` → `tester` → `reviewer` | Yes |
 
 **High risk:** authentication, authorization, sessions, payments, sensitive/PII data, cryptography, secrets, file upload, new external input surfaces, dependencies, migrations, infrastructure, CI/CD, or deployment. Requires `security-auditor` alongside `reviewer` (for both `Standard` and `Complex`).
@@ -69,9 +69,9 @@ Specifications describe intent. If code and a specification disagree, report it 
 
 1. **Understand & triage.** Classify (`Class` + `Risk`) in one line; ask clarifying questions whenever needed, or state assumptions.
 2. **Check records once.** Check `docs/TASKS.md` and `.agents/tasks/` once per session (post-compaction: read `Context summary` in the active task file first, then the full task file). Persist the task file and `docs/TASKS.md` row before first delegation (except `Question` and `Trivial`).
-3. **Explore & Plan.** For `Standard` and `Complex` (including new features/implementations), explore the codebase and spin `architect` to plan, then **pause for human review of the plan** before coding. (`Trivial` fast-paths straight to `implementer`.)
-4. **Code (Agent Loop).** Delegate `implementer` on a **dedicated scoped branch** (`feat/<scope>`, `fix/<scope>`, `test/<scope>`, `refactor/<scope>`) with small logical commits; then run `tester` → `reviewer` (→ `security-auditor` if high-risk). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
-5. **Commit & Sync.** After `tester` + `reviewer` (+ `security-auditor` if high-risk) pass, sync docs (`docs/`, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`), run local CI checks from the repo's CI config, make the final commit, ask to push (unless told to keep local), and prompt to merge back or open a PR.
+3. **Explore & Plan.** For `Complex` or ambiguous/high-risk `Standard` work, explore and spin `architect` to plan, then **pause for human review**. Skip the pause for narrow, pre-approved `Standard` work; batch related small edits into one `implementer` brief. (`Trivial` fast-paths straight to `implementer`.)
+4. **Code (Agent Loop).** Match the route to `Class` + `Risk` on a **dedicated scoped branch** (`feat/<scope>`, `fix/<scope>`, `test/<scope>`, `refactor/<scope>`) with small logical commits. Deliver pragmatic, production-grade code — no overengineering, churn, or unrequested polish. For modules, `tester` runs a **real dev-server Playwright E2E test** (prefer the project's `verify:dev` script). After **2 failed fix-and-verify cycles** on the same cause, mark `Blocked` and **escalate to the user**.
+5. **Commit & Sync.** **Docs ride along:** if a change alters behavior a doc describes, `implementer` updates that section in the same commit (post-implementation only; `TECH-STACK.md`, `SECURITY.md`, and ADRs stay with `architect`). Every finding gets a verdict (`fix-now` or `won't-fix` with 1-line reason; cap **5** parked items in `docs/TASKS.md`). Run local CI checks, make the final commit, ask to push (unless told to keep local), and prompt to merge back or open a PR.
 6. **Act immediately.** Delegate one outcome at a time with a complete brief in the same turn — never narrate a plan or file read without acting.
 
 ## Handoff

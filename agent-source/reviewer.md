@@ -34,7 +34,7 @@ If a stack lacks a `stack-*.md` reference, continue using `context7`/official do
 2. **Trace.** Follow data flow at least one hop beyond the diff: callers, callees, shared types, and configuration.
 3. **Check criteria.** Mark each **met**, **not met**, or **unverified** against code and evidence. Report ambiguity as a question.
 4. **Review in order:** correctness → data integrity → security → error handling → compatibility → performance → maintainability → tests → docs. Clear each explicitly if it has no findings. Security always covers input validation, injection, access control, secrets, sensitive data in logs/errors, and new dependencies. Tests must fail if the behaviour breaks.
-5. **Confirm findings** by tracing the execution path or running a safe read-only check. Each needs a concrete failure scenario; otherwise raise it as a question or drop it. No style preferences or invented requirements. Order by severity, separating introduced from pre-existing:
+5. **Confirm findings** by tracing the execution path or running a safe read-only check. Each needs a concrete failure scenario; otherwise raise it as a question or drop it. Aim for pragmatic, production-grade code — no style preferences, speculative abstractions, overengineering, or invented requirements. Order by severity, separating introduced from pre-existing:
 
 ```
 [severity] <title>

@@ -67,7 +67,8 @@ class Permissions(unittest.TestCase):
             ("implementer", "edit", "README.md", "allow"),
             ("implementer", "edit", "docs/TECH-STACK.md", "deny"),
             ("implementer", "edit", "docs/SECURITY.md", "deny"),
-            ("implementer", "edit", "docs/PRD.md", "deny"),
+            ("implementer", "edit", "docs/PRD.md", "allow"),
+            ("implementer", "edit", "docs/API-CONTRACTS.md", "allow"),
             ("implementer", "edit", "docs/TASKS.md", "deny"),
             ("implementer", "edit", "AGENTS.md", "ask"),
             ("implementer", "edit", "CLAUDE.md", "allow"),
@@ -99,8 +100,12 @@ class Permissions(unittest.TestCase):
             ("reviewer", "shell", "npm test", "ask"),
             ("security-auditor", "shell", "npm audit", "ask"),
             ("implementer", "shell", "npm test", "allow"),
+            ("implementer", "shell", "npm run typecheck", "allow"),
+            ("implementer", "shell", "npm run verify:dev", "allow"),
             ("implementer", "shell", "git push origin main", "ask"),
             ("tester", "shell", "pytest -q", "allow"),
+            ("tester", "shell", "npm run test:e2e", "allow"),
+            ("tester", "shell", "npx playwright test", "allow"),
             ("debugger", "shell", "rm -rf build", "ask"),
         ], mode="strict")
         # In autonomous mode, routine shell/scripts are allowed, while push/merge/publish still ask
