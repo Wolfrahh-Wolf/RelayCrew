@@ -16,11 +16,10 @@ Delta rules for Git 2.x (`git switch` ≥2.23) and `gh` CLI. Project rules, comm
 - Recovery: `git merge|rebase --abort`; after bad rebase/delete, `git reflog` + `git switch -c recovery/<name> <sha>` **before** `reset --hard`. PowerShell: quote `'@{1}'`.
 - Force push (own unmerged branch only, never bare `--force`/`-f`): `git fetch origin` → record `git rev-parse origin/<branch>` → backup branch → `git push --dry-run --force-with-lease=<branch>:<sha> origin <branch>` → approval → push → confirm `git ls-remote --heads origin <branch>`.
 
-### Commit format: `Type(scope): Title Case Description`
-- Format: `<Type>[(scope)][!]: <Title Case Description>` (imperative, no trailing period, ≤72 chars). Types: `Feat` (MINOR), `Fix` (PATCH), `Refactor`, `Perf`, `Test`, `Docs`, `Build`, `CI`, `Style`, `Chore`. Breaking: `!` and/or uppercase `BREAKING CHANGE: <migration>` footer (lowercase does not trigger).
-- Dependency bump = `Build` (`Fix` if resolving a user-hit defect). Test-only fix = `Test`. Scope = stable lowercase component noun from `git log --format=%s -50`. Revert = `Revert: <Desc>` with `This reverts commit <sha>`.
-- Stage by path (`git add <path>`), inspect `git diff --cached` (never `git add -A`). Never `--no-verify`, disable signing, or edit `user.name`/`user.email`.
-- PowerShell multi-line message: single-quoted here-string to file → `git commit -F <file>`.
+### Commit deltas (base format in `AGENTS.md`)
+- Breaking: `!` and/or uppercase `BREAKING CHANGE: <migration>` footer (lowercase does not trigger).
+- Semver mapping: `Feat` = MINOR, `Fix` = PATCH, others = none. Dependency bump = `Build` (`Fix` if resolving a user-hit defect). Test-only fix = `Test`. Scope = stable lowercase noun from `git log --format=%s -50`. Revert = `Revert: <Desc>` with `This reverts commit <sha>`.
+- Stage by path (`git add <path>`), inspect `git diff --cached` (never `git add -A`). Never `--no-verify`, disable signing, or edit `user.name`/`user.email`. PowerShell multi-line message: single-quoted here-string to file → `git commit -F <file>`.
 
 ### Pull requests & `gh` CLI
 - Open as **draft** after clean tree, valid log, `--stat` review, green checks, and `git push --dry-run`. Title = `Type(scope): Title Case Description`. Answer review comments with **new commits** (no force-push under review without approval).
