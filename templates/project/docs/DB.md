@@ -3,11 +3,9 @@
 Owner: architect. Status: draft
 
 ## Engine and version
-## Entity model
 ## Tables or collections
-| Name | Purpose | Key fields | Constraints |
+| Name | Purpose | Key fields | Constraints & relationships |
 |---|---|---|---|
-## Relationships
 ## Indexes and the queries they serve
 ## Transactions and consistency
 ## Migrations and rollback
