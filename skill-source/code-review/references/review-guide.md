@@ -1,6 +1,6 @@
 # Code Review Guide
 
-Delta-only rules for read-only review passes. Finding format, severity scale, and verdict definitions live in `agent-source/reviewer.md`; project manifest, linter, and ADRs win.
+Delta-only rules for read-only review passes. Finding format, severity scale, and verdict definitions live in the `reviewer` agent definition; project manifest, linter, and ADRs win.
 
 ## Rules & Decisions
 
