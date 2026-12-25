@@ -75,6 +75,14 @@ permission_sets:
     - [shell, "gh run list *", allow]
     - [shell, "gh repo view *", allow]
 
+  ps_read:
+    - [shell, "Get-ChildItem *", allow]
+    - [shell, "Get-Content *", allow]
+    - [shell, "Select-String *", allow]
+    - [shell, "Sort-Object *", allow]
+    - [shell, "ForEach-Object *", allow]
+    - [shell, "echo *", allow]
+
   # These execute project code. Add or remove entries to match your stack.
   test_run:
     - [shell, "npm test *", allow]
@@ -247,7 +255,7 @@ agents:
     core_skills: [code-review]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read]
+      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read, ps_read]
       rules: []
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
@@ -259,7 +267,7 @@ agents:
     core_skills: [security-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask_readonly, git_read]
+      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, ps_read]
       rules: []
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
