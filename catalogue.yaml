@@ -89,6 +89,7 @@ skills:
       stack-postgres: "PostgreSQL types, transactions, locking, and version traps."
       stack-mongodb: "MongoDB document modeling, transactions, and version traps."
       stack-mysql: "MySQL: InnoDB types and charset, online DDL, replication lag, and EXPLAIN traps."
+      stack-sqlite: "SQLite: WAL mode, busy handling, single-writer limits, backup, and migration safety."
       schema-and-migrations: "Schema design, safe migrations, and rollback."
       queries-indexing-perf: "Query optimization and indexing."
 
