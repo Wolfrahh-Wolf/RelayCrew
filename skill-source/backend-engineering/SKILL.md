@@ -32,6 +32,7 @@ Open **1 `stack-*` reference** for the project's runtime plus **1–3 core refer
 | [references/stack-go.md](references/stack-go.md) | Go services: net/http, chi/Gin, context, goroutines, shutdown |
 | [references/stack-django.md](references/stack-django.md) | Django/DRF: ORM loading, migrations, middleware, settings |
 | [references/stack-ruby-rails.md](references/stack-ruby-rails.md) | Rails: ActiveRecord, migrations, Puma/Sidekiq, callbacks |
+| [references/stack-rust.md](references/stack-rust.md) | Rust axum/tokio: async traps, errors, shutdown |
 | [references/auth-and-authorization.md](references/auth-and-authorization.md) | Sessions, JWT/OIDC, password hashing, RBAC/ABAC, tenant checks |
 | [references/error-handling-and-resilience.md](references/error-handling-and-resilience.md) | Error taxonomy, safe error mapping, timeouts, retries, graceful shutdown |
 | [references/caching-and-performance.md](references/caching-and-performance.md) | Cache layers, TTL/jitter, stampede locks, pooling, N+1, backpressure |
