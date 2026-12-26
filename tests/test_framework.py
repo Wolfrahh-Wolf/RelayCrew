@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import re
 import sys
 import tempfile
@@ -192,6 +193,23 @@ class Rendering(unittest.TestCase):
         explore_perms = opencode_cfg["agents"]["explore"]["permissions"]
         self.assertIn({"action": "shell", "resource": "*", "effect": "deny"}, explore_perms)
         self.assertIn({"action": "edit", "resource": "*", "effect": "deny"}, explore_perms)
+
+    def test_dangerous_command_gates_stay_in_sync(self):
+        """The push/publish/deploy ask-list is hand-maintained in three files —
+        agent_map.yaml, opencode.jsonc, .claude/settings.json — pin them together."""
+        config = common.load_agent_map()
+        autonomous = {rule[1][:-2] for rule in config["permission_sets"]["shell_autonomous"]
+                      if rule[0] == "shell" and rule[2] == "ask" and rule[1].endswith(" *")}
+        opencode_cfg = common.load_jsonc(common.TEMPLATES / "opencode.jsonc")
+        top_level = {entry["resource"][:-2] for entry in opencode_cfg["permissions"]
+                     if entry["action"] == "shell" and entry["effect"] == "ask"
+                     and entry["resource"].endswith(" *")}
+        settings = json.loads((common.TEMPLATES / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        claude = {entry.removeprefix("Bash(").removesuffix(")")[:-2]
+                  for entry in settings["permissions"]["ask"] if entry.startswith("Bash(")}
+        self.assertTrue(autonomous, "no dangerous-command ask rules found to compare")
+        self.assertEqual(autonomous, top_level, "opencode.jsonc drifted from agent_map.yaml")
+        self.assertEqual(autonomous, claude, ".claude/settings.json drifted from agent_map.yaml")
 
     def test_repository_is_consistent(self):
         self.assertEqual(quiet(validate.main, []), 0)
