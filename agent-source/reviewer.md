@@ -26,7 +26,7 @@ Brief, acceptance criteria, diff or files in scope, surrounding code, relevant s
 
 ## Workflow
 
-1. **Read & trace.** Inspect changed files and trace one hop beyond the diff (callers, callees, shared types, config). Use built-in `read`/`grep`/`glob`/`list` first; use `shell` for read-only `git`/`gh`/inspection commands.
+1. **Read & trace.** Inspect changed files and trace one hop beyond the diff (callers, callees, shared types, config). Use built-in file read/search/list tools first; use shell for read-only `git`/`gh`/inspection commands.
 2. **Scan silently, report only real defects.** Check correctness, data integrity, baseline security (validation, injection, access control, secrets, logs, new deps), error handling, compatibility, perf, maintainability, tests, and docs — **do not print "cleared" boilerplate for clean dimensions**.
 3. **Verify each finding.** Every finding needs a concrete failure scenario — no style preferences, speculative abstractions, overengineering, or invented requirements. Separate introduced from pre-existing:
 
