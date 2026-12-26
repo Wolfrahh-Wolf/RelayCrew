@@ -80,6 +80,8 @@ def check_catalogue(catalogue: dict, report: Report) -> None:
             report.error(f"catalogue: {sid} lists unknown agents {sorted(unknown)}")
         if not skill["references"] or not skill["excludes"]:
             report.error(f"catalogue: {sid} needs references and excludes")
+        if skill.get("pack", "core") not in ("core", "extras"):
+            report.error(f"catalogue: {sid} pack must be 'core' or 'extras'")
 
 
 def check_agents(catalogue: dict, config: dict, report: Report) -> None:
@@ -100,11 +102,12 @@ def check_agents(catalogue: dict, config: dict, report: Report) -> None:
                 if not any(h.startswith(heading) for h in headings(body)):
                     report.error(f"{name}: missing section {heading}")
         listed = set(re.findall(r"`([a-z0-9-]+)`", section(body, "## Skills"))) & set(skills)
-        owned = {sid for sid, s in skills.items() if name in s["agents"]}
-        if listed != owned:
-            report.error(f"{name}: skills table and catalogue differ: only in agent "
-                         f"{sorted(listed - owned)}, only in catalogue {sorted(owned - listed)}")
-        if not set(agent["core_skills"]) <= owned:
+        owned_core = {sid for sid, s in skills.items()
+                      if name in s["agents"] and s.get("pack", "core") == "core"}
+        if listed != owned_core:
+            report.error(f"{name}: skills table and core catalogue differ: only in agent "
+                         f"{sorted(listed - owned_core)}, only in catalogue {sorted(owned_core - listed)}")
+        if not set(agent["core_skills"]) <= owned_core:
             report.error(f"{name}: core skills not assigned to it in catalogue")
         description = agent["description"]
         if not description.startswith("Use this agent") or len(description) > 250:
