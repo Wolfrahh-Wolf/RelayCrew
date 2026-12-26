@@ -58,10 +58,10 @@ User Request
      │               ▼                                ▼
      │         Architect (Plan) ◄──────────────► Architect (Plan)
      │               │                                │
-     │               └──────────► [ Human Plan Review ] ◄──┘
+     │               └─────► [ Human Plan Review ] ◄──┘
      │                                    │
      ▼                                    ▼
-Implementer (Code + Docs, Logical Commits) ◄────┘
+Implementer (Code + Docs, Commits) ◄──────┘
      │
      ▼ (Standard & Complex)
 Tester (Independent Tests) ──► Reviewer (Quality) ──► Security-Auditor (If High-Risk)
