@@ -75,6 +75,13 @@ permission_sets:
     - [shell, "gh run list *", allow]
     - [shell, "gh repo view *", allow]
 
+  # Cross-platform read-only inspection allow-list: PowerShell verbs on Windows,
+  # POSIX commands on Unix. The shell scanner checks every extracted subcommand,
+  # so pipeline stages (Select-Object, Where-Object, ...) are listed too. Agents
+  # prefer read/grep/glob tools (see shared/safety.md); this list is the fallback
+  # that keeps shell inspection frictionless — trimming it would turn routine
+  # inspection into ask-prompts for the read-only agents. Anything else falls
+  # through to shell_ask_readonly (ask).
   readonly_inspect:
     - [list, "*", allow]
     - [grep, "*", allow]
@@ -215,6 +222,15 @@ agents:
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, browser, shell_ask, git_read, readonly_inspect, test_run]
+      # Edit rules enumerate per-ecosystem test-path conventions. OpenCode matches
+      # whole normalized paths: `*` spans any run of characters including `/`, `?`
+      # is one character, last matching rule wins. So `tests/*` already covers
+      # nested files, and root+nested pairs like `test/*` + `*/test/*` are the
+      # exact cover for a directory family. Collapsing a pair into one broad glob
+      # is NOT equivalent: matching is substring-based, so `*test/*` would also
+      # allow `latest/...` and `*tests/*` would allow `protests/...`. The
+      # enumeration trades lines for precision; behavior is pinned by
+      # tests/test_framework.py::Permissions.test_edit_ownership.
       rules:
         - [edit, "tests/*", allow]
         - [edit, "*/tests/*", allow]
@@ -247,8 +263,6 @@ agents:
         - [edit, "jest.config.*", allow]
         - [edit, "vitest.config.*", allow]
         - [edit, "playwright.config.*", allow]
-        - [edit, "tests/probes/*", allow]
-        - [edit, "*/tests/probes/*", allow]
         - [edit, ".agents/tmp/*", allow]
         - [edit, "fixtures/*", allow]
         - [edit, "*/fixtures/*", allow]
