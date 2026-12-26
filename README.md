@@ -6,7 +6,7 @@
 [![Skills: 26 Complete](https://img.shields.io/badge/Skills-26%20%7C%2064%20References-orange.svg)](#skills)
 [![Platforms: OpenCode | Claude Code | Antigravity](https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Antigravity-teal.svg)](#platform-support)
 
-**RelayCrew** is a production-grade, platform-neutral multi-agent software engineering framework. Instead of asking one generalist LLM to architect, implement, review, test, and approve its own code, RelayCrew coordinates a **disciplined 7-agent software delivery team** using baton-pass handoffs, mandatory approval gates, quality gates, and automated documentation sync.
+**RelayCrew** is a production-grade, platform-neutral multi-agent software engineering framework. Instead of asking one generalist LLM to architect, implement, review, test, and approve its own code, RelayCrew coordinates a **disciplined 7-agent software delivery team** using baton-pass handoffs, mandatory approval gates, quality gates, and inline documentation sync.
 
 The framework compiles from one neutral source of truth into native configurations for **OpenCode V2**, **Claude Code**, and **Antigravity**.
 
@@ -61,15 +61,12 @@ User Request
      │               └──────────► [ Human Plan Review ] ◄──┘
      │                                    │
      ▼                                    ▼
-Implementer (Code + Logical Commits) ◄────┘
+Implementer (Code + Docs, Logical Commits) ◄────┘
      │
      ▼ (Standard & Complex)
 Tester (Independent Tests) ──► Reviewer (Quality) ──► Security-Auditor (If High-Risk)
      ▲                                                         │
      └────────────── Findings Loop (max 2 cycles → Escalate) ──┘
-                                   │
-                                   ▼
-                        [ Docs Sync & Final Commit ]
                                    │
                                    ▼
                         [ Push & Prompt: PR or Merge ]
