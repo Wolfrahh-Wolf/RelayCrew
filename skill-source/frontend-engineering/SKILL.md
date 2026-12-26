@@ -31,6 +31,7 @@ Open **1 `stack-*` reference** for the project's UI stack plus **1–3 core refe
 | [references/stack-jinja-html.md](references/stack-jinja-html.md) | Jinja2 templates with Flask/FastAPI, escaping, inheritance, forms, HTMX partials |
 | [references/stack-vue.md](references/stack-vue.md) | Vue 3 reactivity, SSR/hydration, Nuxt data fetching |
 | [references/stack-svelte.md](references/stack-svelte.md) | Svelte 5 runes, SvelteKit load/actions, Kit 3 migration |
+| [references/stack-angular.md](references/stack-angular.md) | Angular signals, zoneless, standalone, SSR |
 | [references/state-and-ui-ux.md](references/state-and-ui-ux.md) | State category choice, Zustand/TanStack Query/URL state, interaction states, tokens, responsive layout |
 | [references/accessibility-and-perf.md](references/accessibility-and-perf.md) | Keyboard, focus, ARIA, WCAG 2.2, contrast, LCP/INP/CLS, bundle and loading strategy |
 
