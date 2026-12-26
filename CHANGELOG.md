@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Stack-Specific Reference Guides**: 12 new `stack-*` references with catalogue entries and SKILL.md routing rows — Go, Django, Ruby on Rails, Rust, .NET, PHP/Laravel (backend-engineering); MySQL, Redis, SQLite (database-engineering); Angular, Svelte, Vue (frontend-engineering). Reference count 64 -> 76.
 - **Dangerous-Command Drift Guard**: New test pins the push/publish/deploy ask-list across `agent_map.yaml` (`shell_autonomous`), `templates/project/opencode.jsonc`, and `templates/project/.claude/settings.json` — the three hand-maintained copies must stay equal.
+- **MCP Server Drift Guard**: New test pins the MCP server sets, remote URLs, and Playwright launch command across `opencode.jsonc`, `.mcp.json`, and `.agents/mcp_config.json` (the opencode-only `github` server is exempt by design).
+- **Office Schema Identity Guard**: New test hashes all files in the three `scripts/office/` trees (`docx-documents`, `pptx-presentations`, `xlsx-spreadsheets`) and fails on any per-file divergence, making the deferred `vendor/` dedup safe (see `docs/TODO.md`).
 
 ### Changed
 

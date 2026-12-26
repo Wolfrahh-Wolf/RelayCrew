@@ -22,7 +22,8 @@ Deferred review items. Move finished work to CHANGELOG.md and delete its entry h
   tooling dependency; pointer files silently break installs) and download-on-install (breaks
   offline/air-gapped use — Anthropic's office skills vendor the schemas deliberately). Fonts
   (`canvas-design/canvas-fonts/`, 81 files ~5.3 MB) are already a single copy and pack-gated —
-  revisit only if clone size becomes a problem.
+  revisit only if clone size becomes a problem. Interim safety: `test_office_schema_trees_stay_identical`
+  hashes every file in the three trees, so silent divergence fails CI before it ships.
 - **TEMPLATE.md overhead**: `templates/project/.agents/tasks/TEMPLATE.md` is 49 lines and every
   task pays for failure/review/security/docs-sync sections that often do not apply. Proposal:
   slim the core template to ~20 lines (title, status/class/risk, goal, constraints, assumptions,

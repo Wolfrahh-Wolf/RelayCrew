@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 import re
@@ -210,6 +211,43 @@ class Rendering(unittest.TestCase):
         self.assertTrue(autonomous, "no dangerous-command ask rules found to compare")
         self.assertEqual(autonomous, top_level, "opencode.jsonc drifted from agent_map.yaml")
         self.assertEqual(autonomous, claude, ".claude/settings.json drifted from agent_map.yaml")
+
+    def test_mcp_servers_stay_in_sync(self):
+        """MCP servers are hand-maintained in three files with platform-specific
+        shapes (url vs serverUrl, command list vs command+args) — pin the shared
+        subset, URLs, and launch commands together."""
+        opencode_servers = common.load_jsonc(common.TEMPLATES / "opencode.jsonc")["mcp"]["servers"]
+        claude_servers = json.loads((common.TEMPLATES / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        antigravity_servers = json.loads((common.TEMPLATES / ".agents" / "mcp_config.json").read_text(encoding="utf-8"))["mcpServers"]
+        # `github` is opencode-only (disabled, needs GITHUB_MCP_TOKEN); the
+        # other three must exist in every format.
+        self.assertEqual(set(opencode_servers) - {"github"}, set(claude_servers), ".mcp.json drifted from opencode.jsonc")
+        self.assertEqual(set(claude_servers), set(antigravity_servers), ".agents/mcp_config.json drifted from .mcp.json")
+        for name in ("context7", "gh_grep"):
+            url = opencode_servers[name]["url"]
+            self.assertEqual(claude_servers[name]["url"], url, f"{name} URL drifted in .mcp.json")
+            self.assertEqual(antigravity_servers[name]["serverUrl"], url, f"{name} URL drifted in .agents/mcp_config.json")
+        playwright = opencode_servers["playwright"]["command"]
+        self.assertEqual(playwright, ["npx"] + claude_servers["playwright"]["args"], "playwright command drifted in .mcp.json")
+        self.assertEqual(playwright, ["npx"] + antigravity_servers["playwright"]["args"], "playwright command drifted in .agents/mcp_config.json")
+
+    def test_office_schema_trees_stay_identical(self):
+        """The docx/pptx/xlsx skills ship byte-identical copies of
+        scripts/office/ (schemas + validators + helpers). Pin the trees together
+        so a future edit cannot silently diverge; the vendor/ dedup plan lives in
+        docs/TODO.md."""
+        skills = ("docx-documents", "pptx-presentations", "xlsx-spreadsheets")
+        trees = {}
+        for skill in skills:
+            office = common.SKILL_SOURCE / skill / "scripts" / "office"
+            trees[skill] = {p.relative_to(office).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                            for p in office.rglob("*") if p.is_file()}
+        reference = trees[skills[0]]
+        self.assertTrue(reference, f"{skills[0]}/scripts/office not found — wrong path?")
+        for skill in skills[1:]:
+            self.assertEqual(set(trees[skill]), set(reference), f"{skill}: scripts/office file list drifted from {skills[0]}")
+            for rel, digest in sorted(reference.items()):
+                self.assertEqual(trees[skill][rel], digest, f"{skill}/scripts/office/{rel} differs from {skills[0]}")
 
     def test_repository_is_consistent(self):
         self.assertEqual(quiet(validate.main, []), 0)
