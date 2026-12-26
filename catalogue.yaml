@@ -59,6 +59,7 @@ skills:
       stack-ruby-rails: "Rails: ActiveRecord query traps, migration safety, Puma/Sidekiq, and callback pitfalls."
       stack-rust: "Rust with axum and tokio: blocking, cancellation, error types, and shutdown traps."
       stack-dotnet: "ASP.NET Core and EF Core: API style, DI lifetimes, query tracking, and upgrade traps."
+      stack-php-laravel: "PHP and Laravel: Eloquent traps, queues, config caching, and Laravel 13 changes."
       auth-and-authorization: "Sessions, JWT/OIDC, password hashing, RBAC/ABAC, and tenant checks."
       error-handling-and-resilience: "Error taxonomy, safe error mapping, timeouts, retries, and graceful shutdown."
       caching-and-performance: "Cache layers, TTL and jitter, stampede locks, pooling, N+1, and backpressure."
