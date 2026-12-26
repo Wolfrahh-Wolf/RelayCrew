@@ -75,13 +75,35 @@ permission_sets:
     - [shell, "gh run list *", allow]
     - [shell, "gh repo view *", allow]
 
-  ps_read:
+  readonly_inspect:
+    - [list, "*", allow]
+    - [grep, "*", allow]
     - [shell, "Get-ChildItem *", allow]
     - [shell, "Get-Content *", allow]
+    - [shell, "Get-Item *", allow]
     - [shell, "Select-String *", allow]
+    - [shell, "Select-Object *", allow]
     - [shell, "Sort-Object *", allow]
+    - [shell, "Where-Object *", allow]
     - [shell, "ForEach-Object *", allow]
+    - [shell, "Measure-Object *", allow]
+    - [shell, "Test-Path *", allow]
+    - [shell, "Resolve-Path *", allow]
+    - [shell, "Write-Output *", allow]
     - [shell, "echo *", allow]
+    - [shell, "ls *", allow]
+    - [shell, "cat *", allow]
+    - [shell, "head *", allow]
+    - [shell, "tail *", allow]
+    - [shell, "wc *", allow]
+    - [shell, "rg *", allow]
+    - [shell, "grep *", allow]
+    - [shell, "find *", allow]
+    - [shell, "diff *", allow]
+    - [shell, "file *", allow]
+    - [shell, "stat *", allow]
+    - [shell, "pwd *", allow]
+    - [shell, "which *", allow]
 
   # These execute project code. Add or remove entries to match your stack.
   test_run:
@@ -137,7 +159,7 @@ agents:
     core_skills: [architecture-planning]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output]
+      sets: [base, specialist, tool_output, readonly_inspect]
       rules:
         - [edit, "docs/TECH-STACK.md", allow]
         - [edit, "docs/PRD.md", allow]
@@ -159,7 +181,7 @@ agents:
     core_skills: [backend-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, test_run]
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run]
       rules:
         - ["github_*", "*", ask]
         - [edit, "*", allow]
@@ -192,7 +214,7 @@ agents:
     core_skills: [testing-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, browser, shell_ask, git_read, test_run]
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, readonly_inspect, test_run]
       rules:
         - [edit, "tests/*", allow]
         - [edit, "*/tests/*", allow]
@@ -255,7 +277,7 @@ agents:
     core_skills: [code-review]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read, ps_read]
+      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read, readonly_inspect]
       rules: []
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
@@ -267,7 +289,7 @@ agents:
     core_skills: [security-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, ps_read]
+      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read, readonly_inspect]
       rules: []
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
@@ -279,8 +301,9 @@ agents:
     core_skills: [debugging]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, test_run]
-      rules: []
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run]
+      rules:
+        - [edit, ".agents/tmp/*", allow]
     claude:
       tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__playwright__*"]
     antigravity:
