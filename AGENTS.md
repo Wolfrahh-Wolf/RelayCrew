@@ -28,7 +28,7 @@ You are contributing to the RelayCrew framework — a neutral multi-agent delive
 
 **Delta-only:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name.
 
-## Skill taxonomy (13 skills)
+## Skill taxonomy (26 skills — 13 core, 13 extras)
 
 All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full taxonomy table and agent assignments.
 
