@@ -53,6 +53,7 @@ skills:
       stack-java: "Java LTS and Spring Boot structure, concurrency, exceptions, and build tooling."
       stack-cpp: "Modern C++ services, ownership, concurrency, sanitizers, and CMake."
       stack-go: "Go services: net/http and chi/Gin routing, context lifecycle, goroutine and error traps."
+      stack-django: "Django and DRF: ORM query traps, migration safety, middleware, and settings discipline."
       auth-and-authorization: "Sessions, JWT/OIDC, password hashing, RBAC/ABAC, and tenant checks."
       error-handling-and-resilience: "Error taxonomy, safe error mapping, timeouts, retries, and graceful shutdown."
       caching-and-performance: "Cache layers, TTL and jitter, stampede locks, pooling, N+1, and backpressure."
