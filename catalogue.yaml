@@ -5,6 +5,7 @@ version: 1
 
 skills:
   - id: architecture-planning
+    pack: core
     group: Architecture & Planning
     agents: [architect]
     description: "Use when defining requirements (FR/NFR), acceptance criteria, system design, ADRs, vertical task breakdown, low/likely/high estimates, tech evaluations, or time-boxed spikes before coding."
@@ -20,6 +21,7 @@ skills:
       tech-evaluation-and-spikes: "Technology evaluation, research spikes, and quick experiments."
 
   - id: frontend-engineering
+    pack: core
     group: Software Engineering
     agents: [implementer, reviewer, debugger]
     description: "Use when building, reviewing, or debugging web UI: React components, hooks, Next.js App Router, Server vs Client Components, Jinja2/HTML templates, state management, accessibility (WCAG), or Core Web Vitals (LCP, INP, CLS)."
@@ -35,6 +37,7 @@ skills:
       accessibility-and-perf: "Accessibility and frontend performance."
 
   - id: backend-engineering
+    pack: core
     group: Software Engineering
     agents: [implementer, reviewer, debugger]
     description: "Use when implementing, reviewing, or debugging server-side code: handlers, middleware, background jobs, auth, error handling, caching, or performance in Node/Express, Python, Next.js server, Java, or C++."
@@ -54,6 +57,7 @@ skills:
       caching-and-performance: "Cache layers, TTL and jitter, stampede locks, pooling, N+1, and backpressure."
 
   - id: api-engineering
+    pack: core
     group: Software Engineering
     agents: [architect, implementer, reviewer, security-auditor]
     description: "Use when designing, documenting, reviewing, or securing API contracts: REST resources, RFC 9457 errors, Idempotency-Key, pagination, OpenAPI specs, versioning, GraphQL schemas/DataLoaders, or rate limiting."
@@ -68,6 +72,7 @@ skills:
       rate-limiting: "API rate-limiting strategies and headers."
 
   - id: database-engineering
+    pack: core
     group: Software Engineering
     agents: [architect, implementer, reviewer, debugger]
     description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MongoDB, schemas, constraints, expand/contract migrations, backfills, queries, indexes, EXPLAIN plans, or database performance."
@@ -82,6 +87,7 @@ skills:
       queries-indexing-perf: "Query optimization and indexing."
 
   - id: testing-engineering
+    pack: core
     group: Testing & Validation
     agents: [tester, implementer, reviewer]
     description: "Use when planning, writing, running, or reviewing tests: strategy, TDD, Vitest/Jest/pytest unit and integration tests, Playwright E2E, mocks/fakes, coverage, or flaky test fixes."
@@ -96,6 +102,7 @@ skills:
       test-design-and-doubles: "Test case design, mocks, and other doubles."
 
   - id: code-review
+    pack: core
     group: Code Quality
     agents: [reviewer]
     description: "Use when reviewing code — a diff, commit range, or pull request — including re-review after fixes: correctness, maintainability, performance, architecture fit, baseline security, and approve/changes-required verdicts."
@@ -107,6 +114,7 @@ skills:
       review-guide: "Review order, checklist, severity, and evidence."
 
   - id: debugging
+    pack: core
     group: Debugging & Troubleshooting
     agents: [debugger]
     description: "Use when a failure has an unknown cause, a fix failed, CI is red unexpectedly, or behaviour is intermittent: reproduce minimally, isolate with bisect/hypotheses, and prove the root cause."
@@ -118,6 +126,7 @@ skills:
       debugging-playbook: "Reproduction, isolation, hypothesis testing, and root-cause proof."
 
   - id: security-engineering
+    pack: core
     group: Security Engineering
     agents: [security-auditor, architect, reviewer]
     description: "Use when threat modeling or auditing high-risk changes: OWASP Top 10:2025, ASVS, STRIDE, auth/IDOR, secrets exposure, dependency advisories, containers, or CI/CD pipeline security."
@@ -133,6 +142,7 @@ skills:
       audit-reporting: "Audit report format and severity scale."
 
   - id: git-version-control
+    pack: core
     group: Delivery & Project Operations
     agents: [implementer, debugger]
     description: "Use when branching, creating worktrees, committing, resolving merge/rebase conflicts, force-pushing safely, recovering lost commits, or opening and merging pull requests with Git and the GitHub CLI (gh)."
@@ -144,6 +154,7 @@ skills:
       git-and-gh-workflow: "Branching, commits, history operations, and GitHub CLI workflow."
 
   - id: devops-deployment
+    pack: core
     group: Delivery & Project Operations
     agents: [implementer, security-auditor, debugger]
     description: "Use when writing or reviewing Dockerfiles, Compose, environment/secret config, CI/CD pipelines (GitHub Actions, OIDC, action pinning), deployments, SemVer releases, rollbacks, health probes, or monitoring."
@@ -157,6 +168,7 @@ skills:
       release-rollback-monitoring: "Release, rollback, health checks, and monitoring."
 
   - id: technical-documentation
+    pack: core
     group: Delivery & Project Operations
     agents: [implementer, architect]
     description: "Use when writing or syncing README.md, CHANGELOG.md, docs/ specifications, API documentation, Mermaid diagrams, or resolving code-versus-doc drift."
@@ -170,6 +182,7 @@ skills:
       specs-and-api-docs: "Specification and API documentation."
 
   - id: project-ops
+    pack: core
     group: Delivery & Project Operations
     agents: [orchestrator]
     description: "Use when onboarding a repository in docs/ order, choosing workflow playbooks, writing delegation briefs, or managing docs/TASKS.md, task files, and docs/MEMORY.md."
@@ -182,6 +195,7 @@ skills:
       tasks-and-memory: "Task records, task index, and project memory entries."
 
   - id: docx-documents
+    pack: extras
     group: Documents & Office
     agents: [implementer, architect]
     description: "Use when creating, reading, editing, commenting on, or converting Word documents (.docx, .dotx) with formatting, tables, headers, or tracked changes."
@@ -194,6 +208,7 @@ skills:
       docx-guide: "Complete guide for creating, editing, validating, and previewing Word documents."
 
   - id: pdf-documents
+    pack: extras
     group: Documents & Office
     agents: [implementer, architect]
     description: "Use when reading, extracting text or tables, merging, splitting, rotating, watermarking, OCRing, creating, or filling forms in PDF files."
@@ -208,6 +223,7 @@ skills:
       reference: "Advanced PDF library and CLI troubleshooting reference."
 
   - id: pptx-presentations
+    pack: extras
     group: Documents & Office
     agents: [implementer, architect]
     description: "Use when creating, reading, editing, templating, or converting PowerPoint slide decks (.pptx, .potx), layouts, charts, or speaker notes."
@@ -220,6 +236,7 @@ skills:
       pptx-guide: "Complete workflows for creating, editing, validating, and previewing slide decks."
 
   - id: xlsx-spreadsheets
+    pack: extras
     group: Documents & Office
     agents: [implementer, architect]
     description: "Use when creating, reading, editing, cleaning, charting, or recalculating spreadsheets (.xlsx, .xlsm, .xltx, .csv, .tsv) with Excel formulas."
@@ -232,6 +249,7 @@ skills:
       xlsx-guide: "Rules for Excel formulas, styling, cleaning, recalculation, and zero-error checks."
 
   - id: doc-coauthoring
+    pack: extras
     group: Documents & Office
     agents: [architect, implementer]
     description: "Use when collaboratively drafting, refining, or reader-testing proposals, assignments, essays, specs, decision docs, or structured writeups."
@@ -243,6 +261,7 @@ skills:
       coauthoring-workflow: "Three-stage workflow: context gathering, refinement, and reader testing."
 
   - id: frontend-design
+    pack: extras
     group: Design & Creative
     agents: [implementer]
     description: "Use when designing distinctive, intentional visual UI direction, typography, color palettes, motion, and non-templated layouts for web interfaces."
@@ -254,6 +273,7 @@ skills:
       visual-design-guide: "Aesthetic direction, typography, color, layout, and motion checklist."
 
   - id: webapp-testing
+    pack: extras
     group: Testing & Validation
     agents: [tester, implementer]
     description: "Use when verifying local web apps interactively with Playwright: server lifecycle, DOM reconnaissance, screenshots, UI debugging, and browser console logs."
@@ -265,6 +285,7 @@ skills:
       webapp-testing-guide: "Playwright server lifecycle, reconnaissance, screenshots, and log capture."
 
   - id: theme-factory
+    pack: extras
     group: Design & Creative
     agents: [implementer]
     description: "Use when styling slide decks, documents, reports, or HTML pages with curated color palettes and font pairings or generating a custom cohesive theme."
@@ -276,6 +297,7 @@ skills:
       theme-factory-guide: "Curated theme catalog, selection workflow, and custom-theme rules."
 
   - id: canvas-design
+    pack: extras
     group: Design & Creative
     agents: [implementer]
     description: "Use when creating original static visual designs, posters, flyers, covers, or graphic compositions as .png or .pdf files using bundled typography."
@@ -287,6 +309,7 @@ skills:
       canvas-design-guide: "Design philosophy, craftsmanship rules, and PNG/PDF rendering guide."
 
   - id: web-artifacts-builder
+    pack: extras
     group: Software Engineering
     agents: [implementer]
     description: "Use when building multi-component interactive HTML artifacts bundled into a single file using React, TypeScript, Vite, Tailwind CSS, and shadcn/ui."
@@ -298,6 +321,7 @@ skills:
       artifacts-builder-guide: "Init, development, and single-file HTML bundling workflow."
 
   - id: mcp-builder
+    pack: extras
     group: Software Engineering
     agents: [implementer]
     description: "Use when designing, building, or evaluating Model Context Protocol (MCP) servers in Python (FastMCP) or TypeScript (MCP SDK)."
@@ -313,6 +337,7 @@ skills:
       evaluation: "MCP evaluation suite design and execution."
 
   - id: skill-creator
+    pack: extras
     group: Delivery & Project Operations
     agents: [implementer]
     description: "Use when creating, refining, evaluating, or benchmarking agent skills and optimizing skill descriptions for reliable triggering."
@@ -324,6 +349,7 @@ skills:
       schemas: "JSON schemas for evals, grading, benchmarks, and comparisons."
 
   - id: algorithmic-art
+    pack: extras
     group: Design & Creative
     agents: [implementer]
     description: "Use when creating original generative or algorithmic art with p5.js, seeded randomness, flow fields, particle systems, and interactive parameter controls."
