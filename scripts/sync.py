@@ -2,7 +2,9 @@
 """Install RelayCrew agents, skills and templates into a project.
 
     python scripts/sync.py path/to/project
-    python scripts/sync.py path/to/project --targets opencode
+    python scripts/sync.py path/to/project --targets opencode,claude
+    python scripts/sync.py path/to/project --skills all
+    python scripts/sync.py path/to/project --skills core,webapp-testing
     python scripts/sync.py path/to/project --check
 
 Generated files are tracked in .agents/relaycrew-manifest.json. A generated file
@@ -12,6 +14,7 @@ Project templates are created only when missing and are never overwritten.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import sys
@@ -43,7 +46,33 @@ def safe_path(project: Path, relative: str) -> Path:
     return destination
 
 
-def desired_files(targets: list, mode: str = "strict") -> tuple:
+def select_skills(spec: str) -> list:
+    catalogue = load_catalogue()["skills"]
+    by_id = {s["id"]: s for s in catalogue}
+    tokens = [t.strip() for t in spec.split(",") if t.strip()]
+    if not tokens:
+        raise ValueError("empty --skills selector")
+    selected = []
+    seen = set()
+    for token in tokens:
+        if token == "all":
+            matches = catalogue
+        elif token == "core":
+            matches = [s for s in catalogue if s.get("pack", "core") == "core"]
+        elif token == "extras":
+            matches = [s for s in catalogue if s.get("pack") == "extras"]
+        elif token in by_id:
+            matches = [by_id[token]]
+        else:
+            raise ValueError(f"unknown skill or pack: {token}")
+        for s in matches:
+            if s["id"] not in seen:
+                seen.add(s["id"])
+                selected.append(s)
+    return selected
+
+
+def desired_files(targets: list, mode: str = "strict", skills_spec: str = "core") -> tuple:
     config = load_agent_map()
     files: dict = {}
     for name, agent in config["agents"].items():
@@ -59,7 +88,7 @@ def desired_files(targets: list, mode: str = "strict") -> tuple:
         skill_dirs.append((".claude/skills", "claude"))
 
     missing = []
-    for skill in load_catalogue()["skills"]:
+    for skill in select_skills(skills_spec):
         source = SKILL_SOURCE / skill["id"]
         if not (source / "SKILL.md").is_file():
             missing.append(skill["id"])
@@ -102,8 +131,10 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("project", type=Path)
-    parser.add_argument("--targets", default=",".join(TARGETS),
-                        help="comma separated: opencode,claude,antigravity")
+    parser.add_argument("--targets", default="opencode",
+                        help="comma separated: opencode,claude,antigravity (default: opencode)")
+    parser.add_argument("--skills", default="core",
+                        help="core (default), all, extras, or comma-separated skill IDs/packs")
     parser.add_argument("--mode", choices=["strict", "autonomous"], default="autonomous",
                         help="permission mode: autonomous (auto-allow routine local shell/tests, ask on push/publish/external) or strict (ask on all shell outside whitelist)")
     parser.add_argument("--check", action="store_true", help="report differences, write nothing")
@@ -121,7 +152,10 @@ def main(argv=None) -> int:
     if not project.is_dir():
         parser.error(f"project directory does not exist: {project}")
 
-    files, missing = desired_files(targets, mode=args.mode)
+    try:
+        files, missing = desired_files(targets, mode=args.mode, skills_spec=args.skills)
+    except ValueError as problem:
+        parser.error(str(problem))
     manifest = load_manifest(project)
     changes, conflicts = [], []
     updated = dict(manifest)
@@ -165,7 +199,14 @@ def main(argv=None) -> int:
             if destination.exists():
                 if (relative in RULE_FILES
                         and digest(destination.read_bytes()) != digest((TEMPLATES / relative).read_bytes())):
-                    print(f"note: kept existing {relative}; compare it with templates/project/{relative}")
+                    old = destination.read_text(encoding="utf-8", errors="replace").splitlines()
+                    new = (TEMPLATES / relative).read_text(encoding="utf-8").splitlines()
+                    diff_lines = sum(
+                        1 for line in difflib.unified_diff(old, new, n=0)
+                        if (line.startswith("+") and not line.startswith("+++"))
+                        or (line.startswith("-") and not line.startswith("---"))
+                    )
+                    print(f"note: kept existing {relative} ({diff_lines} line(s) differ from templates/project/{relative})")
                 continue
             if relative == "opencode.jsonc" and (project / "opencode.json").exists():
                 print("note: opencode.json exists; merge templates/project/opencode.jsonc by hand")
