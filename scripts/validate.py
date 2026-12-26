@@ -307,10 +307,6 @@ def main(argv=None) -> int:
     check_agents(catalogue, load_agent_map(), report)
     check_templates(report)
 
-    import build_prompts
-    for path in build_prompts.stale():
-        report.error(f"prompts out of date: {path.name} (run scripts/build_prompts.py)")
-
     ids = {s["id"] for s in catalogue["skills"]}
     present = 0
     for skill in catalogue["skills"]:

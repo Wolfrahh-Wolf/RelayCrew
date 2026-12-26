@@ -140,6 +140,8 @@ def main(argv=None) -> int:
     parser.add_argument("--check", action="store_true", help="report differences, write nothing")
     parser.add_argument("--force", action="store_true", help="overwrite locally edited generated files")
     parser.add_argument("--no-templates", action="store_true", help="do not create missing project files")
+    parser.add_argument("--diff-templates", action="store_true",
+                        help="print unified diff for existing rule files that differ from templates")
     args = parser.parse_args(argv)
 
     targets = [t.strip() for t in args.targets.split(",") if t.strip()]
@@ -201,12 +203,18 @@ def main(argv=None) -> int:
                         and digest(destination.read_bytes()) != digest((TEMPLATES / relative).read_bytes())):
                     old = destination.read_text(encoding="utf-8", errors="replace").splitlines()
                     new = (TEMPLATES / relative).read_text(encoding="utf-8").splitlines()
+                    diff = list(difflib.unified_diff(
+                        old, new, fromfile=f"project/{relative}", tofile=f"templates/project/{relative}", lineterm=""
+                    ))
                     diff_lines = sum(
-                        1 for line in difflib.unified_diff(old, new, n=0)
+                        1 for line in diff
                         if (line.startswith("+") and not line.startswith("+++"))
                         or (line.startswith("-") and not line.startswith("---"))
                     )
                     print(f"note: kept existing {relative} ({diff_lines} line(s) differ from templates/project/{relative})")
+                    if args.diff_templates:
+                        for line in diff:
+                            print(line)
                 continue
             if relative == "opencode.jsonc" and (project / "opencode.json").exists():
                 print("note: opencode.json exists; merge templates/project/opencode.jsonc by hand")
