@@ -2,7 +2,7 @@
 
 ## Overview
 
-RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude Code, and Antigravity configs. It defines 7 specialist agents, 13 engineering skills, and a three-tier source model that keeps documentation delta-only and link-traced.
+RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude Code, and Antigravity configs. It defines 7 specialist agents, 26 engineering skills, and a three-tier source model that keeps documentation delta-only and link-traced.
 
 ## Three-Tier Source Model
 
@@ -13,7 +13,7 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 | **2** | `SKILL.md` | Router + non-negotiable domain guardrails. Target 45–75 lines, hard cap 100. |
 | **3** | `references/*.md` | Delta-only knowledge (opinionated defaults, decision tables, traps). Target 70–130 lines, hard cap 160. |
 
-**Rules:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name. Split a reference only when it exceeds 160 lines or mixes two independent triggers.
+**Rules:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name. Split a reference only when it exceeds 160 lines or mixes two independent triggers. The caps above are authoring targets; `validate.py` treats a `SKILL.md` over 100 lines as an error but only warns above 400 lines for references (errors above 1000). Every reference currently over 400 lines belongs to an extras-pack skill.
 
 ## Agent Team
 
@@ -27,7 +27,7 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 | **security-auditor** | Deep audit | Read-only audit of auth, secrets, payments, migrations, infra, dependencies. |
 | **debugger** | Root cause | Read-only reproduction, isolation, and root-cause proof. |
 
-## Skill Taxonomy (13 Skills)
+## Skill Taxonomy (26 Skills)
 
 | # | Skill | Agents | Key References |
 |---|---|---|---|
@@ -44,6 +44,19 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 | 11 | `devops-deployment` | `implementer`, `security-auditor`, `debugger` | Containers, CI/CD, releases, rollbacks, monitoring |
 | 12 | `technical-documentation` | `implementer`, `architect` | README, CHANGELOG, specs, API docs |
 | 13 | `project-ops` | `orchestrator` | Onboarding, playbooks, tasks, memory |
+| 14 | `docx-documents` | `implementer`, `architect` | Word document creation, editing, conversion |
+| 15 | `pdf-documents` | `implementer`, `architect` | PDF extraction, merging, forms, creation |
+| 16 | `pptx-presentations` | `implementer`, `architect` | PowerPoint deck creation, templating |
+| 17 | `xlsx-spreadsheets` | `implementer`, `architect` | Spreadsheet creation, cleaning, charting |
+| 18 | `doc-coauthoring` | `architect`, `implementer` | Collaborative drafting, refinement, reader testing |
+| 19 | `frontend-design` | `implementer` | Visual direction, typography, color palettes |
+| 20 | `webapp-testing` | `tester`, `implementer` | Server lifecycle, DOM reconnaissance |
+| 21 | `theme-factory` | `implementer` | Curated color palettes and font pairings |
+| 22 | `canvas-design` | `implementer` | Posters, flyers, covers, static compositions |
+| 23 | `web-artifacts-builder` | `implementer` | Single-file interactive HTML artifacts |
+| 24 | `mcp-builder` | `implementer` | MCP servers (Python/Node), evaluation |
+| 25 | `skill-creator` | `implementer` | Skill authoring, evals, benchmarking |
+| 26 | `algorithmic-art` | `implementer` | p5.js generative art, seeded randomness |
 
 Source of truth: `catalogue.yaml`. Skills and references are generated into `skill-source/`.
 

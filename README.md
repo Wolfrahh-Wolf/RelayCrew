@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](https://www.python.org/)
 [![Multi-Agent: 7 Specialists](https://img.shields.io/badge/Agents-7%20Specialists-purple.svg)](#team)
-[![Skills: 13 Complete](https://img.shields.io/badge/Skills-13%20%7C%2043%20References-orange.svg)](#skills)
+[![Skills: 26 Complete](https://img.shields.io/badge/Skills-26%20%7C%2064%20References-orange.svg)](#skills)
 [![Platforms: OpenCode | Claude Code | Antigravity](https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Antigravity-teal.svg)](#platform-support)
 
 **RelayCrew** is a production-grade, platform-neutral multi-agent software engineering framework. Instead of asking one generalist LLM to architect, implement, review, test, and approve its own code, RelayCrew coordinates a **disciplined 7-agent software delivery team** using baton-pass handoffs, mandatory approval gates, quality gates, and automated documentation sync.
@@ -17,7 +17,7 @@ The framework compiles from one neutral source of truth into native configuratio
 Single-agent AI coding tools frequently hallucinate, introduce undetected security flaws, or regress existing features when working on medium-to-large codebases. RelayCrew applies battle-tested software engineering discipline:
 
 - **True Separation of Concerns:** 7 distinct agent roles. The agent writing code never reviews or audits its own code.
-- **13 Engineering Skills & 43 References:** Pre-built, version-checked guidelines covering system architecture, TDD, security auditing, database indexing, API contracts, and delivery operations.
+- **26 Engineering Skills & 64 References:** Pre-built, version-checked guidelines covering system architecture, TDD, security auditing, database indexing, API contracts, and delivery operations.
 - **Evidence-Based Quality Gates:** Tasks only close when tests pass and verifiable command evidence is recorded.
 - **Cross-Platform Interoperability:** Build your agent team once and run it across OpenCode, Claude Code, and Antigravity without vendor lock-in.
 - **Human-in-the-Loop Safety:** Mandatory approval gates guard pushes, merges, deployments, database migrations, secrets, and dependency additions.
@@ -133,16 +133,19 @@ Once injected:
 
 ## Skills
 
-RelayCrew includes **13 skills** with **43 references** located in `skill-source/`:
+RelayCrew includes **26 skills** with **64 references** located in `skill-source/`:
 
 | Domain | Skills |
 |---|---|
 | **Architecture & Planning** | `architecture-planning` |
-| **Software Engineering** | `frontend-engineering`, `backend-engineering`, `api-engineering`, `database-engineering` |
-| **Testing & Quality** | `testing-engineering`, `code-review` |
-| **Debugging** | `debugging` |
+| **Software Engineering** | `frontend-engineering`, `backend-engineering`, `api-engineering`, `database-engineering`, `web-artifacts-builder`, `mcp-builder` |
+| **Testing & Validation** | `testing-engineering`, `webapp-testing` |
+| **Code Quality** | `code-review` |
+| **Debugging & Troubleshooting** | `debugging` |
 | **Security Engineering** | `security-engineering` |
-| **Delivery & Operations** | `git-version-control`, `devops-deployment`, `technical-documentation`, `project-ops` |
+| **Delivery & Project Operations** | `git-version-control`, `devops-deployment`, `technical-documentation`, `project-ops`, `skill-creator` |
+| **Documents & Office** | `docx-documents`, `pdf-documents`, `pptx-presentations`, `xlsx-spreadsheets`, `doc-coauthoring` |
+| **Design & Creative** | `frontend-design`, `theme-factory`, `canvas-design`, `algorithmic-art` |
 
 All skills strictly conform to the RelayCrew skill specification and pass automated validation via `python scripts/validate.py --require-all`.
 

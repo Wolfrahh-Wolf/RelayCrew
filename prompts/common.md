@@ -45,11 +45,11 @@ Open only what the task needs (1 `stack-*` ref + 1–3 task refs, max 4 total).
 
 ## Standards
 
-- <8–12 non-negotiable, testable domain rules. No AGENTS.md duplicates.>
+- <non-negotiable, testable domain rules. No AGENTS.md duplicates.>
 
 ## Verification
 
-- [ ] <4–7 concrete yes/no checks or commands.>
+- [ ] <concrete yes/no checks or commands.>
 ~~~~
 
 *(Optional: add a 1–2 line `Research:` note inside `## Standards` only if specific `context7`/`gh_grep` queries are critical for this skill.)*
@@ -59,7 +59,7 @@ Open only what the task needs (1 `stack-*` ref + 1–3 task refs, max 4 total).
 ## 3. `references/*.md` Template
 
 - **Target:** **70–130 lines** (~3.5–6.5 KB) · **Hard cap:** **160 lines** (~8 KB).
-- **Do NOT include** `## Contents`, `## Sources`, `## Verify with context7 and gh_grep`, or redundant `## Common mistakes` / `## Checklist` sections that just restate `## Guidance`.
+- **Do NOT include** `## Contents`, `## Sources`, `## Verify with context7 and gh_grep`, or redundant `## Common mistakes` / `## Checklist` sections that just restate `## Guidance` in reference files (`SKILL.md` keeps its required `## Verification` checklist).
 - Start with `# <Reference Title>` and 1 sentence stating scope + assumed versions. Use flexible, high-signal headings such as:
   - `## Rules & Decisions` (decision tables, thresholds, opinionated defaults)
   - `## Patterns & Pitfalls` (non-obvious traps with minimal bad → good code)
