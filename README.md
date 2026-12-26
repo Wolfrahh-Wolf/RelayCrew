@@ -167,6 +167,8 @@ To turn rough, informal user requests into structured RelayCrew prompts, RelayCr
 | **Claude Code** | `.claude/agents/`, `.claude/skills/`, `.mcp.json` | Native Claude subagents and skill directories. |
 | **Antigravity** | `.agents/agents/`, `.agents/skills/`, `.agents/mcp_config.json` | Cross-compatible subagent tooling and context management. |
 
+> **Note:** Shell ask-lists (`git push *`, `Bash(git push *)`, ...) are prefix/glob matches — friction gates, not sandboxes; rephrased commands bypass them (e.g. `git -C . push` vs `git push *`). Claude Code subagents that hold `Bash` can modify files through the shell — there the safety block and approval prompts are the guard; OpenCode additionally enforces path-level edit rules per agent.
+
 ---
 
 ## Repository Structure
