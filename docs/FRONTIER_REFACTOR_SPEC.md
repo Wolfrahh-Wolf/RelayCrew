@@ -63,7 +63,6 @@ Every line in a `SKILL.md`, `references/*.md`, or `agent-source/*.md` must earn 
 3. **Phase 3 — Tighten `agent-source/*.md` & `AGENTS.md`:** Soften MCP wording, remove duplicated prose, verify one-source-of-truth links.
 4. **Gate after every batch:**
    ```bash
-   python scripts/build_prompts.py
    python scripts/validate.py --require-all
    python -m unittest tests/test_framework.py
    ```

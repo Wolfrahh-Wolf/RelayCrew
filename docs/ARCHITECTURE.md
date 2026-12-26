@@ -19,7 +19,7 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 
 | Agent | Role | Scope |
 |---|---|---|
-| **orchestrator** | Control-plane | Triage, serial delegation, task state, quality gates, docs sync. Zero shell. |
+| **orchestrator** | Control-plane | Triage, parallel dispatch, task state, quality gates, docs sync. Zero shell. |
 | **architect** | Design | Requirements, system design, specs (PRD, ARCHITECTURE, DB, API-CONTRACTS, DESIGN, SECURITY, DEPLOYMENT), ADRs, task breakdown. Read-only to source code. |
 | **implementer** | Code | Production code, delivery configs, README, CHANGELOG. Full code authoring. |
 | **tester** | Verification | Unit, integration, E2E, Playwright tests. Independent from implementer. |
@@ -64,13 +64,13 @@ Source of truth: `catalogue.yaml`. Skills and references are generated into `ski
 
 | Environment | Subagents | Skills/Agent | References/Agent |
 |---|---|---|---|
-| **OpenCode** (local, 16GB+ VRAM) | 1 (strictly serial) | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
+| **OpenCode** (local, 16GB+ VRAM) | Parallel independent/read-only; one writer/file | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
 | **Claude Code** (cloud) | 1 writer/file or unlimited non-code-writing specialists | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
 | **Antigravity** (cloud) | 1 writer/file or 2–3 non-code-writing specialists | 1–2 (hard cap 3) | 2–4 (hard cap 4) |
 
 ## Project Docs Onboarding (Serial Fill Order)
 
-Fill during onboarding in this exact order (mark non-applicable docs `N/A — <reason>` in 1 line):
+In `prototype` mode, fill only `README.md` and `docs/TASKS.md`. Otherwise fill during onboarding in this exact order (mark non-applicable docs `N/A — <reason>` in 1 line):
 
 1. `docs/TECH-STACK.md` — Locked languages, frameworks, DB, versions. Flag missing `stack-*` refs.
 2. `README.md` *(root)* — Overview, setup, verified install/dev/test/lint/build commands.

@@ -8,4 +8,4 @@ Future pass to tighten existing `skill-source/` references for Qwen4-class and s
   - `code-review/references/review-guide.md` — remove finding-format/verdict text already defined in `agent-source/reviewer.md`.
   - `backend-engineering/references/caching-and-performance.md` — trim textbook cache-layer/pooling intro; keep key format, TTL jitter, invalidation order, and stampede traps.
   - `git-version-control/references/git-and-gh-workflow.md` — trim standard merge/rebase/revert prose; keep exact rules, commit format, `gh api` traps, and PowerShell quoting.
-- Re-run `python scripts/build_prompts.py`, `python scripts/validate.py --require-all`, and `python -m unittest tests/test_framework.py` after edits.
+- Re-run `python scripts/validate.py --require-all` and `python -m unittest tests/test_framework.py` after edits.

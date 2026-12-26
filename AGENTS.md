@@ -10,10 +10,7 @@ You are contributing to the RelayCrew framework — a neutral multi-agent delive
 | `catalogue.yaml` | Skills taxonomy — IDs, agents, descriptions, references (single source of truth) |
 | `skill-source/` | Generated skill files (`SKILL.md` + `references/*.md`) from `catalogue.yaml` — committed |
 | `agent_map.yaml` | Platform frontmatter, tool bindings, permission sets per agent |
-| `prompts/common.md` | Shared skill-authoring brief (source; regenerated prompts embed it) |
-| `prompts/skills/` | Generated per-skill assignment — **gitignored**, run `build_prompts.py` to recreate |
-| `prompts/dist/` | Generated paste-ready briefs — **gitignored**, run `build_prompts.py` to recreate |
-| `scripts/` | `sync.py` (inject), `validate.py` (consistency), `build_prompts.py` (generate) |
+| `scripts/` | `sync.py` (inject), `validate.py` (consistency), `import_skill.py` (skill import) |
 | `tests/` | Automated test suite — permissions, rendering, validation |
 | `templates/project/` | Scaffold files injected into target projects (`AGENTS.md`, `docs/`, etc.) |
 
@@ -36,7 +33,7 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
 
 | Agent | Role |
 |---|---|
-| **orchestrator** | Control-plane: triage, serial delegation, task state, quality gates, docs sync. Zero shell. |
+| **orchestrator** | Control-plane: triage, parallel dispatch, task state, quality gates, docs sync. Zero shell. |
 | **architect** | Requirements, system design, specs, ADRs, task breakdown. Read-only to source code. |
 | **implementer** | Production code, delivery configs, README/CHANGELOG. Full code authoring. |
 | **tester** | Independent verification — unit, integration, E2E, Playwright. |
@@ -46,21 +43,20 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
 
 ## How to work in this repo
 
-1. **Edit the source, not the output.** `catalogue.yaml` and `agent-source/*.md` are the sources. `skill-source/` is committed; `prompts/skills/` and `prompts/dist/` are gitignored — regenerate with `python scripts/build_prompts.py`.
-2. **Validate before committing.** Run all three gates (or install pre-commit hooks to automate):
+1. **Edit the source, not the output.** `catalogue.yaml` and `agent-source/*.md` are the sources. `skill-source/` is committed.
+2. **Validate before committing.** Run both gates (or install pre-commit hooks to automate):
    ```
-   python scripts/build_prompts.py
    python scripts/validate.py --require-all
    python -m unittest tests/test_framework.py
    ```
 3. **One commit per change.** Small, focused commits with Title Case conventional commit messages.
-4. **Self-hosting.** The agents in this repo work on the framework itself. Orchestrator delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, or `scripts/`. When changing `prompts/common.md`, regenerate prompts before committing.
+4. **Self-hosting.** The agents in this repo work on the framework itself. Orchestrator delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, or `scripts/`.
 
 ### Adding a skill
 
 1. Add entry to `catalogue.yaml` under `skills:`.
 2. Create `skill-source/<id>/SKILL.md` (router + guardrails) and `skill-source/<id>/references/*.md` (delta-only knowledge).
-3. Run build + validate gates. Update `tests/test_framework.py` if agent references changed.
+3. Run validate + test gates. Update `tests/test_framework.py` if agent references changed.
 4. Update `README.md` skills table.
 
 ### Changing an agent
@@ -68,7 +64,7 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
 1. Edit `agent-source/<agent>.md`.
 2. Update `agent_map.yaml` if tool bindings or permissions changed.
 3. Update `catalogue.yaml` core skills if needed.
-4. Regenerate and validate. Update `tests/test_framework.py` if permissions changed.
+4. Validate. Update `tests/test_framework.py` if permissions changed.
 
 ## Commit messages
 

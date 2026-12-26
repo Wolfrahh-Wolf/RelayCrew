@@ -75,9 +75,14 @@ Tester (Independent Tests) ──► Reviewer (Quality) ──► Security-Audit
                         [ Push & Prompt: PR or Merge ]
 ```
 
-- **Task Files:** Persistent execution context lives in `.agents/tasks/<slug>.md`.
-- **Documentation Sync:** `docs/` and changelogs automatically synchronize after every completed task.
-- **Research Rules:** Specialists must verify version-specific documentation using `context7` and real-world usage patterns via `gh_grep`.
+- **Modes:** `prototype | standard | production` (default `standard`) gate onboarding depth, plan review, and audits.
+- **Parallel Dispatch:** Independent or read-only subagents run in parallel; one writer per file.
+- **4-Line Briefs & Reports:** Delegation briefs are `Goal:` / `Files & context:` / `Constraints:` / `Done when:`; specialist reports are `Status:` / `Changes:` / `Evidence:` / `Open:` (omit empty).
+- **Scoped E2E:** Playwright runs only for the changed module's user-facing flow — 1 clean run in `prototype`/`standard`, 3 consecutive runs in `production`.
+- **verify:dev:** Injected projects get a starter `scripts/verify-dev.sh`; local verification uses the project's `verify:dev` script.
+- **Task Files:** `.agents/tasks/<slug>.md` only for `Complex` or multi-agent `Standard` work; `prototype` skips them unless asked.
+- **Documentation Sync:** Docs ride along with the implementation commit (post-implementation only).
+- **Research Rules:** Query `context7` / `gh_grep` only when an API is post-cutoff, version-sensitive, or uncertain; skip for stable stdlibs and internal code.
 
 ---
 
@@ -112,10 +117,12 @@ python scripts/sync.py path/to/your-project
 |---|---|---|
 | *(positional)* `project` | Path to the target project directory | `python scripts/sync.py ../my-web-app` |
 | `--check` | Dry-run mode: inspect which files would be created without making changes | `python scripts/sync.py ../my-web-app --check` |
-| `--targets` | Comma-separated target platforms (`opencode`, `claude`, `antigravity`). Defaults to all three. | `python scripts/sync.py ../my-web-app --targets claude,antigravity` |
+| `--targets` | Comma-separated target platforms (`opencode`, `claude`, `antigravity`). Defaults to `opencode`. | `python scripts/sync.py ../my-web-app --targets claude,antigravity` |
+| `--skills` | Skill selection: `core` (default; 13 core skills), `extras` (13 extras), `all`, or comma-separated skill IDs/packs | `python scripts/sync.py ../my-web-app --skills all` |
 | `--mode` | Permission profile: `autonomous` (default; auto-allows routine in-repo shell/tests, asks only on push, publish, migrations, external actions) or `strict` (asks on all shell commands outside static whitelist). | `python scripts/sync.py ../my-web-app --mode autonomous` |
 | `--force` | Overwrite generated files that were modified by hand | `python scripts/sync.py ../my-web-app --force` |
 | `--no-templates` | Install agents and skills only; skip scaffold templates in `docs/` | `python scripts/sync.py ../my-web-app --no-templates` |
+| `--diff-templates` | Print unified diffs for existing rule files that differ from templates (drift check) | `python scripts/sync.py ../my-web-app --diff-templates` |
 
 > **Safety Guarantee:** `sync.py` tracks installed files via `.agents/relaycrew-manifest.json`. It will **never** overwrite your existing source code or modified files without the explicit `--force` flag.
 
@@ -172,9 +179,8 @@ agent-source/         Neutral agent definitions (single source of truth)
 agent_map.yaml        Platform frontmatter, tool bindings, and permission sets
 catalogue.yaml        Skills, scopes, and reference ownership catalogue
 skill-source/         Production-grade generated skills and reference guides
-templates/project/    Project templates installed by sync.py (AGENTS.md, docs/, etc.)
-prompts/              Skill authoring briefs and reproducible prompt definitions
-scripts/              Core tooling: sync.py, validate.py, build_prompts.py, import_skill.py
+templates/project/    Project templates installed by sync.py (AGENTS.md, docs/, scripts/, etc.)
+scripts/              Core tooling: sync.py, validate.py, import_skill.py
 tests/                Automated test suite (permissions, rendering, sync, imports)
 ```
 
