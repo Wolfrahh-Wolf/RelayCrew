@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dangerous-Command Drift Guard**: New test pins the push/publish/deploy ask-list across `agent_map.yaml` (`shell_autonomous`), `templates/project/opencode.jsonc`, and `templates/project/.claude/settings.json` — the three hand-maintained copies must stay equal.
 - **MCP Server Drift Guard**: New test pins the MCP server sets, remote URLs, and Playwright launch command across `opencode.jsonc`, `.mcp.json`, and `.agents/mcp_config.json` (the opencode-only `github` server is exempt by design).
 - **Office Schema Identity Guard**: New test hashes all files in the three `scripts/office/` trees (`docx-documents`, `pptx-presentations`, `xlsx-spreadsheets`) and fails on any per-file divergence, making the deferred `vendor/` dedup safe (see `docs/TODO.md`).
+- **Permission Pattern Caveat**: README notes that shell ask-lists are prefix/glob friction gates, not sandboxes, and documents the Claude Code `Bash` caveat for subagents holding shell.
 
 ### Changed
 
@@ -28,7 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Branch Renamed**: `refact/fix` → `fix/cross-ref` to resolve git ref conflict (`refs/heads/refact` exists on remote).
 
 - **Permission Rationale Documented**: `agent_map.yaml` now explains why tester edit rules enumerate per-ecosystem test-path patterns (OpenCode `*` spans `/` and matching is substring-based, so a broadened `*test/*` would also allow `latest/...`) and why `readonly_inspect` keeps its cross-platform shell allow-list.
-- **Inspection Tool Preference**: The shared safety block (included by every agent) now directs agents to prefer `read`, `grep`, `glob`, and `list` for inspection, reserving `shell` for commands with no tool equivalent.
+- **Inspection Tool Preference**: The shared safety block (included by every agent) now directs agents to prefer built-in read/search/list tools over shell for inspection, reserving shell for commands with no tool equivalent. Wording is platform-neutral (Claude Code has no `list` tool).
+- **CLAUDE.md Coordinator Clarification**: The Claude template states the main session assumes the orchestrator role (triage, gates, zero shell), since the claude build ships no orchestrator agent.
 
 ### Fixed
 
@@ -37,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Orchestrator Report Format Aligned**: `agent-source/orchestrator.md` includes the shared `report-format` block (`Done | Blocked | Failed` + `Evidence:`) instead of a divergent inline copy (`Partial` + `Verified:`).
 - **Template Test Counts Fixed**: issue/PR templates claimed 17 tests; the suite has 18. Hardcoded counts removed to prevent drift.
 - **Redundant Tester Edit Rules Removed**: `tests/probes/*` and `*/tests/probes/*` were already covered by `tests/*` / `*/tests/*` (`*` spans `/`); dropped with no behavior change.
+- **Debugger Probe Writes On Claude/Antigravity**: debugger now carries `Write`/`Edit` (Claude) and `write_to_file`/`replace_file_content` (Antigravity) — probe scripts in `.agents/tmp/` need file-write tools because the shared safety block forbids shell file creation. OpenCode edit rules still enforce the `.agents/tmp` scope.
 
 ## [0.1.0] - 2026-11-27
 
