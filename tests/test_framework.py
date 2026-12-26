@@ -89,6 +89,7 @@ class Permissions(unittest.TestCase):
             ("reviewer", "edit", "src/app.ts", "deny"),
             ("security-auditor", "edit", "src/app.ts", "deny"),
             ("debugger", "edit", "src/app.ts", "deny"),
+            ("debugger", "edit", ".agents/tmp/probe.js", "allow"),
         ])
 
     def test_shell(self):
@@ -97,8 +98,14 @@ class Permissions(unittest.TestCase):
             ("architect", "shell", "git status", "deny"),
             ("reviewer", "shell", "git status", "allow"),
             ("reviewer", "shell", "git diff main...HEAD", "allow"),
+            ("reviewer", "shell", "Select-String foo bar", "allow"),
+            ("reviewer", "shell", "Get-ChildItem src", "allow"),
+            ("reviewer", "shell", "rg foo src", "allow"),
             ("reviewer", "shell", "npm test", "ask"),
+            ("reviewer", "list", "src", "allow"),
+            ("security-auditor", "shell", "Select-String secret src", "allow"),
             ("security-auditor", "shell", "npm audit", "ask"),
+            ("security-auditor", "list", "src", "allow"),
             ("implementer", "shell", "npm test", "allow"),
             ("implementer", "shell", "npm run typecheck", "allow"),
             ("implementer", "shell", "npm run verify:dev", "allow"),
@@ -200,12 +207,23 @@ class Sync(unittest.TestCase):
         return quiet(sync.main, [str(self.project), *options])
 
     def test_install_is_complete_and_repeatable(self):
-        self.assertEqual(self.run_sync(), 0)
+        self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all"), 0)
         for path in ("AGENTS.md", "CLAUDE.md", "opencode.jsonc", "docs/MEMORY.md",
                      ".opencode/agents/orchestrator.md", ".claude/agents/reviewer.md",
-                     ".agents/agents/security-auditor.md"):
+                     ".agents/agents/security-auditor.md",
+                     ".agents/skills/backend-engineering/SKILL.md",
+                     ".agents/skills/canvas-design/SKILL.md"):
             self.assertTrue((self.project / path).is_file(), path)
         self.assertFalse((self.project / ".claude/agents/orchestrator.md").exists())
+        self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all", "--check"), 0)
+
+    def test_defaults_to_opencode_and_core_skills(self):
+        self.assertEqual(self.run_sync(), 0)
+        self.assertTrue((self.project / ".opencode/agents/orchestrator.md").is_file())
+        self.assertTrue((self.project / ".agents/skills/backend-engineering/SKILL.md").is_file())
+        self.assertFalse((self.project / ".agents/skills/canvas-design").exists())
+        self.assertFalse((self.project / ".claude").exists())
+        self.assertFalse((self.project / ".agents/agents").exists())
         self.assertEqual(self.run_sync("--check"), 0)
 
     def test_check_writes_nothing(self):
