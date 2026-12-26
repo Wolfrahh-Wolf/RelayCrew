@@ -16,11 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contributor Cross-Reference Guidelines**: Documented in `CONTRIBUTING.md` — all cross-references in Standards must use `skill-name/file.md` format; file renames must use `git mv`; missing references require judgment with `Docs impact` note.
 - **Missing Cross-Reference Fallback**: Added instruction in `templates/project/AGENTS.md` — if a cross-reference file is missing or renamed, proceed with judgment and note the broken link in `Docs impact`.
 
+- **Stack-Specific Reference Guides**: 12 new `stack-*` references with catalogue entries and SKILL.md routing rows — Go, Django, Ruby on Rails, Rust, .NET, PHP/Laravel (backend-engineering); MySQL, Redis, SQLite (database-engineering); Angular, Svelte, Vue (frontend-engineering). Reference count 64 -> 76.
+- **Dangerous-Command Drift Guard**: New test pins the push/publish/deploy ask-list across `agent_map.yaml` (`shell_autonomous`), `templates/project/opencode.jsonc`, and `templates/project/.claude/settings.json` — the three hand-maintained copies must stay equal.
+
 ### Changed
 
 - **All SKILL.md Standards Standardized**: Cross-references updated to `skill-name/file.md` format across 8 skill files (`architecture-planning`, `backend-engineering`, `debugging`, `devops-deployment`, `frontend-engineering`, `project-ops`, `technical-documentation`, `testing-engineering`).
 - **validate.py section() Fixed**: Regex corrected to properly capture content between headings — added newline after heading pattern and strips trailing `## ` consumed by lookahead.
 - **Branch Renamed**: `refact/fix` → `fix/cross-ref` to resolve git ref conflict (`refs/heads/refact` exists on remote).
+
+- **Permission Rationale Documented**: `agent_map.yaml` now explains why tester edit rules enumerate per-ecosystem test-path patterns (OpenCode `*` spans `/` and matching is substring-based, so a broadened `*test/*` would also allow `latest/...`) and why `readonly_inspect` keeps its cross-platform shell allow-list.
+- **Inspection Tool Preference**: The shared safety block (included by every agent) now directs agents to prefer `read`, `grep`, `glob`, and `list` for inspection, reserving `shell` for commands with no tool equivalent.
 
 ### Fixed
 
@@ -28,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reference Line Caps Are Soft Guidance**: `validate.py` no longer errors above 1000 lines or warns above 400 for references (the under-20-line depth warning stays); `SKILL.md` keeps its enforced 100-line cap. `AGENTS.md` and `docs/ARCHITECTURE.md` describe 160 lines as a soft authoring target.
 - **Orchestrator Report Format Aligned**: `agent-source/orchestrator.md` includes the shared `report-format` block (`Done | Blocked | Failed` + `Evidence:`) instead of a divergent inline copy (`Partial` + `Verified:`).
 - **Template Test Counts Fixed**: issue/PR templates claimed 17 tests; the suite has 18. Hardcoded counts removed to prevent drift.
+- **Redundant Tester Edit Rules Removed**: `tests/probes/*` and `*/tests/probes/*` were already covered by `tests/*` / `*/tests/*` (`*` spans `/`); dropped with no behavior change.
 
 ## [0.1.0] - 2026-11-27
 
