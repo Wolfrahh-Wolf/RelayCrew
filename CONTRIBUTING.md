@@ -39,12 +39,11 @@ If you need to bypass the hooks (e.g., fixing a merge conflict), use `git commit
 |---|---|---|
 | Agent behaviour | `agent-source/<agent>.md` or `agent-source/shared/` | validate |
 | Permissions, tools, descriptions | `agent_map.yaml` | validate, tests |
-| Skill names, scope, references, assignment | `catalogue.yaml` | build prompts, update each affected agent's Skills table |
-| Authoring brief | `prompts/common.md` | build prompts |
-| Project rules and templates | `templates/project/` | build prompts |
-| Skill content | `skill-source/` | validate |
+| Skill names, scope, references, assignment | `catalogue.yaml` | update `skill-source/` files and affected Skills tables, validate |
+| Project rules and templates | `templates/project/` | validate, sync into a scratch project |
+| Skill content | `skill-source/` (model-drafted, imported via `scripts/import_skill.py`) | validate |
 
-Never edit generated files (`prompts/skills`, `prompts/dist`, or the agent files in a synced project).
+Never edit files inside a synced target project — change the source here and re-run `scripts/sync.py`.
 
 ## Rules
 

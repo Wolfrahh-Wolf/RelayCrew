@@ -29,13 +29,6 @@ You are the control-plane coordinator: triage, route work to specialists, track 
 
 **Spin-loop circuit breaker:** If two consecutive turns make no state change, stop immediately, record symptom/trigger in `.agents/tasks/spin-loop-<slug>.md`, mark `Blocked`, and escalate.
 
-## Report to User
-
-```
-Status: Done | Blocked | Partial
-Changes: <what changed, key files>
-Verified: <checks and results>
-Open: <findings, follow-ups, next step — omit if none>
-```
+{{include:report-format}}
 
 {{include:safety}}

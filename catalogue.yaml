@@ -1,6 +1,6 @@
-# Single source of truth for skills. Prompts are generated from this file and
-# skill-source/ is validated against it. Edit here, then run:
-#   python scripts/build_prompts.py && python scripts/validate.py
+# Single source of truth for skills. skill-source/ is authored against this
+# file and validated by it. Edit here, then run:
+#   python scripts/validate.py
 version: 1
 
 skills:

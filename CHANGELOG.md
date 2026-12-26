@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **validate.py section() Fixed**: Regex corrected to properly capture content between headings — added newline after heading pattern and strips trailing `## ` consumed by lookahead.
 - **Branch Renamed**: `refact/fix` → `fix/cross-ref` to resolve git ref conflict (`refs/heads/refact` exists on remote).
 
+### Fixed
+
+- **Dead `build_prompts` Steps Removed**: CI and pre-commit no longer run the deleted `scripts/build_prompts.py`; contributor docs (CONTRIBUTING, issue/PR templates, `catalogue.yaml` header, `skill-source/README.md`) no longer reference the removed `prompts/` system. Skill content is authored against `catalogue.yaml` and imported via `scripts/import_skill.py`.
+- **Reference Line Caps Are Soft Guidance**: `validate.py` no longer errors above 1000 lines or warns above 400 for references (the under-20-line depth warning stays); `SKILL.md` keeps its enforced 100-line cap. `AGENTS.md` and `docs/ARCHITECTURE.md` describe 160 lines as a soft authoring target.
+- **Orchestrator Report Format Aligned**: `agent-source/orchestrator.md` includes the shared `report-format` block (`Done | Blocked | Failed` + `Evidence:`) instead of a divergent inline copy (`Partial` + `Verified:`).
+- **Template Test Counts Fixed**: issue/PR templates claimed 17 tests; the suite has 18. Hardcoded counts removed to prevent drift.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

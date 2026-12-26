@@ -44,13 +44,6 @@ repos:
   # ── RelayCrew validation ────────────────────────────────────
   - repo: local
     hooks:
-      - id: relaycrew-build-prompts
-        name: Regenerate prompts from catalogue.yaml
-        entry: python scripts/build_prompts.py
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [commit]
       - id: relaycrew-validate
         name: RelayCrew validation (all skills present)
         entry: python scripts/validate.py --require-all

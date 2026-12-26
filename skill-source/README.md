@@ -1,5 +1,5 @@
 # skill-source
 
-Generated skills live here: `<skill>/SKILL.md` plus `<skill>/references/*.md`.
+Skill files live here: `<skill>/SKILL.md` plus `<skill>/references/*.md`.
 
-Do not create them by hand from scratch. Follow [prompts/README.md](../prompts/README.md), then import with `scripts/import_skill.py`. Names and file lists come from [catalogue.yaml](../catalogue.yaml).
+Draft content with a model following the delta-only rules in the root `AGENTS.md`, then import with `scripts/import_skill.py`. Names and file lists come from [catalogue.yaml](../catalogue.yaml).

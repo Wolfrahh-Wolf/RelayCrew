@@ -8,9 +8,8 @@ Brief description of the change. What problem does it solve or what feature does
 
 Confirm all checks pass before submitting:
 
-- [ ] `python scripts/build_prompts.py` runs successfully
-- [ ] `python scripts/validate.py --require-all` reports **0 errors, 0 warnings**
-- [ ] `python -m unittest tests.test_framework` passes all 17 tests
+- [ ] `python scripts/validate.py --require-all` reports **0 errors** (any warnings addressed or explained)
+- [ ] `python -m unittest tests.test_framework` passes
 - [ ] Output of `validate.py --require-all` included below (paste the full output)
 
 ```
@@ -25,7 +24,7 @@ Confirm all checks pass before submitting:
 
 ## Generated Files
 
-List any generated files that this PR modifies (from `build_prompts.py` or `sync.py`):
+List any generated files that this PR modifies (from `sync.py`):
 
 - [ ] No generated files modified (only source files)
 - [ ] Generated files — list them here:

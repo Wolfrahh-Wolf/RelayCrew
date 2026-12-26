@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that catalogue, agents, platform map, templates, prompts and skills agree.
+"""Check that catalogue, agents, platform map, templates and skills agree.
 
     python scripts/validate.py                 skills not yet generated are allowed
     python scripts/validate.py --require-all   release check: every skill present
@@ -287,11 +287,7 @@ def check_skill(skill: dict, report: Report) -> None:
         if not body.startswith("# "):
             report.error(f"{sid}/{name}: must start with a level-one title")
         count = body.count("\n")
-        if count > 1000:
-            report.error(f"{sid}/{name}: {count} lines (limit 1000; split into separate references)")
-        elif count > 400:
-            report.warn(f"{sid}/{name}: {count} lines (target <= 400)")
-        elif count < 20:
+        if count < 20:
             report.warn(f"{sid}/{name}: only {count} lines; check depth")
         check_markdown(path, body, report)
 

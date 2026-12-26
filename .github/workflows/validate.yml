@@ -21,9 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Build prompts
-        run: python scripts/build_prompts.py
-      - name: Release validation (PRs only — every skill present, no warnings)
+      - name: Release validation (PRs only — every skill present)
         if: github.event_name == 'pull_request'
         run: python scripts/validate.py --require-all
       - name: Development validation (pushes to feature branches)

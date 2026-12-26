@@ -11,9 +11,9 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 | **0** | `AGENTS.md` | Global rules (triage, handoff, quality gates, safety). Max 130 lines. |
 | **1** | `agent-source/*.md` | Role-specific workflow, boundaries, escalation. No duplicated global rules. |
 | **2** | `SKILL.md` | Router + non-negotiable domain guardrails. Target 45–75 lines, hard cap 100. |
-| **3** | `references/*.md` | Delta-only knowledge (opinionated defaults, decision tables, traps). Target 70–130 lines, hard cap 160. |
+| **3** | `references/*.md` | Delta-only knowledge (opinionated defaults, decision tables, traps). Target 70–130 lines; 160 is a soft cap. |
 
-**Rules:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name. Split a reference only when it exceeds 160 lines or mixes two independent triggers. The caps above are authoring targets; `validate.py` treats a `SKILL.md` over 100 lines as an error but only warns above 400 lines for references (errors above 1000). Every reference currently over 400 lines belongs to an extras-pack skill.
+**Rules:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name. Split a reference when it mixes two independent triggers; 160 lines is a soft authoring target, not enforced. `validate.py` treats a `SKILL.md` over 100 lines as an error but does not enforce reference line counts (it only warns on references under 20 lines). Some extras-pack references exceed the soft target; split them during the next content pass.
 
 ## Agent Team
 

@@ -8,7 +8,7 @@ You are contributing to the RelayCrew framework — a neutral multi-agent delive
 |---|---|
 | `agent-source/` | Neutral agent definitions (single source of truth for roles, workflows, boundaries) |
 | `catalogue.yaml` | Skills taxonomy — IDs, agents, descriptions, references (single source of truth) |
-| `skill-source/` | Generated skill files (`SKILL.md` + `references/*.md`) from `catalogue.yaml` — committed |
+| `skill-source/` | Skill files (`SKILL.md` + `references/*.md`), imported via `scripts/import_skill.py`, validated against `catalogue.yaml` — committed |
 | `agent_map.yaml` | Platform frontmatter, tool bindings, permission sets per agent |
 | `scripts/` | `sync.py` (inject), `validate.py` (consistency), `import_skill.py` (skill import) |
 | `tests/` | Automated test suite — permissions, rendering, validation |
@@ -21,7 +21,7 @@ You are contributing to the RelayCrew framework — a neutral multi-agent delive
 | **0** | `AGENTS.md` | Global rules (triage, handoff, quality gates, safety). Max 130 lines. |
 | **1** | `agent-source/*.md` | Role-specific workflow, boundaries, escalation. No duplicated global rules. |
 | **2** | `SKILL.md` | Router + non-negotiable domain guardrails. Target 45–75 lines, hard cap 100. |
-| **3** | `references/*.md` | Delta-only knowledge (defaults, decision tables, traps). Target 70–130 lines, hard cap 160. |
+| **3** | `references/*.md` | Delta-only knowledge (defaults, decision tables, traps). Target 70–130 lines; 160 is a soft cap — split when a reference mixes two triggers. |
 
 **Delta-only:** Assume the model is a senior engineer. Never repeat a rule across tiers — link by section name.
 
