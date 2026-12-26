@@ -319,6 +319,10 @@ agents:
       rules:
         - [edit, ".agents/tmp/*", allow]
     claude:
-      tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__playwright__*"]
+      # Probe scripts under .agents/tmp/ need file-write tools (the shared safety
+      # block forbids shell file creation). OpenCode edit rules enforce the
+      # .agents/tmp scope; on these platforms the boundary is prompt-level plus
+      # default-mode approval.
+      tools: [Read, Grep, Glob, Write, Edit, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*", "mcp__playwright__*"]
     antigravity:
-      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, run_command]
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, write_to_file, replace_file_content, run_command]
