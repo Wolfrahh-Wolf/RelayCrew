@@ -34,6 +34,7 @@ skills:
       stack-react-nextjs: "React and Next.js client and rendering rules."
       stack-jinja-html: "Jinja templates and server-rendered HTML."
       stack-vue: "Vue 3 Composition API and Nuxt: reactivity traps, SSR/hydration, and data-fetching patterns."
+      stack-svelte: "Svelte 5 runes and SvelteKit: load, form actions, SSR, and SvelteKit 3 migration traps."
       state-and-ui-ux: "State management, UI/UX design, and interaction states."
       accessibility-and-perf: "Accessibility and frontend performance."
 
