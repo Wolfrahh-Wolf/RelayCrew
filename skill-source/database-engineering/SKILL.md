@@ -31,6 +31,7 @@ Open **1 `stack-*` reference** for the project's engine plus **1–3 core refere
 | [references/stack-mongodb.md](references/stack-mongodb.md) | MongoDB modeling, validation, ESR indexes, transactions, write/read concerns, sharding |
 | [references/stack-mysql.md](references/stack-mysql.md) | MySQL types, online DDL, locking, replication lag, EXPLAIN |
 | [references/stack-sqlite.md](references/stack-sqlite.md) | SQLite WAL, busy handling, backup, migrations |
+| [references/stack-redis.md](references/stack-redis.md) | Redis eviction, persistence, atomicity, streams, licensing |
 | [references/schema-and-migrations.md](references/schema-and-migrations.md) | Keys, constraints, tenancy, expand/contract rollouts, backfills, rollback notes |
 | [references/queries-indexing-perf.md](references/queries-indexing-perf.md) | EXPLAIN reading, index design, pagination, N+1, transactions, isolation, pool limits |
 
