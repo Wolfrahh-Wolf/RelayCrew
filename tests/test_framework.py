@@ -247,6 +247,10 @@ class Rendering(unittest.TestCase):
                     meta = yaml.safe_load(text.split("---\n")[1])
                     self.assertEqual(meta["description"], agent["description"])
                     self.assertNotIn("{{include:", text)
+                    if target == "claude":
+                        # ADR-0003 D12: no skills: frontmatter — helpers load
+                        # skill bodies on demand, never preloaded.
+                        self.assertNotIn("skills", meta)
 
     def test_lead_guardrails_present(self):
         lead = common.agent_body("lead")

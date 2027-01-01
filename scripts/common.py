@@ -66,7 +66,8 @@ def render_agent(config: dict, name: str, target: str, mode: str = "strict") -> 
         meta["description"] = agent["description"]
         meta["tools"] = ", ".join(spec["tools"])
         meta["model"] = "inherit"
-        meta["skills"] = agent["core_skills"]
+        # No skills: frontmatter (ADR-0003 D12) — full skill bodies are not
+        # preloaded into helpers; agents load SKILL.md on demand.
     elif target == "antigravity":
         meta["name"] = name
         meta["description"] = agent["description"]
