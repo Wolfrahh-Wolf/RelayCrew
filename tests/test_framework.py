@@ -250,7 +250,8 @@ class Sync(unittest.TestCase):
                      ".opencode/agents/orchestrator.md", ".claude/agents/reviewer.md",
                      ".agents/agents/security-auditor.md",
                      ".agents/skills/backend-engineering/SKILL.md",
-                     ".agents/skills/canvas-design/SKILL.md"):
+                     ".agents/skills/canvas-design/SKILL.md",
+                     ".agents/tasks/TEMPLATE.md", ".agents/tasks/TEMPLATE-DEBUG.md"):
             self.assertTrue((self.project / path).is_file(), path)
         self.assertFalse((self.project / ".claude/agents/orchestrator.md").exists())
         self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all", "--check"), 0)

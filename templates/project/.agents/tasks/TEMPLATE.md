@@ -18,32 +18,10 @@ Risk: normal | high
 ## Evidence
 - <agent>: <command or check> -> <result>
 
-## What failed
-<what actually broke — command output, error message, test failure.>
-
-## Failure reason
-<why it broke — root cause or hypothesis if unknown.>
-
-## Fix attempts
-- <attempt 1>: <what was tried> -> <result>
-- <attempt 2>: <what was tried> -> <result>
-
-## Review findings
-| Severity | Source | Finding | Status |
-|---|---|---|---|
-
-## Security audit
-Required: yes | no
-
-## Documentation sync
-| File | Result |
-|---|---|
+## Open questions
 
 ## Handoff notes
-<Anything the current agent wants the next one to know that doesn't fit elsewhere.>
+<Anyting the current agent wants the next one to know that doesn't fit elsewhere.>
 
 ## Next step
 <exactly one action the next agent should take.>
-
-## Decisions and approvals
-## Open questions
