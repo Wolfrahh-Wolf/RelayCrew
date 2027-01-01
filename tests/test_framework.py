@@ -3,6 +3,8 @@ import hashlib
 import io
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -313,7 +315,8 @@ class Sync(unittest.TestCase):
                      ".agents/agents/security-auditor.md",
                      ".agents/skills/backend-engineering/SKILL.md",
                      ".agents/skills/canvas-design/SKILL.md",
-                     ".agents/tasks/TEMPLATE.md", ".agents/tasks/TEMPLATE-DEBUG.md"):
+                     ".agents/tasks/TEMPLATE.md", ".agents/tasks/TEMPLATE-DEBUG.md",
+                     "scripts/gate.sh", "scripts/verify-dev.sh", "risk.yaml"):
             self.assertTrue((self.project / path).is_file(), path)
         self.assertFalse((self.project / ".claude/agents/lead.md").exists())
         self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all", "--check"), 0)
@@ -380,6 +383,82 @@ class Sync(unittest.TestCase):
             self.assertEqual(set(tree), set(reference), f"{name}: scripts/office file list drifted from {reference_name}")
             for rel, digest in sorted(reference.items()):
                 self.assertEqual(tree[rel], digest, f"{name}/scripts/office/{rel} differs from {reference_name}")
+
+
+@unittest.skipIf(shutil.which("bash") is None, "bash not available")
+class GateScript(unittest.TestCase):
+    """Functional pins for the injected gate script (ADR-0003 D9).
+
+    Runs the real scripts/gate.sh in a throwaway git repo — lane math,
+    risk-path matching, and the fail-loud contract must hold for real,
+    not just as string pins. Skipped when bash is unavailable.
+    """
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.project = Path(temporary.name).resolve()
+        (self.project / "scripts").mkdir()
+        shutil.copyfile(common.TEMPLATES / "scripts" / "gate.sh",
+                        self.project / "scripts" / "gate.sh")
+        shutil.copyfile(common.TEMPLATES / "risk.yaml", self.project / "risk.yaml")
+        # Raw template form: unfilled choice list + declared default -> standard.
+        self.write("AGENTS.md", "# Test\n\n- Mode: `prototype | standard | production` (default: `standard`)\n")
+        self.write("README.md", "# t\n")
+        self.git("init", "-q", "-b", "main", ".")
+        self.git("config", "user.email", "t@t.t")
+        self.git("config", "user.name", "t")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "init")
+        self.base = self.git_out("rev-parse", "HEAD").strip()
+
+    def write(self, relative, text):
+        # write_bytes keeps fixtures LF on every platform — bash and git both
+        # expect the repo-side files to be Unix-clean.
+        path = self.project / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.project, check=True, capture_output=True)
+
+    def git_out(self, *args):
+        return subprocess.run(["git", *args], cwd=self.project, check=True,
+                              capture_output=True, text=True).stdout
+
+    def gate(self, *args):
+        return subprocess.run(["bash", "scripts/gate.sh", self.base, *args],
+                              cwd=self.project, capture_output=True, text=True)
+
+    def test_small_docs_change_is_solo(self):
+        self.write("README.md", "# t\nextra line\n")
+        result = self.gate("--id", "solo")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("lane=SOLO", result.stdout)
+        self.assertIn("mode=standard", result.stdout)  # default from the raw template line
+        self.assertNotIn("warn=", result.stdout)
+        self.assertTrue((self.project / ".agents/run/solo/diff.patch").is_file())
+
+    def test_boundary_paths_raise_risk_and_lane(self):
+        self.write("src/auth/login.ts", "export const x = 1;\n")
+        self.write("src/auth/login.test.ts", "test\n")
+        result = self.gate("--id", "boundary")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("risk=boundary", result.stdout)
+        self.assertIn("lane=JUDGED", result.stdout)
+
+    def test_code_change_without_tests_is_not_solo(self):
+        self.write("src/util.ts", "export const z = 1;\n")
+        result = self.gate("--id", "notests")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("tests=no", result.stdout)
+        self.assertNotIn("lane=SOLO", result.stdout)
+
+    def test_missing_risk_yaml_fails_loud(self):
+        (self.project / "risk.yaml").unlink()
+        result = self.gate("--id", "missing")
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(result.stdout.startswith("gate: ERROR"), result.stdout)
 
 
 class Import(unittest.TestCase):

@@ -1,0 +1,78 @@
+# RelayCrew risk config (ADR-0003 D6/D17) — machine-readable, user-editable.
+#
+# Consumed by scripts/gate.sh (stage-2 path matching) and read by the lead at
+# request time for stage-1 keyword floors. Format is strict: one `section:`
+# key per line, items as `  - "glob"` lines, `#` comments. Globs match
+# repo-root-relative paths; `*` matches any run of characters, including `/`.
+# Never put secrets or personal data here.
+
+# Boundary: security-auditor is required regardless of diff size — risk can
+# land in code not yet written. Stage-1 keyword hits here also force it.
+boundary:
+  - "**/*auth*"
+  - "**/*session*"
+  - "**/*payment*"
+  - "**/*crypto*"
+  - "**/*secret*"
+  - "**/*upload*"
+  - "**/*.sql"
+  - ".github/workflows/**"
+  - "**/Dockerfile*"
+  - "**/docker-compose*"
+
+# Sensitive: validation, money math, PII reads, new dependencies.
+sensitive:
+  - "**/package.json"
+  - "**/package-lock.json"
+  - "**/pnpm-lock.yaml"
+  - "**/yarn.lock"
+  - "**/requirements*.txt"
+  - "**/pyproject.toml"
+  - "**/go.mod"
+  - "**/go.sum"
+  - "**/Cargo.toml"
+  - "**/Cargo.lock"
+  - "**/*valid*"
+
+# Migration paths: force the team lane (never solo, never judged-only).
+migration:
+  - "**/migrations/**"
+  - "**/migrate/**"
+  - "**/alembic/**"
+
+# Protected: never solo — these carry approval gates or belong to other agents
+# (mirror of the lead's deny/ask lists in .opencode/agents/lead.md).
+protected:
+  - "docs/SECURITY.md"
+  - "docs/TECH-STACK.md"
+  - "docs/adr/**"
+  - "AGENTS.md"
+  - ".env"
+  - ".env.local"
+  - ".env.production"
+  - ".env.test"
+
+# User-facing flow surfaces: a changed path here triggers scoped E2E
+# (`e2e: yes` on the gate line). Adjust to this project's real surfaces.
+e2e_flows:
+  - "src/pages/**"
+  - "src/routes/**"
+  - "src/app/**"
+  - "app/**"
+
+# Stage-1 keyword hints for the lead (request-time risk floor). The gate
+# script ignores this section — it matches paths, not prose.
+keywords:
+  - auth
+  - login
+  - password
+  - token
+  - session
+  - payment
+  - money
+  - PII
+  - crypto
+  - secret
+  - upload
+  - migration
+  - deploy

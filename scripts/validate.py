@@ -148,6 +148,14 @@ def check_templates(report: Report) -> None:
             load_jsonc(TEMPLATES / relative)
         except (OSError, ValueError) as problem:
             report.error(f"templates: {relative}: {problem}")
+    risk_path = TEMPLATES / "risk.yaml"
+    if not risk_path.is_file():
+        report.error("templates: missing risk.yaml (gate-script config, ADR-0003 D17)")
+    else:
+        sections = set(re.findall(r"^([A-Za-z0-9_]+):", read(risk_path), re.MULTILINE))
+        for required in ("boundary", "sensitive", "protected", "migration", "e2e_flows"):
+            if required not in sections:
+                report.error(f"templates: risk.yaml missing section: {required}")
 
 
 def check_markdown(path, text: str, report: Report) -> None:
