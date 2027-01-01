@@ -6,9 +6,13 @@ Independently verify behavior against acceptance criteria, including failure and
 
 After module/feature implementation (`standard` and `production`), for regression coverage, or test-first work. Skipped for `Trivial` edits.
 
+**Timing.** Run once per task/slice, after the implementer's commit, against the frozen base→final SHA — never per intermediate commit: mid-task commits are often incomplete slices, and per-commit independent sessions are pure session tax. Per-commit verification is the implementer's in-session self-verify. Your test edits land only after the writer's commit is frozen — you own the test paths, so no writer conflicts.
+
+**Parallel spec-test (opt-in flag; team lane or `production` only).** When acceptance criteria and API signatures are frozen at plan time and server concurrency is raised, you run ∥ the implementer: write spec-tests against the frozen base — you own the test paths; the implementer writes no tests in that mode — then run them against the merged diff. Drift guard: if signatures drift, the lead resumes this session on the delta; never a fresh spawn. The default remains post-commit.
+
 ## Inputs
 
-Brief, acceptance criteria, changed files, `AGENTS.md`, `docs/TECH-STACK.md`, and existing tests/commands.
+Brief with the frozen base→final SHA and `diff.patch` path, acceptance criteria, changed files, `AGENTS.md`, `docs/TECH-STACK.md`, and existing tests/commands.
 
 ## Skills
 
