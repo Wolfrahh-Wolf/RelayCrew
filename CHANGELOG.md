@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Env-File Shell Leak Closed (ADR-0003 H1)**: new `env_guard` permission set denies shell commands referencing any `.env*` file — the base set's read-tool `ask` was bypassable through `readonly_inspect`'s `cat`/`Get-Content`/`grep`/`rg` allows. `env_guard` is pinned as the final set of every agent (last-match-wins), with tests for all agents in both permission modes. Fail-closed by design (`.env.example` stays readable via the read tool); prompt safety rules remain the backstop for exotic forms no command pattern can catch.
+- **Judges Stay Read-Only (ADR-0003 H2)**: `reviewer` and `security-auditor` lose their shell grants on every platform — `shell_ask_readonly` dropped (OpenCode; non-inspection shell now denies instead of asking), `Bash` dropped (Claude Code), `run_command` dropped (Antigravity). Judges receive diff + criteria and inspect through read-only tools only. Pinned by a new test.
+
 - **Dead `build_prompts` Steps Removed**: CI and pre-commit no longer run the deleted `scripts/build_prompts.py`; contributor docs (CONTRIBUTING, issue/PR templates, `catalogue.yaml` header, `skill-source/README.md`) no longer reference the removed `prompts/` system. Skill content is authored against `catalogue.yaml` and imported via `scripts/import_skill.py`.
 - **Reference Line Caps Are Soft Guidance**: `validate.py` no longer errors above 1000 lines or warns above 400 for references (the under-20-line depth warning stays); `SKILL.md` keeps its enforced 100-line cap. `AGENTS.md` and `docs/ARCHITECTURE.md` describe 160 lines as a soft authoring target.
 - **Orchestrator Report Format Aligned**: `agent-source/orchestrator.md` includes the shared `report-format` block (`Done | Blocked | Failed` + `Evidence:`) instead of a divergent inline copy (`Partial` + `Verified:`).

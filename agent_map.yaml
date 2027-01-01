@@ -35,9 +35,6 @@ permission_sets:
   shell_ask:
     - [shell, "*", ask]
 
-  shell_ask_readonly:
-    - [shell, "*", ask]
-
   shell_autonomous:
     - [shell, "*", allow]
     - [shell, "git push *", ask]
@@ -80,8 +77,9 @@ permission_sets:
   # so pipeline stages (Select-Object, Where-Object, ...) are listed too. Agents
   # prefer read/grep/glob tools (see shared/safety.md); this list is the fallback
   # that keeps shell inspection frictionless — trimming it would turn routine
-  # inspection into ask-prompts for the read-only agents. Anything else falls
-  # through to shell_ask_readonly (ask).
+  # inspection into ask-prompts. Anything else falls through to shell_ask (ask)
+  # for executing agents and to the base deny for read-only judges. env_guard
+  # must always be listed AFTER this set so its denies win.
   readonly_inspect:
     - [list, "*", allow]
     - [grep, "*", allow]
@@ -111,6 +109,21 @@ permission_sets:
     - [shell, "stat *", allow]
     - [shell, "pwd *", allow]
     - [shell, "which *", allow]
+
+  # H1 hardening: the base set asks before the read tool touches env files, but
+  # the readonly_inspect allow-list (cat/head/tail/grep/rg/...) would let any
+  # agent read the same bytes through the shell with no prompt. These denies run
+  # last (append env_guard as the FINAL set of every agent) so they win over the
+  # broad allows. Fail-closed by design: .env.example stays readable through the
+  # read tool; shell access to any env file is denied — the user can run it
+  # explicitly when needed. Prompt rules (shared/safety.md) remain the backstop
+  # for exotic forms (interpreters, redirection tricks) no command pattern can
+  # catch. Patterns: `*` spans any run of characters; the shell scanner checks
+  # every extracted subcommand, so pipeline stages are covered too.
+  env_guard:
+    - [shell, ".env*", deny]
+    - [shell, "*/*.env*", deny]
+    - [shell, "* *.env*", deny]
 
   # These execute project code. Add or remove entries to match your stack.
   test_run:
@@ -144,7 +157,7 @@ agents:
     targets: [opencode]
     opencode:
       mode: primary
-      sets: [base, tool_output]
+      sets: [base, tool_output, env_guard]
       rules:
         - [list, "*", allow]
         - [grep, "*", allow]
@@ -166,7 +179,7 @@ agents:
     core_skills: [architecture-planning]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, readonly_inspect]
+      sets: [base, specialist, tool_output, readonly_inspect, env_guard]
       rules:
         - [edit, "docs/TECH-STACK.md", allow]
         - [edit, "docs/PRD.md", allow]
@@ -188,7 +201,7 @@ agents:
     core_skills: [backend-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run]
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run, env_guard]
       rules:
         - ["github_*", "*", ask]
         - [edit, "*", allow]
@@ -221,7 +234,7 @@ agents:
     core_skills: [testing-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, browser, shell_ask, git_read, readonly_inspect, test_run]
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, readonly_inspect, test_run, env_guard]
       # Edit rules enumerate per-ecosystem test-path conventions. OpenCode matches
       # whole normalized paths: `*` spans any run of characters including `/`, `?`
       # is one character, last matching rule wins. So `tests/*` already covers
@@ -291,31 +304,34 @@ agents:
     core_skills: [code-review]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read, readonly_inspect]
+      sets: [base, specialist, tool_output, git_read, gh_read, readonly_inspect, env_guard]
       rules: []
+    # H2: judges stay read-only — no shell tool on any platform. They receive
+    # diff + criteria and inspect via read-only tools; anything else is denied.
     claude:
-      tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
+      tools: [Read, Grep, Glob, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
     antigravity:
-      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, run_command]
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content]
 
   security-auditor:
     description: "Use this agent for high-risk changes: authentication, authorization, sensitive data, secrets, dependencies, migrations, infrastructure or deployment. Read-only independent audit."
     core_skills: [security-engineering]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, shell_ask_readonly, git_read, gh_read, readonly_inspect]
+      sets: [base, specialist, tool_output, git_read, gh_read, readonly_inspect, env_guard]
       rules: []
+    # H2: judges stay read-only — no shell tool on any platform (see reviewer).
     claude:
-      tools: [Read, Grep, Glob, Bash, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
+      tools: [Read, Grep, Glob, Skill, WebSearch, WebFetch, "mcp__context7__*", "mcp__gh_grep__*"]
     antigravity:
-      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content, run_command]
+      tools: [view_file, list_dir, find_by_name, grep_search, search_web, read_url_content]
 
   debugger:
     description: "Use this agent when a failure has an unknown cause, a fix has failed or behaviour is intermittent. Reproduces and proves root cause without editing source."
     core_skills: [debugging]
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run]
+      sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run, env_guard]
       rules:
         - [edit, ".agents/tmp/*", allow]
     claude:

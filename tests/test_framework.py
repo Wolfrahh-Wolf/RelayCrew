@@ -103,10 +103,12 @@ class Permissions(unittest.TestCase):
             ("reviewer", "shell", "Select-String foo bar", "allow"),
             ("reviewer", "shell", "Get-ChildItem src", "allow"),
             ("reviewer", "shell", "rg foo src", "allow"),
-            ("reviewer", "shell", "npm test", "ask"),
+            # H2: judges stay read-only — anything outside the read-only
+            # allow-list is denied, not asked.
+            ("reviewer", "shell", "npm test", "deny"),
             ("reviewer", "list", "src", "allow"),
             ("security-auditor", "shell", "Select-String secret src", "allow"),
-            ("security-auditor", "shell", "npm audit", "ask"),
+            ("security-auditor", "shell", "npm audit", "deny"),
             ("security-auditor", "list", "src", "allow"),
             ("implementer", "shell", "npm test", "allow"),
             ("implementer", "shell", "npm run typecheck", "allow"),
@@ -123,8 +125,46 @@ class Permissions(unittest.TestCase):
             ("implementer", "shell", "git push origin main", "ask"),
             ("implementer", "shell", "git reset --hard HEAD~1", "ask"),
             ("tester", "shell", "python test_api.py", "allow"),
-            ("reviewer", "shell", "npm audit", "ask"),
+            ("reviewer", "shell", "npm audit", "deny"),
         ], mode="autonomous")
+
+    def test_env_shell_guard(self):
+        """H1: no agent may read env files through the shell; the read tool's
+        ask/allow behavior (test_secrets) is untouched. Fail-closed: even
+        .env.example is denied via shell."""
+        agents = common.load_agent_map()["agents"]
+        denied = [(agent, "shell", cmd, "deny")
+                  for agent in agents
+                  for cmd in ("cat .env", "Get-Content .env.local", "head -50 .env.production",
+                              "git diff .env", "cat config/.env", "cat .env.example")]
+        self.expect(denied, mode="strict")
+        self.expect(denied, mode="autonomous")
+        # Positive controls: ordinary inspection is unaffected.
+        self.expect([
+            ("implementer", "shell", "cat src/app.ts", "allow"),
+            ("architect", "shell", "cat README.md", "allow"),
+            ("tester", "shell", "cat tests/test_api.py", "allow"),
+            ("reviewer", "shell", "rg TODO src", "allow"),
+            ("implementer", "shell", "git status", "allow"),
+        ])
+
+    def test_env_guard_is_the_final_set(self):
+        """env_guard denies must run after every shell-allow set (last match wins)."""
+        for name, agent in common.load_agent_map()["agents"].items():
+            with self.subTest(agent=name):
+                self.assertEqual(agent["opencode"]["sets"][-1], "env_guard")
+
+    def test_judges_have_no_shell_grants(self):
+        """H2: reviewer and security-auditor stay read-only on every platform."""
+        config = common.load_agent_map()
+        for name in ("reviewer", "security-auditor"):
+            with self.subTest(agent=name):
+                claude = yaml.safe_load(common.render_agent(config, name, "claude").split("---\n")[1])
+                self.assertNotIn("Bash", claude["tools"])
+                antigravity = yaml.safe_load(common.render_agent(config, name, "antigravity").split("---\n")[1])
+                self.assertNotIn("run_command", antigravity["tools"])
+                self.expect([(name, "shell", "git status", "allow"),
+                             (name, "shell", "python -c", "deny")])
 
     def test_tool_output_stays_readable(self):
         saved = "~/.local/share/opencode/tool-output/tool_1"
