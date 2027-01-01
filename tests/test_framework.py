@@ -114,6 +114,10 @@ class Permissions(unittest.TestCase):
             ("lead", "shell", "git commit -m fix", "allow"),
             ("lead", "shell", "git add src", "allow"),
             ("lead", "shell", "npm test", "allow"),
+            # ADR-0003 D9: the gate line the lead routes from — scoped to the
+            # gate script only; any other bash invocation stays denied.
+            ("lead", "shell", "bash scripts/gate.sh abc123", "allow"),
+            ("lead", "shell", "bash -c rm -rf build", "deny"),
             ("lead", "shell", "git push origin main", "deny"),
             ("lead", "shell", "npm install", "deny"),
             ("architect", "shell", "git status", "deny"),

@@ -194,6 +194,9 @@ agents:
         - [shell, "git branch *", allow]
         - [shell, "git checkout *", allow]
         - [shell, "git switch *", allow]
+        # Gate script (D9): the lead routes from the gate line at diff time —
+        # a deterministic, user-editable project file, not a general shell.
+        - [shell, "bash scripts/gate.sh *", allow]
         - [skill, "project-ops", allow]
         - [subagent, "architect", allow]
         - [subagent, "implementer", allow]

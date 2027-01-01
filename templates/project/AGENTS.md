@@ -49,14 +49,32 @@ If code and specs disagree, report it and ask which is right. Never silently cha
 
 ## Triage
 
-| Class | Signals | Route | Task file |
+Two points: the lead sets the floor at request time (1 line, may only raise); `scripts/gate.sh` sets the final lane at diff time (0 model tokens). **The gate line picks the lane, not the class default.**
+
+**Stage 1 — request time (lead):**
+
+- `risk.yaml` keyword/path match → risk floor. A boundary match (auth, payments, PII writes, crypto, secrets, upload, migrations, infra, CI/CD — full list in `risk.yaml`) requires `security-auditor` however small the diff looks; risk may land in code not yet written.
+- Mode floor: in `production`, nothing non-trivial is solo.
+- Class signals: no change → Question · read-only → Review/Audit · unknown cause → Unclear-failure · multi-component → Complex.
+
+**Stage 2 — diff time (`scripts/gate.sh`, final):**
+
+| Lane | Route |
+|---|---|
+| `SOLO` | Lead codes in-session: small focused diff, tests in the diff, `risk=none`, no protected paths, mode `prototype`/`standard`. Lane thresholds live in the script only — tune them there, never here. |
+| `JUDGED` | Everything else non-complex: `implementer` → required judges per risk tier (diff + criteria only, frozen base SHA). |
+| `TEAM` | Complex ∨ migration ∨ ≥ 2 writers ∨ (`production` ∧ non-trivial) ∨ parallel-implementer flag. |
+
+Final lane = **max(stage-1 floor, gate result)**. The script fails loud (`gate: ERROR` + non-zero exit — never a silent lane); anomalies raise one lane. E2E only when a user-facing flow path changed or the task file carries a `Module complete:` marker; else `E2E: n/a`.
+
+| Class | Signals | Route (floor — the gate line decides the lane) | Task file |
 |---|---|---|---|
 | Question | No change needed | Answer from `docs/` or `explore` | No |
 | Review / Audit | Read-only review or audit | `reviewer` / `architect` (+ `security-auditor` if high-risk) | If multi-agent |
-| Trivial | Comments, copy, wording, obvious 1-file edit | `implementer` (typecheck/lint/unit only) | No |
-| Standard | Clear feature, fix, or module | `implementer` → `tester` (scoped Playwright E2E) → `reviewer` (plan review only if ambiguous/cross-cutting) | If multi-agent |
-| Complex | Cross-cutting, migration, new component | `explore` → `architect` (plan + review) → `implementer` → `tester` (scoped E2E) → `reviewer` | Yes |
-| Unclear failure | Unknown cause | `debugger` → `implementer` → `tester` → `reviewer` | Yes |
+| Trivial | Comments, copy, wording, obvious 1-file edit | Solo lane, or `implementer` (typecheck/lint/unit only) | No |
+| Standard | Clear feature, fix, or module | `implementer` → judges the gate line requires | If multi-agent |
+| Complex | Cross-cutting, migration, new component | `explore` → `architect` (plan + review) → team lane | Yes |
+| Unclear failure | Unknown cause | Obvious cause (stack trace, repro) → `implementer` directly; no repro info or 1 failed fix attempt → `debugger`; non-reproducible → `debugger` | Yes |
 
 **High risk:** auth, authz, sessions, payments, PII, crypto, secrets, file upload, new public input surfaces, dependencies, migrations, infra, CI/CD. Adds `security-auditor` in `standard` and `production`.
 
@@ -71,9 +89,13 @@ If code and specs disagree, report it and ask which is right. Never silently cha
 1. **Triage** (`Mode`, `Class`, `Risk`) in 1 line. On post-compaction resume, read the active task file's `Context summary` first.
 2. **Brief (≤100 tokens; omit empty lines; no `Skills:` line):** `task:` (`review | audit | test | build`) / `ac:` (acceptance criteria, **verbatim** — the user's words, not a paraphrase) / `diff:` (`.agents/run/<id>/diff.patch`) / `gate:` (gate-line output) / `own:` (owned paths — build/spec-test) / `api:` (signatures — spec-test only). Big intermediates live in `.agents/tmp/` files referenced by path, never pasted.
 3. **Report (≤150 tokens):** workers return `Status:` (`Done | Blocked | Failed`) / `Changes:` / `Evidence:` / `Open:`; judges and verifiers return `pass | fail` plus one line per `critical`/`high` finding (`file:line — defect → fix`), medium/low listed once. Quality rules: judges test the verbatim criteria and never receive the author's summary — diff + criteria only, against the frozen base SHA. Fix rounds send one merged brief and **resume the same session** on the delta; max **2 cycles** per cause, then escalate.
-4. **Code & verify:** work on a scoped branch (`feat/<scope>`, `fix/<scope>`, `test/<scope>`, `refactor/<scope>`). Build clean, production-grade code — no speculative abstractions, churn, or AI slop. Use the project's `verify:dev` script for local E2E when present.
+4. **Code & verify:** work on a scoped branch (`feat/<scope>`, `fix/<scope>`, `test/<scope>`, `refactor/<scope>`). Build clean, production-grade code — no speculative abstractions, churn, or AI slop. Use the project's `verify:dev` script for local E2E when present. After the writer's commit, the lead runs `scripts/gate.sh <base-sha>` — its `gate:` line confirms the lane and feeds every judge brief.
 5. **Findings & docs:** send `critical`/`high` findings back to `implementer` (escalate after **2 failed cycles**). Every finding gets a verdict: `fix-now` or `won't-fix` (1-line reason); cap parked items in `docs/TASKS.md` at **5**. **Docs ride along:** update the affected doc section in the same commit (post-implementation only). Update `docs/MEMORY.md` only for real decisions/pitfalls.
 6. **Close:** run local CI checks, ask before pushing/merging, and keep commits as `Type(scope): Title Case Description`.
+
+## Overrides
+
+Request-time overrides (`solo it`, `skip E2E`, `treat as boundary`, `force team`) are complied with and logged in 1 line. `AGENTS.md` is the only human-facing rules file — `risk.yaml` and the gate script's named constants are machine config the user edits directly; agents never restructure either on their own. Overrides can raise risk or lane freely; **lowering** below a boundary-risk floor or skipping an approval gate requires an explicit user instruction — never model-initiated. The approval gates and Safety rules below are unoverridable.
 
 ## Approval gates & Safety
 
