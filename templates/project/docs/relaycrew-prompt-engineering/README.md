@@ -4,11 +4,11 @@ Use this skill to turn rough, informal requests into clean, structured prompts f
 
 ## What it does
 
-When you paste a messy task description — typos, mixed languages, several outcomes bundled together, incomplete — the **RelayCrew Prompt Engineer** skill produces one structured prompt per outcome that the RelayCrew coordinator can triage and execute without guessing.
+When you paste a messy task description — typos, mixed languages, several outcomes bundled together, incomplete — the **RelayCrew Prompt Engineer** skill produces one structured prompt per outcome that the RelayCrew lead can triage and execute without guessing.
 
 ## How to use it
 
-1. **In OpenCode** — load this skill from `docs/relaycrew-prompt-engineering/SKILL.md` when you need to structure a request for the coordinator.
+1. **In OpenCode** — load this skill from `docs/relaycrew-prompt-engineering/SKILL.md` when you need to structure a request for the lead.
 2. **As a human** — read `SKILL.md` to learn how RelayCrew prompts should be shaped (Goal, Context, Scope, Acceptance criteria, etc.).
 
 ## Quick reference
@@ -16,7 +16,7 @@ When you paste a messy task description — typos, mixed languages, several outc
 | Section | Content |
 |---|---|
 | Section 1 | Prime directive: never invent facts |
-| Section 2 | System digest (coordinator, agents, classes, risk, rules) |
+| Section 2 | System digest (lead, agents, classes, risk, rules) |
 | Section 3 | Pipeline: parse → classify → fill schema → emit |
 | Section 4 | Prompt schema (Goal, Context, Scope, Criteria, etc.) |
 | Section 5 | When to ask the user (blocking gaps) |

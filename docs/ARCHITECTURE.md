@@ -19,7 +19,7 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 
 | Agent | Role | Scope |
 |---|---|---|
-| **orchestrator** | Control-plane | Triage, parallel dispatch, task state, quality gates, docs sync. Zero shell. |
+| **lead** | Control-plane | Triage, solo-lane coding, dispatch, task state, quality gates, docs sync. Scoped shell only. |
 | **architect** | Design | Requirements, system design, specs (PRD, ARCHITECTURE, DB, API-CONTRACTS, DESIGN, SECURITY, DEPLOYMENT), ADRs, task breakdown. Read-only to source code. |
 | **implementer** | Code | Production code, delivery configs, README, CHANGELOG. Full code authoring. |
 | **tester** | Verification | Unit, integration, E2E, Playwright tests. Independent from implementer. |
@@ -43,7 +43,7 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 | 10 | `git-version-control` | `implementer`, `debugger` | Branching, commits, history, GitHub CLI |
 | 11 | `devops-deployment` | `implementer`, `security-auditor`, `debugger` | Containers, CI/CD, releases, rollbacks, monitoring |
 | 12 | `technical-documentation` | `implementer`, `architect` | README, CHANGELOG, specs, API docs |
-| 13 | `project-ops` | `orchestrator` | Onboarding, playbooks, tasks, memory |
+| 13 | `project-ops` | `lead` | Onboarding, playbooks, tasks, memory |
 | 14 | `docx-documents` | `implementer`, `architect` | Word document creation, editing, conversion |
 | 15 | `pdf-documents` | `implementer`, `architect` | PDF extraction, merging, forms, creation |
 | 16 | `pptx-presentations` | `implementer`, `architect` | PowerPoint deck creation, templating |

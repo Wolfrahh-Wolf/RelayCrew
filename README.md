@@ -28,7 +28,7 @@ Single-agent AI coding tools frequently hallucinate, introduce undetected securi
 
 | Agent | Responsibility | Writes | Tool Permissions |
 |---|---|---|---|
-| **orchestrator** | Triages requests, delegates to specialists, tracks status, enforces quality gates | Task files, `docs/TASKS.md`, `docs/MEMORY.md` | Coordinator |
+| **lead** | Triages requests, does small work itself, dispatches specialists, tracks status, enforces quality gates | Task files, `docs/TASKS.md`, `docs/MEMORY.md`, source (solo lane only) | Triage + scoped shell |
 | **architect** | Requirements elicitation, system architecture, data models, API contracts, ADRs | Spec docs (`docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DB.md`, `docs/API-CONTRACTS.md`), ADRs | Read-only to source code |
 | **implementer** | Feature code, bug fixes with known cause, refactoring, delivery configs | Application source, README, CHANGELOG | Full code authoring |
 | **tester** | Independent verification, automated unit/integration/E2E test suites, Playwright | Test files (`tests/*`, `e2e/*`, `*.spec.*`) | Tests & browser sandbox |
@@ -36,7 +36,7 @@ Single-agent AI coding tools frequently hallucinate, introduce undetected securi
 | **security-auditor** | Deep audit of high-risk changes (auth, secrets, migrations, data flows, crypto) | *Nothing (Read-only)* | Read-only security audit |
 | **debugger** | Root-cause analysis, bug reproduction, and isolation without editing source | *Nothing (Read-only)* | Diagnostic logs & reproduction |
 
-> **Note for Claude Code and Antigravity:** The main interactive session acts as the coordinator following `AGENTS.md`, delegating directly to the specialist subagents. In OpenCode V2, `orchestrator` operates as the primary agent.
+> **Note for Claude Code and Antigravity:** The main interactive session acts as the `lead` following `AGENTS.md` — it does small scoped work itself and delegates the rest to specialist subagents. In OpenCode, `lead` is the default primary agent.
 
 ---
 
@@ -129,7 +129,7 @@ python scripts/sync.py path/to/your-project
 
 Once injected:
 1. Open your project in your preferred tool (**OpenCode**, **Claude Code**, or **Antigravity**).
-2. Prompt the coordinator:
+2. Prompt the lead:
    > *"Please onboard this repository and fill in the placeholders in `AGENTS.md`."*
 3. The agents will inspect your stack, package files, and test commands to bootstrap `docs/` and lock in project-specific conventions.
 
@@ -155,7 +155,7 @@ All skills strictly conform to the RelayCrew skill specification and pass automa
 
 ## Prompt Engineering Skill
 
-To turn rough, informal user requests into structured RelayCrew prompts, RelayCrew ships a **standalone prompt-engineering skill** at `docs/relaycrew-prompt-engineering/SKILL.md` (injected into target projects via `sync.py`). It accepts messy input — typos, mixed languages, bundled outcomes — and produces clean, field-structured prompts the coordinator can triage without guessing. Zero hallucination, conditional approvals handled, multi-outcome splitting, and a verbatim Clarification rule on every output.
+To turn rough, informal user requests into structured RelayCrew prompts, RelayCrew ships a **standalone prompt-engineering skill** at `docs/relaycrew-prompt-engineering/SKILL.md` (injected into target projects via `sync.py`). It accepts messy input — typos, mixed languages, bundled outcomes — and produces clean, field-structured prompts the lead can triage without guessing. Zero hallucination, conditional approvals handled, multi-outcome splitting, and a verbatim Clarification rule on every output.
 
 ---
 

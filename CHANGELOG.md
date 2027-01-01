@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Orchestrator Renamed To Lead With Solo-Lane Permissions (ADR-0003 D1/D2)**: The `orchestrator` agent is now `lead` and is the platform's default main-session agent (OpenCode `default_agent`, Claude Code main session, Antigravity `mainAgent`). The lead is no longer zero-shell: it gains `readonly_inspect`, `test_run`, and commit mechanics (`git add/commit/branch/checkout/switch`) so it can run its own Verify/Commit steps in the solo lane, plus source-edit rights for triaged solo diffs. Hard floors stay: `docs/SECURITY.md`, `docs/TECH-STACK.md`, and `docs/adr/` remain denied (the lead must not gate its own work), approval-gate paths remain `ask`, no general shell, and `env_guard` stays the final permission set. Prompt-level rules in `lead.md` forbid source edits outside a triaged solo task.
 - **All SKILL.md Standards Standardized**: Cross-references updated to `skill-name/file.md` format across 8 skill files (`architecture-planning`, `backend-engineering`, `debugging`, `devops-deployment`, `frontend-engineering`, `project-ops`, `technical-documentation`, `testing-engineering`).
 - **validate.py section() Fixed**: Regex corrected to properly capture content between headings — added newline after heading pattern and strips trailing `## ` consumed by lookahead.
 - **Branch Renamed**: `refact/fix` → `fix/cross-ref` to resolve git ref conflict (`refs/heads/refact` exists on remote).

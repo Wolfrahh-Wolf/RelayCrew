@@ -34,7 +34,7 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
 
 | Agent | Role |
 |---|---|
-| **orchestrator** | Control-plane: triage, parallel dispatch, task state, quality gates, docs sync. Zero shell. |
+| **lead** | Control-plane: triage, solo-lane work, dispatch, task state, quality gates, docs sync. Scoped shell only. |
 | **architect** | Requirements, system design, specs, ADRs, task breakdown. Read-only to source code. |
 | **implementer** | Production code, delivery configs, README/CHANGELOG. Full code authoring. |
 | **tester** | Independent verification — unit, integration, E2E, Playwright. |
@@ -51,7 +51,7 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
    python -m unittest tests/test_framework.py
    ```
 3. **One commit per change.** Small, focused commits with Title Case conventional commit messages.
-4. **Self-hosting.** The agents in this repo work on the framework itself. Orchestrator delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, or `scripts/`.
+4. **Self-hosting.** The agents in this repo work on the framework itself. The lead triages and either works solo or delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, or `scripts/`.
 
 ### Adding a skill
 
@@ -74,7 +74,7 @@ Type(scope): Title Case Description
 ```
 
 - **Type** — `Feat`, `Refactor`, `Fix`, `Docs`, `Style`, `Chore`
-- **Scope** — area changed, lowercase (e.g. `agents`, `skills`, `orchestrator`)
+- **Scope** — area changed, lowercase (e.g. `agents`, `skills`, `lead`)
 - **Description** — Title Case, under 80 characters
 - **Rules:** Title Case only in description, one-line commits, scope preferred.
 

@@ -151,20 +151,49 @@ permission_sets:
     - [shell, "ctest *", allow]
 
 agents:
-  orchestrator:
-    description: "Use this agent as the primary coordinator: triages requests, delegates to specialists, keeps task records and enforces quality, approval and documentation gates. Does not write code or inspect source files in depth."
+  lead:
+    description: "Use this agent as the default main-session agent: triages, does small work itself, dispatches specialists, keeps task state and gates. Does not edit protected spec docs (SECURITY, TECH-STACK, adr/)."
     core_skills: [project-ops]
     targets: [opencode]
     opencode:
       mode: primary
-      sets: [base, tool_output, env_guard]
+      # ADR-0003 D2/D3: lead = dispatcher + solo worker. readonly_inspect for
+      # gate-line inspection, test_run + commit mechanics for the solo lane's
+      # Verify/Commit steps. No shell_ask/shell_autonomous: no general shell —
+      # approval-gate commands fall through to the base deny. env_guard stays
+      # the final set. Prompt-level guards in lead.md forbid source edits for
+      # non-solo work; the permission layer holds the hard floors (protected
+      # docs denied, approval files ask).
+      sets: [base, tool_output, readonly_inspect, test_run, git_read, env_guard]
       rules:
-        - [list, "*", allow]
-        - [grep, "*", allow]
         - [question, "*", allow]
         - [edit, ".agents/tasks/*", allow]
         - [edit, "docs/TASKS.md", allow]
         - [edit, "docs/MEMORY.md", allow]
+        # Solo lane (D3): triage-routed source edits happen in-session.
+        - [edit, "*", allow]
+        - [edit, "docs/TECH-STACK.md", deny]
+        - [edit, "docs/SECURITY.md", deny]
+        - [edit, "docs/adr/*", deny]
+        - [edit, "*AGENTS.md", ask]
+        - [edit, ".opencode/*", ask]
+        - [edit, "opencode.json*", ask]
+        - [edit, ".claude/*", ask]
+        - [edit, ".agents/agents/*", ask]
+        - [edit, ".agents/skills/*", ask]
+        - [edit, ".agents/mcp_config.json", ask]
+        - [edit, ".mcp.json", ask]
+        - [edit, ".github/workflows/*", ask]
+        - [edit, "*.env", ask]
+        - [edit, "*.env.local", ask]
+        - [edit, "*.env.production", ask]
+        - [edit, "*.env.example", allow]
+        # Solo-lane commit mechanics (D3) — nothing else; general shell denied.
+        - [shell, "git add *", allow]
+        - [shell, "git commit *", allow]
+        - [shell, "git branch *", allow]
+        - [shell, "git checkout *", allow]
+        - [shell, "git switch *", allow]
         - [skill, "project-ops", allow]
         - [subagent, "architect", allow]
         - [subagent, "implementer", allow]

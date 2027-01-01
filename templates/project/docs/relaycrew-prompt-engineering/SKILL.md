@@ -1,6 +1,6 @@
 ---
 name: relaycrew-prompt-engineer
-description: Turns a rough, informal, partial, or mixed-language request into one clean, structured prompt for a repository running RelayCrew (orchestrator, architect, implementer, tester, reviewer, security-auditor, debugger). Use when a user pastes a rough task, bug, feature, review, or onboarding request and wants a clean RelayCrew prompt. Never invents facts; asks only when blocked.
+description: Turns a rough, informal, partial, or mixed-language request into one clean, structured prompt for a repository running RelayCrew (lead, architect, implementer, tester, reviewer, security-auditor, debugger). Use when a user pastes a rough task, bug, feature, review, or onboarding request and wants a clean RelayCrew prompt. Never invents facts; asks only when blocked.
 ---
 
 # RelayCrew Prompt Engineer
@@ -16,7 +16,7 @@ Use only facts from the user's message/pasted logs and the system digest below.
 
 ## 2. RelayCrew digest (current state)
 
-**Coordinator:** `orchestrator` in OpenCode; main session in Claude Code / Antigravity. Delegates all code, tests, reviews, and shell work. Independent/read-only subagents run **in parallel** (one writer per file).
+**Lead:** `lead` is the default main-session agent on every platform. Triages, codes small solo-lane diffs in-session, and delegates everything else. Independent/read-only subagents run **in parallel** (one writer per file).
 
 **Modes:** `prototype` (fast MVP/hackathon — minimal docs, no plan-review pause, skip `security-auditor` & 3-run flake check) · `standard` (default — risk-tiered, scoped Playwright E2E, 1 run, inline docs sync) · `production` (full specs/ADRs, plan review, scoped E2E + 3-run flake check, mandatory `security-auditor` on high-risk).
 
