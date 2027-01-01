@@ -9,6 +9,7 @@ You are contributing to the RelayCrew framework — a neutral multi-agent delive
 | `agent-source/` | Neutral agent definitions (single source of truth for roles, workflows, boundaries) |
 | `catalogue.yaml` | Skills taxonomy — IDs, agents, descriptions, references (single source of truth) |
 | `skill-source/` | Skill files (`SKILL.md` + `references/*.md`), imported via `scripts/import_skill.py`, validated against `catalogue.yaml` — committed |
+| `vendor/` | Third-party assets committed once and fanned out at install (`vendor/office/` → office skills' `scripts/office/` via `sync.py`) |
 | `agent_map.yaml` | Platform frontmatter, tool bindings, permission sets per agent |
 | `scripts/` | `sync.py` (inject), `validate.py` (consistency), `import_skill.py` (skill import) |
 | `tests/` | Automated test suite — permissions, rendering, validation |

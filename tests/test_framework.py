@@ -231,24 +231,6 @@ class Rendering(unittest.TestCase):
         self.assertEqual(playwright, ["npx"] + claude_servers["playwright"]["args"], "playwright command drifted in .mcp.json")
         self.assertEqual(playwright, ["npx"] + antigravity_servers["playwright"]["args"], "playwright command drifted in .agents/mcp_config.json")
 
-    def test_office_schema_trees_stay_identical(self):
-        """The docx/pptx/xlsx skills ship byte-identical copies of
-        scripts/office/ (schemas + validators + helpers). Pin the trees together
-        so a future edit cannot silently diverge; the vendor/ dedup plan lives in
-        docs/TODO.md."""
-        skills = ("docx-documents", "pptx-presentations", "xlsx-spreadsheets")
-        trees = {}
-        for skill in skills:
-            office = common.SKILL_SOURCE / skill / "scripts" / "office"
-            trees[skill] = {p.relative_to(office).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                            for p in office.rglob("*") if p.is_file()}
-        reference = trees[skills[0]]
-        self.assertTrue(reference, f"{skills[0]}/scripts/office not found — wrong path?")
-        for skill in skills[1:]:
-            self.assertEqual(set(trees[skill]), set(reference), f"{skill}: scripts/office file list drifted from {skills[0]}")
-            for rel, digest in sorted(reference.items()):
-                self.assertEqual(trees[skill][rel], digest, f"{skill}/scripts/office/{rel} differs from {skills[0]}")
-
     def test_repository_is_consistent(self):
         self.assertEqual(quiet(validate.main, []), 0)
 
@@ -304,6 +286,37 @@ class Sync(unittest.TestCase):
         self.assertEqual(self.run_sync("--targets", "opencode"), 0)
         self.assertFalse((self.project / ".claude").exists())
         self.assertFalse((self.project / ".agents/agents").exists())
+
+    def test_office_schema_trees_stay_identical(self):
+        """vendor/office/ is the single committed copy of the office schemas
+        (39 XSDs + validators + helpers). Pin its aggregate hash so a silent
+        schema edit fails CI, then fan it out via sync and verify every
+        installed office skill receives an identical scripts/office/ tree."""
+        vendor = common.ROOT / "vendor" / "office"
+        entries = sorted((p.relative_to(vendor).as_posix(), hashlib.sha256(p.read_bytes()).hexdigest())
+                         for p in vendor.rglob("*") if p.is_file())
+        pairs = "\n".join(f"{rel}  {digest}" for rel, digest in entries)
+        self.assertEqual(
+            hashlib.sha256(pairs.encode("utf-8")).hexdigest(),
+            "4cbaf6995ed7cb4b30c783a1a4c41954b4c2aba27c568170d0b2f72081cfbb97",
+            "vendor/office aggregate hash drifted — review the change, then update the pin")
+
+        self.assertEqual(self.run_sync("--targets", "opencode,claude",
+                                       "--skills", "docx-documents,pptx-presentations,xlsx-spreadsheets"), 0)
+        skills = ("docx-documents", "pptx-presentations", "xlsx-spreadsheets")
+        trees = {}
+        for directory in (".agents/skills", ".claude/skills"):
+            for skill in skills:
+                office = self.project / directory / skill / "scripts" / "office"
+                trees[f"{directory}/{skill}"] = {p.relative_to(office).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                                                 for p in office.rglob("*") if p.is_file()}
+        reference_name = f".agents/skills/{skills[0]}"
+        reference = trees[reference_name]
+        self.assertTrue(reference, f"{reference_name}/scripts/office not fanned out — wrong path?")
+        for name, tree in trees.items():
+            self.assertEqual(set(tree), set(reference), f"{name}: scripts/office file list drifted from {reference_name}")
+            for rel, digest in sorted(reference.items()):
+                self.assertEqual(tree[rel], digest, f"{name}/scripts/office/{rel} differs from {reference_name}")
 
 
 class Import(unittest.TestCase):

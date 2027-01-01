@@ -10,6 +10,8 @@
 Generated files are tracked in .agents/relaycrew-manifest.json. A generated file
 that was edited by hand is never overwritten or deleted without --force.
 Project templates are created only when missing and are never overwritten.
+Office skills (docx/pptx/xlsx) fan the shared vendor/office tree out into
+scripts/office/ at install time; skill-source keeps one committed copy.
 """
 from __future__ import annotations
 
@@ -24,6 +26,8 @@ from common import (ROOT, SKILL_SOURCE, TARGETS, TEMPLATES, load_agent_map,
                     load_catalogue, render_agent)
 
 MANIFEST = ".agents/relaycrew-manifest.json"
+OFFICE_VENDOR = ROOT / "vendor" / "office"
+OFFICE_SKILLS = frozenset(("docx-documents", "pptx-presentations", "xlsx-spreadsheets"))
 RULE_FILES = {"AGENTS.md", "CLAUDE.md", "opencode.jsonc", ".mcp.json", ".claude/settings.json",
               ".agents/mcp_config.json"}
 AGENT_DIRS = {"opencode": ".opencode/agents", "claude": ".claude/agents",
@@ -88,6 +92,7 @@ def desired_files(targets: list, mode: str = "strict", skills_spec: str = "core"
         skill_dirs.append((".claude/skills", "claude"))
 
     missing = []
+    vendor_files = None
     for skill in select_skills(skills_spec):
         source = SKILL_SOURCE / skill["id"]
         if not (source / "SKILL.md").is_file():
@@ -101,6 +106,15 @@ def desired_files(targets: list, mode: str = "strict", skills_spec: str = "core"
             relative = item.relative_to(source).as_posix()
             for directory, owner in skill_dirs:
                 files[f"{directory}/{skill['id']}/{relative}"] = (owner, item.read_bytes())
+        if skill["id"] in OFFICE_SKILLS:
+            if vendor_files is None:
+                if not OFFICE_VENDOR.is_dir():
+                    raise SystemExit(f"error: missing shared office vendor tree: {OFFICE_VENDOR}")
+                vendor_files = {p.relative_to(OFFICE_VENDOR).as_posix(): p.read_bytes()
+                                for p in sorted(OFFICE_VENDOR.rglob("*")) if p.is_file()}
+            for relative, data in vendor_files.items():
+                for directory, owner in skill_dirs:
+                    files[f"{directory}/{skill['id']}/scripts/office/{relative}"] = (owner, data)
     return files, missing
 
 
