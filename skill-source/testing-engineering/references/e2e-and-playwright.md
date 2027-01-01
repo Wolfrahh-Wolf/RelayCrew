@@ -30,7 +30,7 @@ Critical journeys, environments, test data, flake control, and Playwright rules 
 
 - Detect: `npx playwright test --repeat-each 3` (10 for suspects), run with workers and `--workers=1`, and use `--fail-on-flaky-tests` so retry-passed tests fail the run. Retries (1 to 2 on CI) are a signal, never a cure; a retry-passed test is never `pass`.
 - Handle: reproduce with repeats and keep the trace, classify (test defect, product race, environment), fix the cause; product races are reported with the trace. Quarantine follows `strategy-and-tdd.md`.
-- Leave evidence on failure: command, full error, trace or screenshot, data ids. If E2E runs exceed 5 minutes, tell the coordinator and propose narrowing or sharding.
+- Leave evidence on failure: command, full error, trace or screenshot, data ids. If E2E runs exceed 5 minutes, tell the lead and propose narrowing or sharding.
 
 ### Playwright baseline
 ```ts

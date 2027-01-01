@@ -17,7 +17,7 @@ Delta rules for the module-wise `docs/TASKS.md` index, task files, and `docs/MEM
 ### TASKS.md: module-wise index
 - Group by module (matching `docs/ARCHITECTURE.md` components), not by date or agent. One line per task; detail lives in the task file.
 - IDs are stable and never reused, even after a task is dropped (mark `dropped`, keep the line).
-- Only the orchestrator edits status. Agents report; the orchestrator records, at every transition, immediately. A stale `in-progress` line breaks resume.
+- Only the lead edits status. Agents report; the lead records, at every transition, immediately. A stale `in-progress` line breaks resume.
 
 ```markdown
 ## orders

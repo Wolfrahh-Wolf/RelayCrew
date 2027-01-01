@@ -196,7 +196,7 @@ skills:
   - id: project-ops
     pack: core
     group: Delivery & Project Operations
-    agents: [orchestrator]
+    agents: [lead]
     description: "Use when onboarding a repository in docs/ order, choosing workflow playbooks, writing delegation briefs, or managing docs/TASKS.md, task files, and docs/MEMORY.md."
     purpose: Coordinate work and keep project state accurate.
     excludes:

@@ -59,9 +59,17 @@ class Permissions(unittest.TestCase):
 
     def test_edit_ownership(self):
         self.expect([
-            ("orchestrator", "edit", "docs/TASKS.md", "allow"),
-            ("orchestrator", "edit", ".agents/tasks/login.md", "allow"),
-            ("orchestrator", "edit", "src/app.ts", "deny"),
+            ("lead", "edit", "docs/TASKS.md", "allow"),
+            ("lead", "edit", ".agents/tasks/login.md", "allow"),
+            # Solo lane (ADR-0003 D3): lead codes small diffs in-session;
+            # protected spec docs stay denied — lead must not gate its own work.
+            ("lead", "edit", "src/app.ts", "allow"),
+            ("lead", "edit", "docs/SECURITY.md", "deny"),
+            ("lead", "edit", "docs/TECH-STACK.md", "deny"),
+            ("lead", "edit", "docs/adr/0001-db.md", "deny"),
+            ("lead", "edit", "AGENTS.md", "ask"),
+            ("lead", "edit", ".env", "ask"),
+            ("lead", "edit", ".env.example", "allow"),
             ("architect", "edit", "docs/adr/0001-db.md", "allow"),
             ("architect", "edit", "src/app.ts", "deny"),
             ("architect", "edit", "README.md", "deny"),
@@ -96,7 +104,16 @@ class Permissions(unittest.TestCase):
 
     def test_shell(self):
         self.expect([
-            ("orchestrator", "shell", "git status", "deny"),
+            # ADR-0003 D2/D3: lead inspects via readonly shell, runs tests,
+            # and commits its solo lane — but has no general shell: anything
+            # else (including approval-gate commands) falls through to deny.
+            ("lead", "shell", "git status", "allow"),
+            ("lead", "shell", "git diff --stat", "allow"),
+            ("lead", "shell", "git commit -m fix", "allow"),
+            ("lead", "shell", "git add src", "allow"),
+            ("lead", "shell", "npm test", "allow"),
+            ("lead", "shell", "git push origin main", "deny"),
+            ("lead", "shell", "npm install", "deny"),
             ("architect", "shell", "git status", "deny"),
             ("reviewer", "shell", "git status", "allow"),
             ("reviewer", "shell", "git diff main...HEAD", "allow"),
@@ -171,15 +188,15 @@ class Permissions(unittest.TestCase):
         for agent in common.load_agent_map()["agents"]:
             self.expect([(agent, "external_directory", saved, "allow")])
         self.expect([("reviewer", "external_directory", "/etc/*", "ask"),
-                     ("orchestrator", "external_directory", "/etc/*", "deny")])
+                     ("lead", "external_directory", "/etc/*", "deny")])
 
     def test_delegation_and_tools(self):
         self.expect([
-            ("orchestrator", "subagent", "security-auditor", "allow"),
-            ("orchestrator", "subagent", "general", "deny"),
-            ("orchestrator", "question", "*", "allow"),
-            ("orchestrator", "skill", "project-ops", "allow"),
-            ("orchestrator", "skill", "backend-engineering", "deny"),
+            ("lead", "subagent", "security-auditor", "allow"),
+            ("lead", "subagent", "general", "deny"),
+            ("lead", "question", "*", "allow"),
+            ("lead", "skill", "project-ops", "allow"),
+            ("lead", "skill", "backend-engineering", "deny"),
             ("implementer", "subagent", "reviewer", "deny"),
             ("implementer", "question", "*", "allow"),
             ("implementer", "github_create_pull_request", "*", "ask"),
@@ -191,21 +208,24 @@ class Permissions(unittest.TestCase):
             ("reviewer", "playwright_browser_click", "*", "deny"),
         ])
 
-    def test_orchestrator_context_firewall(self):
+    def test_lead_inspection_and_solo_scope(self):
+        """ADR-0003 D2/D3: lead reads/greps freely (solo lane + gate-line
+        inspection), keeps the env read prompts, and keeps no browser or
+        general shell. Other agents' read posture is unchanged."""
         self.expect([
-            ("orchestrator", "read", "app/main_routes.py", "allow"),
-            ("orchestrator", "read", "src/app.ts", "allow"),
-            ("orchestrator", "read", "AGENTS.md", "allow"),
-            ("orchestrator", "read", "README.md", "allow"),
-            ("orchestrator", "read", "docs/TASKS.md", "allow"),
-            ("orchestrator", "read", ".agents/tasks/009-review.md", "allow"),
-            ("orchestrator", "read", "docs/.env", "ask"),
-            ("orchestrator", "read", "api/.env.example", "allow"),
-            ("orchestrator", "grep", "app/main_routes.py", "allow"),
-            ("orchestrator", "grep", "AGENTS.md", "allow"),
-            ("orchestrator", "grep", "docs/TASKS.md", "allow"),
-            ("orchestrator", "list", ".agents/tasks", "allow"),
-            ("orchestrator", "glob", "app/*.py", "allow"),
+            ("lead", "read", "app/main_routes.py", "allow"),
+            ("lead", "read", "src/app.ts", "allow"),
+            ("lead", "read", "AGENTS.md", "allow"),
+            ("lead", "read", "README.md", "allow"),
+            ("lead", "read", "docs/TASKS.md", "allow"),
+            ("lead", "read", ".agents/tasks/009-review.md", "allow"),
+            ("lead", "read", "docs/.env", "ask"),
+            ("lead", "read", "api/.env.example", "allow"),
+            ("lead", "grep", "app/main_routes.py", "allow"),
+            ("lead", "grep", "AGENTS.md", "allow"),
+            ("lead", "grep", "docs/TASKS.md", "allow"),
+            ("lead", "list", ".agents/tasks", "allow"),
+            ("lead", "glob", "app/*.py", "allow"),
             ("reviewer", "read", "app/main_routes.py", "allow"),
             ("architect", "read", "app/models.py", "allow"),
         ])
@@ -222,15 +242,17 @@ class Rendering(unittest.TestCase):
                     self.assertEqual(meta["description"], agent["description"])
                     self.assertNotIn("{{include:", text)
 
-    def test_orchestrator_guardrails_present(self):
-        orchestrator = common.agent_body("orchestrator")
+    def test_lead_guardrails_present(self):
+        lead = common.agent_body("lead")
         agents_md = common.read(common.TEMPLATES / "AGENTS.md")
-        for text in (orchestrator, agents_md):
+        for text in (lead, agents_md):
             self.assertIn("Review / Audit", text)
             self.assertIn("post-compaction", text.lower())
-        self.assertIn("Context firewall", orchestrator)
-        self.assertIn("Spin-loop circuit breaker", orchestrator)
+        self.assertIn("Solo lane", lead)
+        self.assertIn("Explore → Plan → Code → Verify → Commit", lead)
+        self.assertIn("Spin-loop circuit breaker", lead)
         opencode_cfg = common.load_jsonc(common.TEMPLATES / "opencode.jsonc")
+        self.assertEqual(opencode_cfg["default_agent"], "lead")
         explore_perms = opencode_cfg["agents"]["explore"]["permissions"]
         self.assertIn({"action": "shell", "resource": "*", "effect": "deny"}, explore_perms)
         self.assertIn({"action": "edit", "resource": "*", "effect": "deny"}, explore_perms)
@@ -287,18 +309,18 @@ class Sync(unittest.TestCase):
     def test_install_is_complete_and_repeatable(self):
         self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all"), 0)
         for path in ("AGENTS.md", "CLAUDE.md", "opencode.jsonc", "docs/MEMORY.md",
-                     ".opencode/agents/orchestrator.md", ".claude/agents/reviewer.md",
+                     ".opencode/agents/lead.md", ".claude/agents/reviewer.md",
                      ".agents/agents/security-auditor.md",
                      ".agents/skills/backend-engineering/SKILL.md",
                      ".agents/skills/canvas-design/SKILL.md",
                      ".agents/tasks/TEMPLATE.md", ".agents/tasks/TEMPLATE-DEBUG.md"):
             self.assertTrue((self.project / path).is_file(), path)
-        self.assertFalse((self.project / ".claude/agents/orchestrator.md").exists())
+        self.assertFalse((self.project / ".claude/agents/lead.md").exists())
         self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all", "--check"), 0)
 
     def test_defaults_to_opencode_and_core_skills(self):
         self.assertEqual(self.run_sync(), 0)
-        self.assertTrue((self.project / ".opencode/agents/orchestrator.md").is_file())
+        self.assertTrue((self.project / ".opencode/agents/lead.md").is_file())
         self.assertTrue((self.project / ".agents/skills/backend-engineering/SKILL.md").is_file())
         self.assertFalse((self.project / ".agents/skills/canvas-design").exists())
         self.assertFalse((self.project / ".claude").exists())

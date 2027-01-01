@@ -1,6 +1,6 @@
 # Onboarding & Delivery Playbooks
 
-Delta rules for filling the project docs in locked order and sequencing specialist agents per work type; assumes a serial orchestrator with no shell access, so commands are delegated.
+Delta rules for filling the project docs in locked order and sequencing specialist agents per work type; assumes the lead coordinates while specialists execute.
 
 ## Rules & Decisions
 
@@ -16,8 +16,8 @@ Delta rules for filling the project docs in locked order and sequencing speciali
 | 7 | `docs/DESIGN.md` | architect | Layout, palette, typography, tokens, interaction states |
 | 8 | `docs/SECURITY.md` | architect | Auth model, trust boundaries, data classes, rules |
 | 9 | `docs/DEPLOYMENT.md` | architect | Environments, CI/CD, release steps, rollback, healthchecks |
-| 10 | `docs/MEMORY.md` | orchestrator | Seeded from decisions made in steps 1–9 |
-| 11 | `docs/TASKS.md` | orchestrator | Module-wise index seeded from the initial backlog |
+| 10 | `docs/MEMORY.md` | lead | Seeded from decisions made in steps 1–9 |
+| 11 | `docs/TASKS.md` | lead | Module-wise index seeded from the initial backlog |
 
 - Order is load-bearing: later docs cite earlier ones (ARCHITECTURE cites TECH-STACK versions; API-CONTRACTS cites PRD criteria). Ask the user only the questions that block the current doc.
 - A doc that exists but is still template text counts as missing. A domain with no surface (no DB, no UI) gets `N/A — <reason>`, never a blank section.
@@ -47,7 +47,7 @@ Each step runs alone; the next starts only after the prior report is accepted.
 - A failed gate returns to the same step with the findings attached. Default cap is 2 fix rounds, then escalate to the user with current state.
 - Re-review after fixes covers each prior blocker plus changed hunks, not a fresh full pass.
 - Skipping a playbook step needs the user's go-ahead recorded in the task file; a step is never skipped for speed.
-- The orchestrator never edits code and never runs shell; it delegates and records.
+- The lead edits code only in the solo lane and never runs general shell; it routes work and records.
 
 ### Delegation brief
 Include: task ID, one-sentence goal, numbered acceptance criteria, paths to read (file or doc section), constraints (versions, do-not-touch), 1–2 skills plus the `stack-*` ref, expected output form. Exclude: file bodies, chat history, other agents' reasoning, unrelated tasks.

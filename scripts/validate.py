@@ -15,7 +15,7 @@ import yaml
 from common import (AGENT_SOURCE, SKILL_SOURCE, TARGETS, TEMPLATES, agent_body,
                     load_agent_map, load_catalogue, load_jsonc, read, render_agent)
 
-EXPECTED_AGENTS = {"orchestrator", "architect", "implementer", "tester", "reviewer",
+EXPECTED_AGENTS = {"lead", "architect", "implementer", "tester", "reviewer",
                    "security-auditor", "debugger"}
 SPECIALIST_HEADINGS = ["## When to use", "## Inputs", "## Skills", "## Research: context7 and gh_grep",
                        "## Workflow", "## Boundaries", "## Report", "## Safety"]
@@ -97,7 +97,7 @@ def check_agents(catalogue: dict, config: dict, report: Report) -> None:
         body = agent_body(name)
         if "{{" in body:
             report.error(f"{name}: unresolved placeholder")
-        if name != "orchestrator":
+        if name != "lead":
             for heading in SPECIALIST_HEADINGS:
                 if not any(h.startswith(heading) for h in headings(body)):
                     report.error(f"{name}: missing section {heading}")

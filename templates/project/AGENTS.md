@@ -30,7 +30,7 @@ If placeholders remain: in `prototype` fill `README.md` + `docs/TASKS.md` only; 
 | Security model | `docs/SECURITY.md` | architect |
 | Deployment | `docs/DEPLOYMENT.md` | architect / implementer |
 | Usage & changelog | `README.md`, `CHANGELOG.md` | implementer |
-| Task index & durable memory | `docs/TASKS.md`, `docs/MEMORY.md` | coordinator |
+| Task index & durable memory | `docs/TASKS.md`, `docs/MEMORY.md` | lead |
 | Core rules | `AGENTS.md` | user approval required |
 
 If code and specs disagree, report it and ask which is right. Never silently change either.
@@ -39,7 +39,7 @@ If code and specs disagree, report it and ask which is right. Never silently cha
 
 | Agent | Responsibility | May edit |
 |---|---|---|
-| orchestrator | Triage, parallel dispatch, state, gates | task files, `docs/TASKS.md`, `docs/MEMORY.md` |
+| lead | Triage, solo-lane work in-session, dispatch, state, gates | task files, `docs/TASKS.md`, `docs/MEMORY.md`, source (solo lane only — never `SECURITY.md`/`TECH-STACK.md`/`adr/`) |
 | architect | Requirements, design, ADRs, plan | specs, `TECH-STACK.md`, `adr/`, task plan |
 | implementer | Code, CI config, docs ride-along | source, tests it needs, `README.md`, `CHANGELOG.md`, affected specs (post-impl) |
 | tester | Independent verification & scoped E2E | test files, fixtures, mocks |
