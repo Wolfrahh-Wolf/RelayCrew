@@ -1,6 +1,6 @@
 # ADR-0003: Lead-First Efficiency Optimization — Agents, Handoffs, Triage & Concurrency
 
-Status: **Proposed** — implementation pending
+Status: **Accepted** — implemented. D1–D19 now live in `templates/project/AGENTS.md`, `agent-source/`, `scripts/gate.sh`, `risk.yaml`, and the task templates.
 Date: 2027-01-01
 Scope: Agent roster, handoff contract, triage, lanes, concurrency, token economy, task files, agent communication, harness liberalization.
 Out of scope (deferred): skill taxonomy changes (removal/grouping/packs), `core_skills` binding changes, docs restructure.
