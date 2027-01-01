@@ -257,6 +257,10 @@ class Rendering(unittest.TestCase):
         self.assertIn("Solo lane", lead)
         self.assertIn("Explore → Plan → Code → Verify → Commit", lead)
         self.assertIn("Spin-loop circuit breaker", lead)
+        # ADR-0003 D16: verdicts only for critical/high — no per-finding table.
+        for text in (lead, agents_md):
+            self.assertNotIn("Every finding gets a verdict", text)
+            self.assertIn("critical`/`high` findings get a verdict", text)
         opencode_cfg = common.load_jsonc(common.TEMPLATES / "opencode.jsonc")
         self.assertEqual(opencode_cfg["default_agent"], "lead")
         explore_perms = opencode_cfg["agents"]["explore"]["permissions"]

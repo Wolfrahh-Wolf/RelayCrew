@@ -50,7 +50,7 @@ Each step runs alone; the next starts only after the prior report is accepted.
 - The lead edits code only in the solo lane and never runs general shell; it routes work and records.
 
 ### Delegation brief
-Include: task ID, one-sentence goal, numbered acceptance criteria, paths to read (file or doc section), constraints (versions, do-not-touch), 1–2 skills plus the `stack-*` ref, expected output form. Exclude: file bodies, chat history, other agents' reasoning, unrelated tasks.
+The field template lives in `AGENTS.md` § Workflow & Handoffs (≤100 tokens: `task`, `ac` verbatim, `diff`, `gate`, `own`, `api`; no `Skills:` line — each agent's definition owns skill selection). Content rules: task ID, one-sentence goal, numbered acceptance criteria in the user's words, paths to read (file or doc section), constraints (versions, do-not-touch). Exclude: file bodies, chat history, other agents' reasoning, unrelated tasks.
 
 ### Resuming after context loss
 Rebuild state from files in this order: the `in-progress` line in `docs/TASKS.md` → its task file → relevant `docs/MEMORY.md` entries. Ask one delegate for read-only repo state. Never trust conversational recollection over the files.
@@ -65,18 +65,19 @@ Rebuild state from files in this order: the `in-progress` line in `docs/TASKS.md
 
 ```text
 Bad brief:  "Fix the login bug, see above. Here's auth.js: <400 lines pasted>"
-Good brief: Task AUTH-07 — session survives page reload.
-            AC1 cookie persists 24h  AC2 expired session redirects to /login
-            Read: src/auth/session.js, docs/SECURITY.md §Sessions
-            Constraints: no new dependency; Express 4.x per TECH-STACK
-            Skills: backend-engineering + stack-node-express
+Good brief: task: build  own: src/auth/session.js
+            ac: AC1 cookie persists 24h; AC2 expired session redirects to /login
+            diff: .agents/run/auth-07/diff.patch  gate: gate: files=2 lines=40
+                  tests=yes risk=none lane=JUDGED
+            constraints: no new dependency; Express 4.x per TECH-STACK
+            read: docs/SECURITY.md §Sessions
 ```
 
 | Pitfall | Effect | Fix |
 |---|---|---|
 | PRD drafted from a README guess | Invented goals become acceptance criteria | Label `(unverified)`; user confirms before step 4 |
 | README commands copied from a template | First-run onboarding fails | Run each once; record the result |
-| Two agents delegated "to save time" | Conflicting edits, context overflow | One delegation at a time |
+| Two agents editing the same file | Conflicting edits | One writer per file — parallelize only independent or read-only work |
 | Gate marked passed on the author's claim | Self-approval | Require evidence from tester or reviewer |
 | Missing `stack-*` ref not flagged | Skill set never grows | Flag in TECH-STACK and `Follow-ups` |
 | Fix loop with no cap | Endless churn | Escalate after 2 rounds |
