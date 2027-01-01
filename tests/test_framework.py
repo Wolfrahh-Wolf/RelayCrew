@@ -273,6 +273,20 @@ class Rendering(unittest.TestCase):
         tester = common.agent_body("tester")
         self.assertIn("after the implementer's commit", tester)
         self.assertIn("Parallel spec-test", tester)
+
+    def test_task_template_core_fields(self):
+        # ADR-0003 D13: core template carries the resume fields incl. base SHA;
+        # non-core sections live in the append-when-applicable companion.
+        tpl = common.read(common.TEMPLATES / ".agents" / "tasks" / "TEMPLATE.md")
+        for field in ("Base SHA", "## Context summary", "## Acceptance criteria",
+                      "## Files in scope", "## Goal", "## Plan", "## Open questions",
+                      "## Next step"):
+            self.assertIn(field, tpl)
+        self.assertNotIn("## Handoff notes", tpl)
+        self.assertNotIn("## Constraints", tpl)
+        debug = common.read(common.TEMPLATES / ".agents" / "tasks" / "TEMPLATE-DEBUG.md")
+        self.assertIn("## Handoff notes", debug)
+        self.assertIn("## Constraints and assumptions", debug)
         opencode_cfg = common.load_jsonc(common.TEMPLATES / "opencode.jsonc")
         self.assertEqual(opencode_cfg["default_agent"], "lead")
         explore_perms = opencode_cfg["agents"]["explore"]["permissions"]

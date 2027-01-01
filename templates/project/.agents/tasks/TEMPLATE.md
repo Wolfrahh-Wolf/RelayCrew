@@ -3,10 +3,9 @@
 Status: planned | in-progress | in-review | blocked | done | cancelled
 Class: standard | complex | unclear-failure
 Risk: normal | high
+Base SHA: <commit this work started from — frozen review base>
 
 ## Goal
-## Constraints
-## Assumptions
 ## Plan
 ## Files in scope
 ## Acceptance criteria
@@ -19,9 +18,6 @@ Risk: normal | high
 - <agent>: <command or check> -> <result>
 
 ## Open questions
-
-## Handoff notes
-<Anyting the current agent wants the next one to know that doesn't fit elsewhere.>
 
 ## Next step
 <exactly one action the next agent should take.>
