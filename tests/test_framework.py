@@ -192,19 +192,25 @@ class Permissions(unittest.TestCase):
             ("tester", "shell", "npx playwright test", "allow"),
             ("debugger", "shell", "rm -rf build", "ask"),
         ], mode="strict")
-        # In autonomous mode, routine shell/scripts are allowed, while push/merge/publish still ask
+        # In autonomous mode, routine shell/scripts incl. push/merge are allowed
+        # (user decision 2027-01-02), while history rewrites/publish/deploy still ask
         self.expect([
             ("implementer", "shell", "python app.py", "allow"),
-            ("implementer", "shell", "git push origin main", "ask"),
+            ("implementer", "shell", "git push origin main", "allow"),
+            ("implementer", "shell", "git push", "allow"),
+            ("implementer", "shell", "git merge feat/x", "allow"),
             ("implementer", "shell", "git reset --hard HEAD~1", "ask"),
             ("tester", "shell", "python test_api.py", "allow"),
+            ("tester", "shell", "git push origin main", "allow"),
             ("reviewer", "shell", "npm audit", "deny"),
             # Lead's ask floor swaps to shell_autonomous in autonomous mode:
-            # routine shell allowed, approval-gate verbs still ask.
+            # routine shell incl. push/merge allowed, gate verbs still ask.
             ("lead", "shell", "python app.py", "allow"),
             ("lead", "shell", "npm install", "allow"),
-            ("lead", "shell", "git push origin main", "ask"),
-            ("lead", "shell", "git merge feat/x", "ask"),
+            ("lead", "shell", "git push origin main", "allow"),
+            ("lead", "shell", "git push", "allow"),
+            ("lead", "shell", "git merge feat/x", "allow"),
+            ("lead", "shell", "git rebase main", "ask"),
         ], mode="autonomous")
 
     def test_env_shell_guard(self):

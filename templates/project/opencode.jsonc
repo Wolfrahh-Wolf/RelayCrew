@@ -3,8 +3,6 @@
   "default_agent": "lead",
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
-    { "action": "shell", "resource": "git push *", "effect": "ask" },
-    { "action": "shell", "resource": "git merge *", "effect": "ask" },
     { "action": "shell", "resource": "git rebase *", "effect": "ask" },
     { "action": "shell", "resource": "git reset *", "effect": "ask" },
     { "action": "shell", "resource": "git clean *", "effect": "ask" },

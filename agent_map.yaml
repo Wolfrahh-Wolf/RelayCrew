@@ -36,9 +36,12 @@ permission_sets:
     - [shell, "*", ask]
 
   shell_autonomous:
+    # User decision (2027-01-02): push/merge are allowed in autonomous — the
+    # harness neither blocks nor prompts them. Workflow discipline (AGENTS.md
+    # §Close, lead.md §4) still has agents ask before pushing/merging. History
+    # rewrites, publish, deploy/CI, and external access stay gated. Strict mode
+    # is untouched: shell_ask prompts for everything non-allow-listed.
     - [shell, "*", allow]
-    - [shell, "git push *", ask]
-    - [shell, "git merge *", ask]
     - [shell, "git rebase *", ask]
     - [shell, "git reset *", ask]
     - [shell, "git clean *", ask]

@@ -20,7 +20,7 @@ Single-agent AI coding tools frequently hallucinate, introduce undetected securi
 - **26 Engineering Skills & 74 References:** Pre-built, version-checked guidelines covering system architecture, TDD, security auditing, database indexing, API contracts, and delivery operations.
 - **Evidence-Based Quality Gates:** Tasks only close when tests pass and verifiable command evidence is recorded.
 - **Cross-Platform Interoperability:** Build your agent team once and run it across OpenCode, Claude Code, and Antigravity without vendor lock-in.
-- **Human-in-the-Loop Safety:** Mandatory approval gates guard pushes, merges, deployments, database migrations, secrets, and dependency additions.
+- **Human-in-the-Loop Safety:** Approval gates guard deployments, releases, history rewrites, database migrations, secrets, and dependency additions. Push/merge: prompts in `strict` mode; allowed in `autonomous` (agent workflow rules still ask first).
 
 ---
 
@@ -116,7 +116,7 @@ python scripts/sync.py path/to/your-project
 | `--check` | Dry-run mode: inspect which files would be created without making changes | `python scripts/sync.py ../my-web-app --check` |
 | `--targets` | Comma-separated target platforms (`opencode`, `claude`, `antigravity`). Defaults to `opencode`. | `python scripts/sync.py ../my-web-app --targets claude,antigravity` |
 | `--skills` | Skill selection: `core` (default; 13 core skills), `extras` (13 extras), `all`, a group (`software-dev`, `quality-security`, `delivery-ops`, `docs-office`, `design-creative`), or comma-separated skill IDs | `python scripts/sync.py ../my-web-app --skills software-dev,quality-security` |
-| `--mode` | Permission profile: `autonomous` (default; auto-allows routine in-repo shell/tests, asks only on push, publish, migrations, external actions) or `strict` (asks on all shell commands outside static whitelist). | `python scripts/sync.py ../my-web-app --mode autonomous` |
+| `--mode` | Permission profile: `autonomous` (default; auto-allows routine in-repo shell/tests incl. push/merge, asks on history rewrites, publish, deploy/CI, external actions) or `strict` (asks on all shell commands outside static whitelist). | `python scripts/sync.py ../my-web-app --mode autonomous` |
 | `--force` | Overwrite generated files that were modified by hand | `python scripts/sync.py ../my-web-app --force` |
 | `--no-templates` | Install agents and skills only; skip scaffold templates in `docs/` | `python scripts/sync.py ../my-web-app --no-templates` |
 | `--diff-templates` | Print unified diffs for existing rule files that differ from templates (drift check) | `python scripts/sync.py ../my-web-app --diff-templates` |
