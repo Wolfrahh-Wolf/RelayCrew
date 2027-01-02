@@ -23,6 +23,7 @@ SKILL_HEADINGS = ["## When to use", "## Do not use for", "## References", "## St
 SECRETS = re.compile(r"AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 LINK = re.compile(r"\]\((?!https?://|mailto:|#)([^)\s]+)\)")
 FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
+PLACEHOLDER = re.compile(r"\b(TBD|lorem ipsum)\b|\[TODO\b", re.IGNORECASE)
 
 
 class Report:
@@ -164,7 +165,7 @@ def check_markdown(path, text: str, report: Report) -> None:
     label = path.relative_to(SKILL_SOURCE.parent).as_posix()
     if SECRETS.search(text):
         report.error(f"{label}: looks like it contains a secret")
-    if re.search(r"\b(TBD|lorem ipsum)\b|\[TODO", text, re.IGNORECASE):
+    if PLACEHOLDER.search(text):
         report.warn(f"{label}: possible placeholder text")
     for target in LINK.findall(FENCE.sub("", text)):
         resolved = (path.parent / target.split("#")[0]).resolve()

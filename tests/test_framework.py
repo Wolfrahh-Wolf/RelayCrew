@@ -335,6 +335,16 @@ class Rendering(unittest.TestCase):
         self.assertEqual(quiet(validate.main, []), 0)
 
 
+class Validator(unittest.TestCase):
+    def test_placeholder_check_ignores_word_suffixes(self):
+        # Regression guard: `[todos-server]` is a real SDK example link
+        # (mcp-builder v2 reference), not a `[TODO]` marker — the check
+        # needs a word boundary after TODO.
+        self.assertIsNone(validate.PLACEHOLDER.search("[todos-server](https://example.com/todos-server)"))
+        self.assertIsNotNone(validate.PLACEHOLDER.search("[TODO: fill this in]"))
+        self.assertIsNotNone(validate.PLACEHOLDER.search("Status: TBD"))
+
+
 class Sync(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
