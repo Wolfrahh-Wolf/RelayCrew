@@ -15,21 +15,15 @@ When you paste a messy task description — typos, mixed languages, several outc
 
 | Section | Content |
 |---|---|
-| Section 1 | Prime directive: never invent facts |
-| Section 2 | System digest (lead, agents, classes, risk, rules) |
-| Section 3 | Pipeline: parse → classify → fill schema → emit |
-| Section 4 | Prompt schema (Goal, Context, Scope, Criteria, etc.) |
-| Section 5 | When to ask the user (blocking gaps) |
-| Section 6 | Templates for each triage class |
-| Section 7 | Splitting multiple outcomes into separate prompts |
-| Section 8 | The Clarification rule (always present, verbatim) |
-| Section 9 | Anti-patterns and pre-emit checklist |
-| Section 10 | Output contract |
-| Section 11 | Worked examples |
+| Section 1 | Core rule: zero hallucination |
+| Section 2 | RelayCrew digest (lead, agents, classes, risk signals, rules) |
+| Section 3 | When to ask first (blocking gaps only) |
+| Section 4 | Prompt format — schema, output contract, splitting, Clarification rule |
+| Section 5 | Worked examples |
 
 ## Key principles
 
-- **One outcome per prompt.** Split multi-outcome inputs (Section 7).
+- **One outcome per prompt.** Split multi-outcome inputs (Section 4).
 - **Never invent facts.** Ask or omit — never guess.
 - **No "how".** State the outcome; leave the implementation to agents.
 - **Conditional approvals** attach to their task, not separate prompts.

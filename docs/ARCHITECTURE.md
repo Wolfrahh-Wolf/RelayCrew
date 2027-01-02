@@ -60,6 +60,8 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 
 Source of truth: `catalogue.yaml`. Skills and references are generated into `skill-source/`.
 
+Each skill also carries a `group` — `Software Dev`, `Quality & Security`, `Delivery & Ops`, `Docs & Office`, or `Design & Creative` — a selectable unit for `sync.py --skills` (slug form: `software-dev`, …).
+
 ## Execution & Load Caps
 
 | Environment | Subagents | Skills/Agent | References/Agent |

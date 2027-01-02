@@ -52,6 +52,7 @@ All skills live in `catalogue.yaml`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECT
    ```
 3. **One commit per change.** Small, focused commits with Title Case conventional commit messages.
 4. **Self-hosting.** The agents in this repo work on the framework itself. The lead triages and either works solo or delegates to specialists who edit `agent-source/`, `catalogue.yaml`, `skill-source/`, or `scripts/`.
+5. **Branch hygiene.** Once a branch is merged into `main` and pushed, delete it locally and remotely (`git push origin --delete <branch>`) — no stale branches.
 
 ### Adding a skill
 
