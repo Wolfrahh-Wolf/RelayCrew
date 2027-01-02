@@ -133,4 +133,10 @@ User has not declared their stacks — decision deferred.
 - **D — Orthogonal:** prune `stack-*` coverage for stacks never used (needs the user's
   stack list; see section 4).
 
-Nothing in this file is approved for implementation. Status: awaiting user decision.
+Status: **implemented**. The user approved option A with same-trigger merges: Batch 1 applied
+the Tier-1 trims and merged `test-design-and-doubles` + `unit-and-integration` →
+`test-authoring.md` and `rest-and-contracts` + `openapi-and-versioning` →
+`contracts-and-versioning.md`; Batch 2 applied the Tier-2 trims; Batch 5 ran the light-touch
+verification pass over the keep-fully skills (two defects fixed). Option D (stack pruning)
+was not taken — stack coverage was kept and enhanced (Batches 3–4). Record: the CHANGELOG
+"Audit Batches 1–5" entries.

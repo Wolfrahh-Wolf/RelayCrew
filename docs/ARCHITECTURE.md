@@ -32,11 +32,11 @@ RelayCrew is a neutral multi-agent delivery spec compiled into OpenCode, Claude 
 | # | Skill | Agents | Key References |
 |---|---|---|---|
 | 1 | `architecture-planning` | `architect` | requirements, ADRs, estimation, tech evaluation |
-| 2 | `frontend-engineering` | `implementer`, `reviewer`, `debugger` | React/Next.js, Jinja/HTML, state, accessibility, perf |
-| 3 | `backend-engineering` | `implementer`, `reviewer`, `debugger` | Node/Express, Python, Java, C++, auth, error handling, caching |
-| 4 | `api-engineering` | `architect`, `implementer`, `reviewer`, `security-auditor` | REST, OpenAPI, GraphQL, rate limiting |
-| 5 | `database-engineering` | `architect`, `implementer`, `reviewer`, `debugger` | PostgreSQL, MongoDB, schema, migrations, queries |
-| 6 | `testing-engineering` | `tester`, `implementer`, `reviewer` | Strategy, TDD, unit/integration, E2E/Playwright, doubles |
+| 2 | `frontend-engineering` | `implementer`, `reviewer`, `debugger` | React/Next.js, Angular, Svelte, Vue, Jinja/HTML stacks, state, accessibility & perf |
+| 3 | `backend-engineering` | `implementer`, `reviewer`, `debugger` | 11 stacks (Node/Express, Python, Next.js server, Go, Java, C++, Django, Rails, Rust, .NET, Laravel), auth, error handling, caching & performance |
+| 4 | `api-engineering` | `architect`, `implementer`, `reviewer`, `security-auditor` | Contracts & versioning (REST/OpenAPI), GraphQL, rate limiting |
+| 5 | `database-engineering` | `architect`, `implementer`, `reviewer`, `debugger` | PostgreSQL, MySQL, MongoDB, Redis, SQLite stacks; schema, migrations, queries & indexing |
+| 6 | `testing-engineering` | `tester`, `implementer`, `reviewer` | Strategy & TDD, test authoring (unit/integration, doubles), E2E/Playwright |
 | 7 | `code-review` | `reviewer` | Review checklist, severity, evidence |
 | 8 | `debugging` | `debugger` | Reproduction, isolation, root-cause proof |
 | 9 | `security-engineering` | `security-auditor`, `architect`, `reviewer` | OWASP, auth, data security, secrets, infra, CI/CD |
