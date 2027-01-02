@@ -66,6 +66,24 @@ class Permissions(unittest.TestCase):
             ("lead", "shell", "git rev-parse main", "allow"),
         ])
 
+    def test_git_dash_c_cross_cwd_reads(self):
+        # Judges/testers inspect the frozen-base diff from a cwd that may not be
+        # the repo and reach for `git -C <path> <verb>`; verb-adjacent patterns
+        # (`git diff *`) missed the prefix and fell to base deny / shell_ask.
+        self.expect([
+            ("reviewer", "shell",
+             "git -C D:\\CodeBase\\Fresh-Picks-Next-New diff --stat 3c81d27 5bbddfa", "allow"),
+            ("security-auditor", "shell", "git -C /repo log --oneline 3c81d27..5bbddfa", "allow"),
+            ("tester", "shell", "git -C D:\\repo show HEAD", "allow"),
+            ("debugger", "shell", "git -C D:\\repo rev-parse HEAD", "allow"),
+            # Dangerous -C forms must not inherit the read allow: executors ask,
+            # read-only judges deny.
+            ("reviewer", "shell", "git -C D:\\repo push origin main", "deny"),
+            ("security-auditor", "shell", "git -C D:\\repo reset --hard", "deny"),
+            ("tester", "shell", "git -C D:\\repo push origin main", "ask"),
+            ("tester", "shell", "git -C D:\\repo reset --hard", "ask"),
+        ])
+
     def test_shell_star_rules_emit_bare_companions(self):
         # OpenCode matcher generations differ on trailing " *": older builds do not
         # treat it as an optional suffix, so bare invocations ("npm run build") fell

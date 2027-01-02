@@ -61,6 +61,16 @@ permission_sets:
     - [shell, "git show *", allow]
     - [shell, "git blame *", allow]
     - [shell, "git rev-parse *", allow]
+    # `git -C <path> <verb>` reaches the repo from any cwd — judges and testers
+    # receive the frozen base SHA from a brief whose cwd may not be the repo.
+    # Verb list stays read-only; dangerous -C forms (push/reset/clean) match no
+    # allow and fall through to shell_ask (executors) or base deny (judges).
+    - [shell, "git -C * status *", allow]
+    - [shell, "git -C * diff *", allow]
+    - [shell, "git -C * log *", allow]
+    - [shell, "git -C * show *", allow]
+    - [shell, "git -C * blame *", allow]
+    - [shell, "git -C * rev-parse *", allow]
 
   gh_read:
     - [shell, "gh pr view *", allow]

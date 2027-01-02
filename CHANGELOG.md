@@ -59,6 +59,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Cross-Cwd `git -C` Reads Denied For Judges And Tester (real-session finding)**: a live
+  reviewer/security session was denied on `git -C <path> diff --stat <base> <head>` and
+  `git -C <path> log --oneline <base>..<head>` — the verb-adjacent allow patterns (`git diff *`,
+  `git log *`, …) require the verb right after `git`, so the `-C <path>` prefix matched no allow
+  and fell through to the base deny (read-only judges) or `shell_ask` (tester, which cannot
+  surface prompts as a subagent). `git_read` gained read-verb `-C` variants; dangerous `-C`
+  forms (push/reset/clean) intentionally match no allow and stay gated (ask for executors, deny
+  for judges). Pinned by `test_git_dash_c_cross_cwd_reads`.
 - **Bare-Invocation Shell Denials + Missing `git rev-parse` (real-session finding)**: a live injected session denied the lead's *every* bare shell call (`npm run build`, `npm run typecheck`, `git status`, …) while argument-carrying commands were fine. Root cause: OpenCode's wildcard matcher compiles a trailing ` *` to an optional suffix (`( .*)?`) only in newer builds — older builds require at least one argument, so `X *` never matched bare `X` and the call fell through to the base deny. `common.py` now emits an exact bare companion rule immediately after every starred shell rule, making rendered rulesets behave identically on both matcher generations (this also closes the bare-`git push` ask-gate hole for autonomous specialists). Separately, `git_read` gained `git rev-parse *`: the lead's frozen-base-SHA bookkeeping (`gate.sh <base-sha>`) needs it and no allow-list carried it. Pinned by new tests (companion adjacency for every agent × mode; rev-parse effects).
 - **Injected Template's Pack Tokens Refreshed**: The Skills bullet still offered `--skills office,design,meta` — pack names from the pre-groups taxonomy that `sync.py` now rejects (valid tokens: `core`, `extras`, group slugs, skill IDs); following the line errored. Rewritten to the current selector alongside the Antigravity path hint.
 - **README Restorations And Prompt-Guide Question Cap**: User preference restored two lines the overclaim sweep had rewritten — "production-grade" in the intro and the original Cross-Platform bullet ("Build your agent team once … without vendor lock-in"); the other four hard-flag fixes stand. The prompt-engineering skill's ask-first rule tightened per the same review: questions only for truly blocking gaps, max **2** (was 3–4), non-blocking gaps deferred to the Clarification rule instead of opening a question round; the output contract now states nothing follows the fenced block except the optional `Left out:` note. The guide README's key-principle line syncs. No test pins touched the skill files.
