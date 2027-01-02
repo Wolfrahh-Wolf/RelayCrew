@@ -10,30 +10,11 @@ Rules for eliciting, writing, and verifying requirements and acceptance criteria
 - Record each unconfirmed inference in an assumption register: ID, statement, confirmation path, owner.
 - Elicitation is finished when every must-have has a testable statement, every conflict is quoted and escalated, and the rest is **open** with an owner.
 
-| Gap | Technique | Example question |
-|---|---|---|
-| Goal unclear | Outcome, then "so that" once | "What can a user do after this ships that they cannot now?" |
-| Vague quality word | Ask for a number and a screen | "What p95 would make search 'too slow', on which page?" |
-| Scope edge | Ask for the nearest thing that is out | "Existing accounts too, or new only?" |
-| Edge cases unknown | Walk the lifecycle | "What if the user submits twice or the email exists?" |
-| Existing behavior unclear | State the observed fact | "Export drops empty-date rows today. Intended?" |
-
-### Ambiguity rewrites
-| Pattern | Before | After |
-|---|---|---|
-| Vague degree | "Search should be fast" | "NFR-009: Search shall return in <=800 ms at p95 on a 1M-record index, measured at the API." |
-| Unbounded | "Large uploads" | "FR-021: The system shall accept JPEG/PNG/WebP up to 10 MB." |
-| Escape wording | "as needed", "if possible" | State the trigger or delete the clause |
-| Compound | "validates and stores and notifies" | Split into three IDs |
-| Passive, no actor | "The record is deleted" | Name who deletes it and when |
-| Comparative, no baseline | "faster", "improved" | Baseline value and target value |
-| Undefined term | "active user" | Glossary entry with a testable definition |
-
 ### Requirement rows
-- Prefixes: `FR` function, `NFR` quality, `CON` constraint (cite source), `IF` interface, `DR` data/retention, `BR` business rule. IDs are never renumbered or reused.
-- Use one modal convention per project (`shall` binding, `should` needs a priority and reason). Match the existing docs.
-- EARS forms: ubiquitous "The X shall Y"; event "When T, the X shall Y"; state "While S, ..."; unwanted "If C, then the X shall Y"; optional "Where F, ...".
+- Prefixes: `FR`/`NFR`/`CON`/`IF`/`DR`/`BR`. IDs are never renumbered or reused.
+- One modal convention per project (`shall` binding, `should` needs a priority and reason); match the existing docs' forms.
 - Required attributes: ID, one-sentence statement, priority (Must/Should/Could/Won't), source, verification (test, inspection, analysis, demonstration), status. Only the user sets `approved`.
+- Rewrite every vague degree, unbounded quantity, escape wording ("as needed", "if possible"), compound clause, passive actor, comparative with no baseline, and undefined term into a numbered, actor-named, baselined statement before it becomes a row.
 
 ### Quality targets
 - Every `NFR` needs metric, target, measurement condition, and method, for example "p95 < 300 ms at 200 req/s on the reference environment, load test".
@@ -41,18 +22,15 @@ Rules for eliciting, writing, and verifying requirements and acceptance criteria
 - Conflicting qualities (security vs friction, encryption vs search) are recorded as a trade-off with both quoted and escalated, never silently resolved.
 
 ### Acceptance criteria
-| Format | Use when |
-|---|---|
-| Checklist line `(FR-040) ...` | One simple single-step check |
-| Given/When/Then | Behavior depends on state, with trigger and outcome |
-| Decision table | Many input combinations |
-| Measured threshold | Quality attribute |
-
-- Observable means visible at a boundary (response, UI, stored result a user sees), not internal state.
-- Given sets state, When is one action, Then asserts one outcome. Several Whens means several scenarios.
+- Observable means visible at a boundary (response, UI, stored result a user sees), not internal state. Given sets state, When is one action, Then asserts one outcome; several Whens means several scenarios.
 - Cover each category or mark it **open**: invalid input, boundary (limit and limit+1), empty/null, duplicate/retry, permission (other user's data), wrong state, concurrency, dependency failure, time (expiry, DST), data change (existing records).
 - Prefix each criterion with its requirement ID so it can be traced and pruned.
 - Weakening a criterion to make a task pass is a defect: escalate, and only the user approves the change.
+
+### Writing criteria into a task file
+- Put criteria under the task's `Acceptance criteria` heading as `- [ ] (FR-021) ...`; each line is checkable by someone who did not write it.
+- Quality criteria name the load, data, and environment; "p95 < 300 ms" with no load profile is incomplete, so mark it **open**.
+- Definition of done for a requirement: criteria pass, verification method run, evidence recorded, status moved by the user only.
 
 ## Patterns & Pitfalls
 
@@ -72,23 +50,6 @@ Good: (FR-012) Given a locked account, when the owner submits the correct passwo
 | Same text under Given and Then | Step matchers collide | Reword so each text has one meaning |
 | Silent rewrite of existing requirements | Author cannot see what changed | Report defect with ID, quote, and rule broken |
 | Adding "helpful" extra requirements | Scope grows without consent | Raise as a numbered open question |
-
-```gherkin
-# Good: one behavior, declarative, concrete data, boundary pair
-Scenario Outline: Upload size limit (FR-021)
-  Given a signed-in member
-  When the member uploads a <size> JPEG
-  Then the upload is <result>
-  Examples:
-    | size          | result                    |
-    | 10 MB         | accepted                  |
-    | 10 MB + 1 B   | rejected with error 413   |
-```
-
-### Writing criteria into a task file
-- Put criteria under the task's `Acceptance criteria` heading as `- [ ] (FR-021) ...`; each line is checkable by someone who did not write it.
-- Quality criteria name the load, data, and environment; "p95 < 300 ms" with no load profile is incomplete, so mark it **open**.
-- Definition of done for a requirement: criteria pass, verification method run, evidence recorded, status moved by the user only.
 
 ## Checks
 

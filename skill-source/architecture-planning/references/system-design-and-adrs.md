@@ -5,8 +5,7 @@ Decision rules for architecture style, boundaries, failure behavior, capacity, a
 ## Rules & Decisions
 
 ### Frame before drawing
-- List constraints (platform, budget, team size, compliance, deadlines) and quality attribute scenarios with numbers before any boxes.
-- Scenario form: stimulus, environment, response, measure ("payment provider times out 10 min -> orders queued, none lost, UI shows pending").
+- List constraints (platform, budget, team size, compliance, deadlines) and quality attribute scenarios with numbers before any boxes. Scenario form: stimulus, environment, response, measure ("payment provider times out 10 min -> orders queued, none lost, UI shows pending").
 - Unconfirmed inputs stay labelled assumption or **open**; capacity math built on them is labelled too.
 
 ### Style selection
@@ -40,11 +39,8 @@ Decision rules for architecture style, boundaries, failure behavior, capacity, a
 - Separate health checks for liveness and for readiness; one combined check gets busy instances killed (`backend-engineering`/`error-handling-and-resilience.md` for probe implementation rules).
 
 ### Capacity and scaling
-- Estimate: DAU x requests/user/day / 86,400 = average rps; multiply by an assumed peak factor; divide by measured per-instance rps; add N+1.
-- Order of response to a limit: measure, index/cache, scale up, scale out stateless tiers, then partition. Shard only on a measured limit.
+- Estimate: DAU x requests/user/day / 86,400 = average rps; multiply by an assumed peak factor; divide by measured per-instance rps; add N+1. Order of response to a limit: measure, index/cache, scale up, scale out stateless tiers, then partition. Shard only on a measured limit.
 - A cache that carries load needs its own failure row (cold start, restart).
-
-### Simplicity pass
 - For each component, ask "what breaks if removed?". If nothing, delete it. Every added service, queue, or store needs a requirement that forces it.
 
 ### ADR rules
@@ -56,14 +52,6 @@ Decision rules for architecture style, boundaries, failure behavior, capacity, a
 - Status: `proposed` (architect) -> `accepted` (only after user approval) -> `superseded by NNNN`. An ADR never authorizes gated actions (new dependency, migration, deploy).
 - Supersede by adding the new ADR and changing only the old one's status line. Never edit an accepted ADR to match what was built; report the departure.
 - Link every ADR from `docs/ARCHITECTURE.md` under Related decisions.
-
-### Capacity worked example (all inputs assumptions until measured)
-| Step | Value |
-|---|---|
-| 200,000 DAU x 20 requests/day / 86,400 | about 46 rps average |
-| Peak factor 5 (check real traffic shape) | about 230 rps |
-| Per-instance 80 rps at p95 < 300 ms (load-tested) | 230 / 80 -> 3 instances, N+1 -> 4 |
-| 4M events/day x 1 KB | about 4 GB/day, about 1.5 TB/year before indexes and replicas |
 
 ### Map decisions into `docs/ARCHITECTURE.md`
 - Constraints -> Context and boundaries; scenarios -> Quality attributes; components and data owners -> Components and responsibilities.

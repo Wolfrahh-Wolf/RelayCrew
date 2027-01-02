@@ -1,27 +1,14 @@
 # GraphQL
 
-Delta rules for GraphQL schema design, resolvers, N+1, connections, error model, cost control, and schema evolution (graphql-js, Apollo Server 4+, DataLoader; `package.json` wins).
+Delta rules for GraphQL resolvers, N+1, error model, cost control, and schema evolution (graphql-js, Apollo Server 4+, DataLoader; `package.json` wins).
 
 ## Rules & Decisions
 
-### Schema design
-- Model the domain graph, not tables. Mutations take one `input` object and return a payload type (`CreateOrderPayload { order, userErrors }`) so you can add fields later without breaking clients.
-- Names: queries are nouns, mutations verb-object (`cancelOrder`), subscriptions past-tense events. Fields camelCase, types PascalCase.
-- Nullability: non-null (`!`) only where failure of that field should null the **parent**. Fields backed by flaky downstreams are nullable so partial `data` survives.
-- IDs are opaque global IDs (`base64("Order:123")`), never raw DB keys; implement a `node(id: ID!)` lookup if clients use Relay.
-- Prefer enums and custom scalars (`DateTime`) over strings; document custom scalars' wire format.
-
-### Where HTTP status applies
-| Condition | HTTP | Body |
-|---|---|---|
-| Resolver/field error, partial success | `200` | `data` + `errors[]` |
-| Whole request invalid (parse/validation failure) | `400` | `errors[]` (no `data`) |
-| Unauthenticated at transport | `401` | Handle before execution |
-| Server crash | `500` | Generic error |
-
+### Schema pins
+- Mutations take one `input` object and return a payload type (`CreateOrderPayload { order, userErrors }`) so you can add fields later without breaking clients. IDs are opaque global IDs (`base64("Order:123")`), never raw DB keys; prefer enums and custom scalars over strings.
+- Partial success is `200` with `data` + `errors[]`; whole-request parse/validation failure is `400` without `data`; transport auth is handled before execution. Serving `application/graphql-response+json` clients: the newer GraphQL-over-HTTP spec uses `400` for invalid requests; with legacy `application/json` clients `200` is the compatibility default (unverified for your server version).
 - `errors[].extensions.code` is the machine contract (`UNAUTHENTICATED`, `FORBIDDEN`, `BAD_USER_INPUT`, `NOT_FOUND`, `INTERNAL`); `message` is human text, never stack traces or SQL. Mask unexpected errors in production.
 - Expected business failures (validation, "email taken") belong in the mutation payload (`userErrors`), not top-level `errors`.
-- Serving `application/graphql-response+json` clients: the newer GraphQL-over-HTTP spec uses `400` for invalid requests; with legacy `application/json` clients `200` is the compatibility default (unverified for your server version).
 
 ### Resolvers and N+1
 - Any resolver on a list-element field that touches I/O must go through a DataLoader; no per-row queries.
@@ -29,11 +16,7 @@ Delta rules for GraphQL schema design, resolvers, N+1, connections, error model,
 - Batch function contract: returns an array of the same length and order as `keys`; missing keys map to `null` or an `Error`, not omission. Use `WHERE id = ANY($1)` / `IN`, then re-map.
 - Authorization lives in the resolver/domain layer, **per field and per object**, not only at the root query; a loaded object reached via a different path is still protected.
 - DataLoader dedupes by key identity: object keys need a `cacheKeyFn`.
-
-### Pagination
-- Every growing list is a Relay connection (`edges { cursor node }`, `pageInfo`); implement `first`/`after` at minimum.
-- Enforce server default and max on `first`/`last` (e.g. 20 / 100); cursors are opaque and keyset-based, never raw offsets.
-- Cost of a connection is `first × child cost`; compute it before execution.
+- Every growing list is a Relay connection with enforced `first`/`last` caps (e.g. 20 / 100) and opaque keyset cursors; connection cost is `first × child cost`, computed before execution.
 
 ### Abuse control (all public endpoints)
 | Control | Default | Note |
@@ -46,7 +29,7 @@ Delta rules for GraphQL schema design, resolvers, N+1, connections, error model,
 | Request size & timeout | Set explicitly | Pair with `rate-limiting.md` using cost as the token weight |
 
 ### Schema evolution
-- Additive by default. Mark removals with `@deprecated(reason: "Use X")` and keep them through the runway (see `openapi-and-versioning.md` for runway lengths).
+- Additive by default. Mark removals with `@deprecated(reason: "Use X")` and keep them through the runway (see `contracts-and-versioning.md` for runway lengths).
 - Breaking: removing fields/types/enum values, `String`→`String!` on output is safe but on **input** is breaking; new required arguments or required input fields are breaking; changing output nullability from non-null to nullable is breaking for typed clients.
 - Run a schema diff (`graphql-inspector diff`) against the deployed schema in CI; use operation usage data (if available) before deleting deprecated fields.
 

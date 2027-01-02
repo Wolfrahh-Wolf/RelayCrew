@@ -27,8 +27,7 @@ Open only what the task needs (1–2 refs typical, max 4). No `stack-*` ref appl
 
 | Read | When |
 |---|---|
-| [references/rest-and-contracts.md](references/rest-and-contracts.md) | REST resources, methods, status codes, pagination, idempotency, error format, boundary validation, contract-first flow, Pact |
-| [references/openapi-and-versioning.md](references/openapi-and-versioning.md) | Authoring or linting an OpenAPI document, codegen, breaking-change triage, version strategy, `Deprecation`/`Sunset` |
+| [references/contracts-and-versioning.md](references/contracts-and-versioning.md) | REST contracts, status codes, pagination, idempotency, error format, boundary validation, contract-first flow, Pact, OpenAPI authoring and codegen, breaking-change triage, version strategy, `Deprecation`/`Sunset` |
 | [references/graphql.md](references/graphql.md) | GraphQL schema, resolvers, N+1, connections, error model, cost limits, schema evolution |
 | [references/rate-limiting.md](references/rate-limiting.md) | Limit algorithm, partition keys, rate-limit headers, Redis counters, client backoff |
 

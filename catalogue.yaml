@@ -75,8 +75,7 @@ skills:
       - "Server handler implementation: load backend-engineering"
       - "Deep security audits: load security-engineering"
     references:
-      rest-and-contracts: "REST contract design and error formats."
-      openapi-and-versioning: "OpenAPI specification, compatibility, and versioning."
+      contracts-and-versioning: "REST contracts, error formats, OpenAPI documents, breaking changes, versioning, and deprecation."
       graphql: "GraphQL schema and resolvers."
       rate-limiting: "API rate-limiting strategies and headers."
 
@@ -109,9 +108,8 @@ skills:
       - "CI pipeline configuration: load devops-deployment"
     references:
       strategy-and-tdd: "Test strategy and TDD."
-      unit-and-integration: "Unit and integration testing."
+      test-authoring: "Test case design, doubles, unit structure, and integration testing."
       e2e-and-playwright: "End-to-end testing with Playwright."
-      test-design-and-doubles: "Test case design, mocks, and other doubles."
 
   - id: code-review
     pack: core

@@ -29,11 +29,9 @@ Level selection, risk allocation, the test-first cycle, tester/implementer modes
 Map criteria before writing any test: one row per criterion with level, file, paths to cover. A criterion that fits no row is untestable or ambiguous: escalate, never guess intent.
 
 ### Red, green, refactor
-- **Valid red:** new test, one behavior, fails on an assertion naming the missing behavior; output recorded. A typo, import error, or missing fixture is a broken test. Reach a real failure by adding the smallest empty shell (a signature, a placeholder route).
-- **Green strategies:** obvious implementation (a few sure lines), fake it (return the expected constant), triangulate (second test with different data forces the rule). Pass the new and all earlier tests; ugliness is allowed.
-- **Refactor only on green**, one small step then run; revert a step that goes red. Never edit tests while refactoring production code; behavior changes need a new red first.
-- Same failure after 2 distinct fix attempts: revert to last green, shrink the step. A test that passes on first run is suspect until shown to fail against broken code.
-- Not test-first: spikes (throw away, restart test-first), visual styling, generated code. Legacy with no tests: add characterization tests first and label them as pinning current behavior, not requirements.
+- **Valid red:** fails on an assertion naming the missing behavior, output recorded; a typo, import error, or missing fixture is a broken test — reach a real failure with the smallest empty shell (a signature, a placeholder route).
+- **Green:** obvious implementation, fake it (expected constant), or triangulate (second test with different data); pass the new and all earlier tests; ugliness allowed. **Refactor only on green**, one small step then run, revert a step that goes red; never edit tests while refactoring production code — behavior changes need a new red first.
+- Same failure after 2 distinct fix attempts: revert to last green, shrink the step. A test that passes on first run is suspect until shown to fail against broken code. Not test-first: spikes (throw away, restart test-first), visual styling, generated code; legacy with no tests gets characterization tests first, labeled as pinning current behavior, not requirements.
 
 ### Modes
 | Mode | Tester | Implementer |
@@ -80,7 +78,7 @@ it('rejects an address without an at sign', () => {
 |---|---|
 | Ice-cream cone (many E2E, few unit) | Move rules down; keep journeys only |
 | Hourglass (unit + E2E, no integration) | Add boundary tests; wiring bugs escape otherwise |
-| Mirror test (expectation computed with the production formula) | Hand-computed literal from the requirement (`test-design-and-doubles.md`) |
+| Mirror test (expectation computed with the production formula) | Hand-computed literal from the requirement (`test-authoring.md`) |
 | Same rule asserted at three levels | Keep the lowest level that can fail |
 | Snapshot sprawl, `-u` without reading the diff | Small snapshots; review each baseline change |
 | Retry until green | Retries are a signal; fix or quarantine with approval |

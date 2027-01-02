@@ -11,16 +11,8 @@ Rules for PRD structure, user stories, task plans, sequencing, and estimates (pl
 - Deferred scope is recorded as a non-goal or open question, never omitted silently.
 
 ### Stories and slicing
-| Test (INVEST) | Failing sign | Fix |
-|---|---|---|
-| Independent | Needs another story to show anything | Reorder or merge |
-| Valuable | Layer-only ("build the table") | Make it a task under a story |
-| Estimable | Cannot size | Spike or split |
-| Small | More than a few days, more than ~5 criteria | Split vertically |
-| Testable | No observable outcome | Rewrite criteria |
-
-- Slice end to end through UI, logic, and storage. Split along workflow steps, rule variations, data variations, happy path vs edge handling, or operations (create before edit).
-- Never split by layer (frontend story, backend story) or by activity ("write tests" as a final item). Tests belong to every story and task.
+- Slice end to end through UI, logic, and storage. Split along workflow steps, rule variations, data variations, happy path vs edge handling, or operations (create before edit). Never split by layer (frontend story, backend story) or by activity ("write tests" as a final item); tests belong to every story and task.
+- A story that needs another story to show anything gets reordered or merged; a layer-only item ("build the table") becomes a task under a story; an unsizable story spikes or splits; more than a few days or ~5 criteria splits vertically.
 - Spike first when a slice's size depends on an unknown.
 
 ### Task plan rows

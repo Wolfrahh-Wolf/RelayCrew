@@ -5,24 +5,13 @@ Rules for `README.md`, `CHANGELOG.md` (Keep a Changelog 1.1/2.0, Semantic Versio
 ## Rules & Decisions
 
 ### README
-- GitHub picks the first README found in `.github/`, then the repo root, then `docs/`. Edit the one that exists; never add a second that a higher-precedence file hides.
-- Order: title and one-sentence purpose, `Requirements`, `Setup`, `Usage`, `Testing`, `Configuration`, `Documentation`. Add `License` or `Contributing` only when the repo has them.
-
-| Section | Contains | Never contains |
-|---|---|---|
-| Requirements | Minimum runtime and tool versions read from manifest engines, version files, base image, CI matrix | Versions from memory or "latest I installed" |
-| Setup | Numbered commands from clone to running, one path, expected result after each step | Alternatives, troubleshooting prose |
-| Usage | Smallest working example per main task with its output | Full option lists (link to reference) |
-| Testing | Exact commands from the project's manifest scripts | Test strategy |
-| Configuration | Table: variable name, meaning, `required` or default | Values, secrets, hostnames; use `<DATABASE_URL>` |
-| Documentation | Links to `docs/` files that exist | Links to files that do not exist |
-
-- A quick start is a miniature tutorial: about five steps, one action per code block, a visible result per step, and a link to the next page. Needing more means setup is the problem; report it.
-- Warn above any step that changes state outside the working directory (deletes data, resets a database, calls a remote service) and name the effect. Never put a destructive command in the quick start.
-- Show Windows commands beside POSIX ones if the project supports Windows; otherwise state supported platforms.
-- Use relative links; keep link text on one line (a line break breaks it on GitHub). A version appearing in several places is stated once; report disagreement.
+- GitHub picks the first README found in `.github/`, then the repo root, then `docs/`. Edit the one that exists; never add a second that a higher-precedence file hides. Keep the existing file's section order; add `License` or `Contributing` only when the repo has them.
+- Versions and commands come from the manifest (engines, version files, base image, CI matrix), never from memory or "latest I installed". Setup is one numbered path from clone to running with the expected result after each step; Usage shows the smallest working example per main task; Testing carries the manifest's exact commands, not test strategy; Documentation links only to files that exist.
+- Configuration is a table — variable name, meaning, `required` or default — with placeholders like `<DATABASE_URL>`, never values, secrets, or hostnames.
 - A new environment variable lands in `.env.example` and the README table in the same change; search the code for every variable it reads and confirm each is in both.
 - If README commands and the manifest's real scripts disagree, the manifest wins; fix the README and report any mismatch with the agent rules file.
+- Warn above any step that changes state outside the working directory (deletes data, resets a database, calls a remote service) and name the effect; never put a destructive command in the quick start. A quick start needing more than about five steps means setup is the problem — report it.
+- State supported platforms; show Windows commands beside POSIX ones if the project supports Windows. A version appearing in several places is stated once; report disagreement.
 
 ### Proving commands
 | Class | Examples | Action |

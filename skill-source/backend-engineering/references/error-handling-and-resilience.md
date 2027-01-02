@@ -1,6 +1,6 @@
 # Error Handling & Resilience
 
-Non-obvious defaults for error boundaries, deadlines, retries, idempotency, and graceful shutdown (`api-engineering/rest-and-contracts.md` owns RFC 9457 `problem+json` and `Idempotency-Key` HTTP semantics).
+Non-obvious defaults for error boundaries, deadlines, retries, idempotency, and graceful shutdown (`api-engineering/contracts-and-versioning.md` owns RFC 9457 `problem+json` and `Idempotency-Key` HTTP semantics).
 
 ## Rules & Defaults
 

@@ -44,7 +44,7 @@ Default: token bucket at the edge, sliding-window counter per key in the app.
   - **Legacy per-field** (widely deployed, not standardised): `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (delta-seconds, never an epoch).
   - **IETF draft** (draft-ietf-httpapi-ratelimit-headers, still a draft in 2026): structured `RateLimit-Policy: "burst";q=100;w=60` and `RateLimit` with remaining/reset parameters (exact parameter syntax: verify against the current draft, unverified).
 - Send them on successful responses too so clients self-throttle; keep values consistent with the enforcing counter (compute once per request).
-- `429` body is `application/problem+json` (see `rest-and-contracts.md`); never reveal other clients' usage.
+- `429` body is `application/problem+json` (see `contracts-and-versioning.md`); never reveal other clients' usage.
 
 ### Redis implementation rules (atomic counters)
 - Redis atomic counter implementation details (Lua script, `EVALSHA`, cluster hash-tags, server time, TTL, sliding-window log): see `backend-engineering/references/caching-and-performance.md`.
