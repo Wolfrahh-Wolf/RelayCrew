@@ -1,6 +1,6 @@
 # Stack: Vue
 
-Composition API reactivity, SSR and Nuxt data-fetching traps (assumes Vue 3.5.x, latest stable at writing, and Nuxt 4.x; 3.6 is upcoming; the project's locked version wins).
+Composition API reactivity, SSR and Nuxt data-fetching traps (assumes Vue 3.5.x, latest stable at writing, and Nuxt 4.x; 3.6 is in RC, not yet stable; the project's locked version wins).
 
 ## Rules & Decisions
 
@@ -20,7 +20,7 @@ Composition API reactivity, SSR and Nuxt data-fetching traps (assumes Vue 3.5.x,
 - Stale async: abort in `onWatcherCleanup` (3.5+, call before the first `await`).
 - Watchers created after an `await` or in callbacks are not auto-stopped.
 - **3.5+:** prefer `useTemplateRef`, `useId`.
-- **3.6 (upcoming):** Vapor Mode is pre-release; do not adopt or write rules on it without an explicit ask.
+- **3.6 (RC):** Vapor Mode is pre-release; do not adopt or write rules on it without an explicit ask.
 
 ### SSR and hydration
 - Module-level `ref`/store singletons leak state between requests: use per-app Pinia or Nuxt `useState`.

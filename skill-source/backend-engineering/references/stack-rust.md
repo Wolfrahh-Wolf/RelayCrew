@@ -22,6 +22,7 @@ Async, state, error and shutdown traps (assumes Rust 1.101 / edition 2024, lates
 
 ### axum
 - 0.8 path syntax is `/{id}` and `/{*rest}` `(unverified)`.
+- 0.9.0 is prepared but unreleased (at writing): `axum::serve` moves to a separate crate, `tower-log` leaves default features, and nested-router fallbacks merge — stay on 0.8.x unless the project opts in `(unverified)`.
 - Body-consuming extractors (`Json`, `Bytes`) come **last**.
 - Shared dependencies go in `State<AppState>` (cheap `Clone`); avoid `Extension` for required state, it fails at runtime.
 - `Router::layer` wraps outside-in (last added runs first); `ServiceBuilder` runs top to bottom.

@@ -48,6 +48,9 @@ Runes, load/actions, SSR and SvelteKit 3 migration traps (assumes Svelte 5.x + S
 - Cookie `path` now defaults to `/`; set it explicitly for scoped cookies.
 - Minimums: Node 22.17, TypeScript 6, Svelte 5.57.1, Vite 8.0.12. Migrate with `npx sv migrate sveltekit-3`.
 
+### Svelte 5.62 deprecations (Dec 2026)
+- Deprecated: `use:` actions (→ `{@attach}`), `class:` directives (→ `class` attribute), legacy pre-runes mode, and `{#await}` blocks when `experimental.async` is on. Confirm against the locked Svelte version before migrating.
+
 ## Patterns & Pitfalls
 
 ```svelte

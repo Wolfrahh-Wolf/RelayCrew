@@ -1,6 +1,6 @@
 # Stack: PostgreSQL
 
-PostgreSQL-specific types, lock-safe DDL, roles, RLS, JSONB, pooler, and vacuum rules (assumes PostgreSQL 15–17; the project's locked version wins, `(unverified)` marks version-gated claims to confirm via `context7`).
+PostgreSQL-specific types, lock-safe DDL, roles, RLS, JSONB, pooler, and vacuum rules (assumes PostgreSQL 15–19, 19 current at writing; the project's locked version wins, `(unverified)` marks version-gated claims to confirm via `context7`).
 
 ## Rules & Decisions
 
@@ -44,6 +44,7 @@ PostgreSQL-specific types, lock-safe DDL, roles, RLS, JSONB, pooler, and vacuum 
 - Defaults (`autovacuum_vacuum_scale_factor = 0.2`) are too lax for large hot tables; set per-table `scale_factor` (0.01–0.05) and `autovacuum_vacuum_cost_limit`.
 - `idle in transaction` sessions and long snapshots pin dead tuples; set `idle_in_transaction_session_timeout` (e.g., 30–60s) and `statement_timeout`.
 - Prefer `UPDATE`s that do not touch indexed columns (HOT updates) on write-heavy rows; lower `fillfactor` (80–90) when this matters.
+- PG19+ adds `REPACK` / `REPACK (CONCURRENTLY)` for reclaiming bloat without a full rewrite; lock behavior is version-gated — confirm on the locked major before use `(unverified)`.
 
 ### Operational defaults
 - Set per-role `statement_timeout` (e.g., 5–30s for web roles; higher only for migration/report roles) and `lock_timeout`.
@@ -85,7 +86,7 @@ SELECT u.* FROM users u WHERE NOT EXISTS (SELECT 1 FROM bans b WHERE b.user_id =
 
 ## Checks
 
-- [ ] Confirm the exact major version and extensions (`SELECT version();`) before using `uuidv7()`, `MERGE` (15+), or `security_invoker`.
+- [ ] Confirm the exact major version and extensions (`SELECT version();`) before using `uuidv7()` (18+), `MERGE` (15+), `security_invoker`, or `REPACK` (19+).
 - [ ] DDL on non-empty tables uses `CONCURRENTLY` / `NOT VALID` forms with a `lock_timeout`.
 - [ ] No `timestamp`, `serial`, `float` money, or unindexed foreign keys in new schema.
 - [ ] App role is not owner/superuser; RLS policies have a test per tenant boundary.

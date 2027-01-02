@@ -8,7 +8,7 @@ InnoDB types, online DDL, locking, replication and plan traps (assumes MySQL 8.4
 | Need | Use | Why |
 |---|---|---|
 | Production default | 9.7 LTS (8.4 LTS if already there) | Stable behavior, fixes only |
-| Newest features, can upgrade every quarter | 26.x Innovation | Calendar `YY.M` versions; support ends at the next Innovation release; behavior changes and removals land here |
+| Newest features, can upgrade every quarter | 26.x Innovation | Calendar `YY.M.P.U` versioning; support ends at the next Innovation release; behavior changes and removals land here |
 
 - The version number does **not** reveal the track: `26.7`, `26.10` are Innovation.
 - Upgrades into the 26.x lineage start only from 9.7.x LTS.
