@@ -115,7 +115,7 @@ python scripts/sync.py path/to/your-project
 | *(positional)* `project` | Path to the target project directory | `python scripts/sync.py ../my-web-app` |
 | `--check` | Dry-run mode: inspect which files would be created without making changes | `python scripts/sync.py ../my-web-app --check` |
 | `--targets` | Comma-separated target platforms (`opencode`, `claude`, `antigravity`). Defaults to `opencode`. | `python scripts/sync.py ../my-web-app --targets claude,antigravity` |
-| `--skills` | Skill selection: `core` (default; 13 core skills), `extras` (13 extras), `all`, or comma-separated skill IDs/packs | `python scripts/sync.py ../my-web-app --skills all` |
+| `--skills` | Skill selection: `core` (default; 13 core skills), `extras` (13 extras), `all`, a group (`software-dev`, `quality-security`, `delivery-ops`, `docs-office`, `design-creative`), or comma-separated skill IDs | `python scripts/sync.py ../my-web-app --skills software-dev,quality-security` |
 | `--mode` | Permission profile: `autonomous` (default; auto-allows routine in-repo shell/tests, asks only on push, publish, migrations, external actions) or `strict` (asks on all shell commands outside static whitelist). | `python scripts/sync.py ../my-web-app --mode autonomous` |
 | `--force` | Overwrite generated files that were modified by hand | `python scripts/sync.py ../my-web-app --force` |
 | `--no-templates` | Install agents and skills only; skip scaffold templates in `docs/` | `python scripts/sync.py ../my-web-app --no-templates` |
@@ -139,17 +139,15 @@ Once injected:
 
 RelayCrew includes **26 skills** with **74 references** located in `skill-source/`:
 
-| Domain | Skills |
+| Group | Skills |
 |---|---|
-| **Architecture & Planning** | `architecture-planning` |
-| **Software Engineering** | `frontend-engineering`, `backend-engineering`, `api-engineering`, `database-engineering`, `web-artifacts-builder`, `mcp-builder` |
-| **Testing & Validation** | `testing-engineering`, `webapp-testing` |
-| **Code Quality** | `code-review` |
-| **Debugging & Troubleshooting** | `debugging` |
-| **Security Engineering** | `security-engineering` |
-| **Delivery & Project Operations** | `git-version-control`, `devops-deployment`, `technical-documentation`, `project-ops`, `skill-creator` |
-| **Documents & Office** | `docx-documents`, `pdf-documents`, `pptx-presentations`, `xlsx-spreadsheets`, `doc-coauthoring` |
+| **Software Dev** | `architecture-planning`, `frontend-engineering`, `backend-engineering`, `api-engineering`, `database-engineering`, `web-artifacts-builder`, `mcp-builder` |
+| **Quality & Security** | `testing-engineering`, `code-review`, `debugging`, `security-engineering`, `webapp-testing` |
+| **Delivery & Ops** | `git-version-control`, `devops-deployment`, `project-ops`, `skill-creator` |
+| **Docs & Office** | `technical-documentation`, `doc-coauthoring`, `docx-documents`, `pdf-documents`, `pptx-presentations`, `xlsx-spreadsheets` |
 | **Design & Creative** | `frontend-design`, `theme-factory`, `canvas-design`, `algorithmic-art` |
+
+Each group is a selectable unit — `--skills software-dev,quality-security` installs just those two groups. Group display names also work verbatim as tokens.
 
 All skills strictly conform to the RelayCrew skill specification and pass automated validation via `python scripts/validate.py --require-all`.
 

@@ -82,6 +82,8 @@ def check_catalogue(catalogue: dict, report: Report) -> None:
             report.error(f"catalogue: {sid} needs references and excludes")
         if skill.get("pack", "core") not in ("core", "extras"):
             report.error(f"catalogue: {sid} pack must be 'core' or 'extras'")
+        if not str(skill.get("group", "")).strip():
+            report.error(f"catalogue: {sid} needs a non-empty group")
 
 
 def check_agents(catalogue: dict, config: dict, report: Report) -> None:

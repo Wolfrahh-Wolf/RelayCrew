@@ -5,6 +5,7 @@
     python scripts/sync.py path/to/project --targets opencode,claude
     python scripts/sync.py path/to/project --skills all
     python scripts/sync.py path/to/project --skills core,webapp-testing
+    python scripts/sync.py path/to/project --skills software-dev,quality-security
     python scripts/sync.py path/to/project --check
 
 Generated files are tracked in .agents/relaycrew-manifest.json. A generated file
@@ -50,9 +51,17 @@ def safe_path(project: Path, relative: str) -> Path:
     return destination
 
 
+def group_slug(name: str) -> str:
+    """Selection token for a catalogue group: 'Quality & Security' -> 'quality-security'."""
+    return "-".join(name.lower().replace("&", " ").split())
+
+
 def select_skills(spec: str) -> list:
     catalogue = load_catalogue()["skills"]
     by_id = {s["id"]: s for s in catalogue}
+    by_group: dict = {}
+    for s in catalogue:
+        by_group.setdefault(group_slug(s.get("group", "")), []).append(s)
     tokens = [t.strip() for t in spec.split(",") if t.strip()]
     if not tokens:
         raise ValueError("empty --skills selector")
@@ -67,8 +76,10 @@ def select_skills(spec: str) -> list:
             matches = [s for s in catalogue if s.get("pack") == "extras"]
         elif token in by_id:
             matches = [by_id[token]]
+        elif group_slug(token) in by_group:
+            matches = by_group[group_slug(token)]
         else:
-            raise ValueError(f"unknown skill or pack: {token}")
+            raise ValueError(f"unknown skill, pack, or group: {token}")
         for s in matches:
             if s["id"] not in seen:
                 seen.add(s["id"])
@@ -148,7 +159,7 @@ def main(argv=None) -> int:
     parser.add_argument("--targets", default="opencode",
                         help="comma separated: opencode,claude,antigravity (default: opencode)")
     parser.add_argument("--skills", default="core",
-                        help="core (default), all, extras, or comma-separated skill IDs/packs")
+                        help="core (default), all, extras, a group (e.g. software-dev), or comma-separated skill IDs/packs")
     parser.add_argument("--mode", choices=["strict", "autonomous"], default="autonomous",
                         help="permission mode: autonomous (auto-allow routine local shell/tests, ask on push/publish/external) or strict (ask on all shell outside whitelist)")
     parser.add_argument("--check", action="store_true", help="report differences, write nothing")

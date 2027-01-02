@@ -1,6 +1,6 @@
 ---
 name: backend-engineering
-description: "Use when implementing, reviewing, or debugging server-side code: handlers, middleware, background jobs, auth, error handling, caching, or performance in Node/Express, Python, Next.js server, Java, or C++."
+description: "Use when implementing, reviewing, or debugging server-side code: handlers, middleware, background jobs, auth, error handling, caching, or performance in Node/Express, Python, Next.js server, Go, Java, C++, Django, Rails, Rust, .NET, or Laravel."
 ---
 
 # Backend Engineering

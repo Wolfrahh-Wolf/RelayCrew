@@ -387,6 +387,20 @@ class Sync(unittest.TestCase):
         self.assertFalse((self.project / ".claude").exists())
         self.assertFalse((self.project / ".agents/agents").exists())
 
+    def test_group_selector(self):
+        """Every catalogue group is selectable by slug and by display name."""
+        catalogue = yaml.safe_load((ROOT / "catalogue.yaml").read_text(encoding="utf-8"))["skills"]
+        groups = sorted({s["group"] for s in catalogue})
+        self.assertTrue(groups)
+        for group in groups:
+            with self.subTest(group=group):
+                members = [s["id"] for s in catalogue if s["group"] == group]
+                selected = sync.select_skills(sync.group_slug(group))
+                self.assertEqual([s["id"] for s in selected], members)
+                self.assertEqual(sync.select_skills(group), selected)
+        with self.assertRaises(ValueError):
+            sync.select_skills("not-a-group")
+
     def test_office_schema_trees_stay_identical(self):
         """vendor/office/ is the single committed copy of the office schemas
         (39 XSDs + validators + helpers). Pin its aggregate hash so a silent

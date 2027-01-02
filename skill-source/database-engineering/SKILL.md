@@ -1,6 +1,6 @@
 ---
 name: database-engineering
-description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MongoDB, schemas, constraints, expand/contract migrations, backfills, queries, indexes, EXPLAIN plans, or database performance."
+description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MySQL, SQLite, MongoDB, Redis, schemas, constraints, expand/contract migrations, backfills, queries, indexes, EXPLAIN plans, or database performance."
 ---
 
 # Database Engineering

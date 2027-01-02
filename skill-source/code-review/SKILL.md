@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Use when reviewing code — a diff, commit range, or pull request — including re-review after fixes: correctness, maintainability, performance, architecture fit, baseline security, and approve/changes-required verdicts."
+description: "Use when reviewing code — a diff, commit range, or pull request — including re-review after fixes: correctness, maintainability, performance, architecture fit, or baseline security."
 ---
 
 # Code Review

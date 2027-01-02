@@ -6,9 +6,9 @@ version: 1
 skills:
   - id: architecture-planning
     pack: core
-    group: Architecture & Planning
+    group: Software Dev
     agents: [architect]
-    description: "Use when defining requirements (FR/NFR), acceptance criteria, system design, ADRs, vertical task breakdown, low/likely/high estimates, tech evaluations, or time-boxed spikes before coding."
+    description: "Use when defining requirements (FR/NFR), acceptance criteria, system design, ADRs, vertical task breakdown, estimates, tech evaluations, or spikes before coding."
     purpose: Turn vague requests into unambiguous, traceable design decisions.
     excludes:
       - "API contract detail: load api-engineering"
@@ -22,9 +22,9 @@ skills:
 
   - id: frontend-engineering
     pack: core
-    group: Software Engineering
+    group: Software Dev
     agents: [implementer, reviewer, debugger]
-    description: "Use when building, reviewing, or debugging web UI: React components, hooks, Next.js App Router, Server vs Client Components, Jinja2/HTML templates, state management, accessibility (WCAG), or Core Web Vitals (LCP, INP, CLS)."
+    description: "Use when building, reviewing, or debugging web UI: React, Angular, Svelte, Vue, or Next.js App Router (Server/Client Components), Jinja2/HTML templates, hooks, state management, accessibility (WCAG), or Core Web Vitals (LCP, INP, CLS)."
     purpose: Deliver accessible, performant, and maintainable front-end code.
     excludes:
       - "Next.js server code, Route Handlers, and Server Actions: load backend-engineering"
@@ -41,9 +41,9 @@ skills:
 
   - id: backend-engineering
     pack: core
-    group: Software Engineering
+    group: Software Dev
     agents: [implementer, reviewer, debugger]
-    description: "Use when implementing, reviewing, or debugging server-side code: handlers, middleware, background jobs, auth, error handling, caching, or performance in Node/Express, Python, Next.js server, Java, or C++."
+    description: "Use when implementing, reviewing, or debugging server-side code: handlers, middleware, background jobs, auth, error handling, caching, or performance in Node/Express, Python, Next.js server, Go, Java, C++, Django, Rails, Rust, .NET, or Laravel."
     purpose: Deliver secure, observable, production-ready server behaviour.
     excludes:
       - "HTTP, OpenAPI, or GraphQL contract design and rate-limit headers: load api-engineering"
@@ -67,7 +67,7 @@ skills:
 
   - id: api-engineering
     pack: core
-    group: Software Engineering
+    group: Software Dev
     agents: [architect, implementer, reviewer, security-auditor]
     description: "Use when designing, documenting, reviewing, or securing API contracts: REST resources, RFC 9457 errors, Idempotency-Key, pagination, OpenAPI specs, versioning, GraphQL schemas/DataLoaders, or rate limiting."
     purpose: Keep APIs clear, compatible, and secure.
@@ -81,9 +81,9 @@ skills:
 
   - id: database-engineering
     pack: core
-    group: Software Engineering
+    group: Software Dev
     agents: [architect, implementer, reviewer, debugger]
-    description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MongoDB, schemas, constraints, expand/contract migrations, backfills, queries, indexes, EXPLAIN plans, or database performance."
+    description: "Use when designing, reviewing, or debugging data layers: PostgreSQL, MySQL, SQLite, MongoDB, Redis, schemas, constraints, expand/contract migrations, backfills, queries, indexes, EXPLAIN plans, or database performance."
     purpose: Keep data correct, performant, and safely changeable.
     excludes:
       - "Application caching and connection pooling: load backend-engineering"
@@ -99,7 +99,7 @@ skills:
 
   - id: testing-engineering
     pack: core
-    group: Testing & Validation
+    group: Quality & Security
     agents: [tester, implementer, reviewer]
     description: "Use when planning, writing, running, or reviewing tests: strategy, TDD, Vitest/Jest/pytest unit and integration tests, Playwright E2E, mocks/fakes, coverage, or flaky test fixes."
     purpose: Provide evidence that behaviour meets acceptance criteria.
@@ -113,9 +113,9 @@ skills:
 
   - id: code-review
     pack: core
-    group: Code Quality
+    group: Quality & Security
     agents: [reviewer]
-    description: "Use when reviewing code — a diff, commit range, or pull request — including re-review after fixes: correctness, maintainability, performance, architecture fit, baseline security, and approve/changes-required verdicts."
+    description: "Use when reviewing code — a diff, commit range, or pull request — including re-review after fixes: correctness, maintainability, performance, architecture fit, or baseline security."
     purpose: Find real defects and report them with evidence.
     excludes:
       - "Deep security audits: load security-engineering"
@@ -125,9 +125,9 @@ skills:
 
   - id: debugging
     pack: core
-    group: Debugging & Troubleshooting
+    group: Quality & Security
     agents: [debugger]
-    description: "Use when a failure has an unknown cause, a fix failed, CI is red unexpectedly, or behaviour is intermittent: reproduce minimally, isolate with bisect/hypotheses, and prove the root cause."
+    description: "Use when a failure has an unknown cause, a fix failed, CI is red unexpectedly, or behaviour is intermittent: reproduce, isolate with bisect or hypotheses, and prove the root cause."
     purpose: Prove the root cause with evidence before any fix.
     excludes:
       - "Writing regression tests: load testing-engineering"
@@ -137,7 +137,7 @@ skills:
 
   - id: security-engineering
     pack: core
-    group: Security Engineering
+    group: Quality & Security
     agents: [security-auditor, architect, reviewer]
     description: "Use when threat modeling or auditing high-risk changes: OWASP Top 10:2025, ASVS, STRIDE, auth/IDOR, secrets exposure, dependency advisories, containers, or CI/CD pipeline security."
     purpose: Identify security risks and give actionable remediation.
@@ -153,9 +153,9 @@ skills:
 
   - id: git-version-control
     pack: core
-    group: Delivery & Project Operations
+    group: Delivery & Ops
     agents: [implementer, debugger]
-    description: "Use when branching, creating worktrees, committing, resolving merge/rebase conflicts, force-pushing safely, recovering lost commits, or opening and merging pull requests with Git and the GitHub CLI (gh)."
+    description: "Use when branching, creating worktrees, committing, resolving merge/rebase conflicts, force-pushing, recovering lost commits, or opening and merging pull requests with Git and the GitHub CLI (gh)."
     purpose: Keep history clean and every remote write deliberate.
     excludes:
       - "Reviewing code content: load code-review"
@@ -165,7 +165,7 @@ skills:
 
   - id: devops-deployment
     pack: core
-    group: Delivery & Project Operations
+    group: Delivery & Ops
     agents: [implementer, security-auditor, debugger]
     description: "Use when writing or reviewing Dockerfiles, Compose, environment/secret config, CI/CD pipelines (GitHub Actions, OIDC, action pinning), deployments, SemVer releases, rollbacks, health probes, or monitoring."
     purpose: Ship repeatably, observably, and reversibly.
@@ -179,7 +179,7 @@ skills:
 
   - id: technical-documentation
     pack: core
-    group: Delivery & Project Operations
+    group: Docs & Office
     agents: [implementer, architect]
     description: "Use when writing or syncing README.md, CHANGELOG.md, docs/ specifications, API documentation, Mermaid diagrams, or resolving code-versus-doc drift."
     purpose: Keep documentation accurate, concise, and owned.
@@ -193,7 +193,7 @@ skills:
 
   - id: project-ops
     pack: core
-    group: Delivery & Project Operations
+    group: Delivery & Ops
     agents: [lead]
     description: "Use when onboarding a repository in docs/ order, choosing workflow playbooks, writing delegation briefs, or managing docs/TASKS.md, task files, and docs/MEMORY.md."
     purpose: Coordinate work and keep project state accurate.
@@ -206,7 +206,7 @@ skills:
 
   - id: docx-documents
     pack: extras
-    group: Documents & Office
+    group: Docs & Office
     agents: [implementer, architect]
     description: "Use when creating, reading, editing, commenting on, or converting Word documents (.docx, .dotx) with formatting, tables, headers, or tracked changes."
     purpose: Create and edit faithful, validated Word documents.
@@ -219,7 +219,7 @@ skills:
 
   - id: pdf-documents
     pack: extras
-    group: Documents & Office
+    group: Docs & Office
     agents: [implementer, architect]
     description: "Use when reading, extracting text or tables, merging, splitting, rotating, watermarking, OCRing, creating, or filling forms in PDF files."
     purpose: Manipulate, extract, generate, and fill PDF files reliably.
@@ -234,7 +234,7 @@ skills:
 
   - id: pptx-presentations
     pack: extras
-    group: Documents & Office
+    group: Docs & Office
     agents: [implementer, architect]
     description: "Use when creating, reading, editing, templating, or converting PowerPoint slide decks (.pptx, .potx), layouts, charts, or speaker notes."
     purpose: Build and edit clean, visually verified presentations.
@@ -247,7 +247,7 @@ skills:
 
   - id: xlsx-spreadsheets
     pack: extras
-    group: Documents & Office
+    group: Docs & Office
     agents: [implementer, architect]
     description: "Use when creating, reading, editing, cleaning, charting, or recalculating spreadsheets (.xlsx, .xlsm, .xltx, .csv, .tsv) with Excel formulas."
     purpose: Produce formula-driven, error-free spreadsheets and tabular data.
@@ -260,7 +260,7 @@ skills:
 
   - id: doc-coauthoring
     pack: extras
-    group: Documents & Office
+    group: Docs & Office
     agents: [architect, implementer]
     description: "Use when collaboratively drafting, refining, or reader-testing proposals, assignments, essays, specs, decision docs, or structured writeups."
     purpose: Draft clear, accurate, reader-verified documents iteratively.
@@ -284,7 +284,7 @@ skills:
 
   - id: webapp-testing
     pack: extras
-    group: Testing & Validation
+    group: Quality & Security
     agents: [tester, implementer]
     description: "Use when verifying local web apps interactively with Playwright: server lifecycle, DOM reconnaissance, screenshots, UI debugging, and browser console logs."
     purpose: Verify rendered local web apps deterministically with Playwright.
@@ -320,7 +320,7 @@ skills:
 
   - id: web-artifacts-builder
     pack: extras
-    group: Software Engineering
+    group: Software Dev
     agents: [implementer]
     description: "Use when building multi-component interactive HTML artifacts bundled into a single file using React, TypeScript, Vite, Tailwind CSS, and shadcn/ui."
     purpose: Scaffold and bundle standalone interactive HTML web artifacts.
@@ -332,7 +332,7 @@ skills:
 
   - id: mcp-builder
     pack: extras
-    group: Software Engineering
+    group: Software Dev
     agents: [implementer]
     description: "Use when designing, building, or evaluating Model Context Protocol (MCP) servers in Python (FastMCP) or TypeScript (MCP SDK)."
     purpose: Build safe, well-typed, evaluated MCP servers.
@@ -348,7 +348,7 @@ skills:
 
   - id: skill-creator
     pack: extras
-    group: Delivery & Project Operations
+    group: Delivery & Ops
     agents: [implementer]
     description: "Use when creating, refining, evaluating, or benchmarking agent skills and optimizing skill descriptions for reliable triggering."
     purpose: Author, test, evaluate, and improve agent skills systematically.

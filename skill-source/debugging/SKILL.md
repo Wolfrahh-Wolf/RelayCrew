@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: "Use when a failure has an unknown cause, a fix failed, CI is red unexpectedly, or behaviour is intermittent: reproduce minimally, isolate with bisect/hypotheses, and prove the root cause."
+description: "Use when a failure has an unknown cause, a fix failed, CI is red unexpectedly, or behaviour is intermittent: reproduce, isolate with bisect or hypotheses, and prove the root cause."
 ---
 
 # Debugging

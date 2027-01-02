@@ -1,6 +1,6 @@
 ---
 name: frontend-engineering
-description: "Use when building, reviewing, or debugging web UI: React components, hooks, Next.js App Router, Server vs Client Components, Jinja2/HTML templates, state management, accessibility (WCAG), or Core Web Vitals (LCP, INP, CLS)."
+description: "Use when building, reviewing, or debugging web UI: React, Angular, Svelte, Vue, or Next.js App Router (Server/Client Components), Jinja2/HTML templates, hooks, state management, accessibility (WCAG), or Core Web Vitals (LCP, INP, CLS)."
 ---
 
 # Frontend Engineering

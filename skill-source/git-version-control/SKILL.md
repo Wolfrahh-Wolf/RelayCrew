@@ -1,6 +1,6 @@
 ---
 name: git-version-control
-description: "Use when branching, creating worktrees, committing, resolving merge/rebase conflicts, force-pushing safely, recovering lost commits, or opening and merging pull requests with Git and the GitHub CLI (gh)."
+description: "Use when branching, creating worktrees, committing, resolving merge/rebase conflicts, force-pushing, recovering lost commits, or opening and merging pull requests with Git and the GitHub CLI (gh)."
 ---
 
 # Git Version Control
