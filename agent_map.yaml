@@ -168,14 +168,18 @@ agents:
     targets: [opencode]
     opencode:
       mode: primary
-      # ADR-0003 D2/D3: lead = dispatcher + solo worker. readonly_inspect for
-      # gate-line inspection, test_run + commit mechanics for the solo lane's
-      # Verify/Commit steps. No shell_ask/shell_autonomous: no general shell —
-      # approval-gate commands fall through to the base deny. env_guard stays
-      # the final set. Prompt-level guards in lead.md forbid source edits for
+      # ADR-0003 D2/D3 (amended): lead = dispatcher + solo worker. readonly_inspect
+      # for gate-line inspection, test_run + commit mechanics for the solo lane's
+      # Verify/Commit steps. shell_ask is the ask floor — anything outside the
+      # allow-list prompts the human instead of hard-denying (autonomous swaps it
+      # for shell_autonomous: routine shell allowed, gate verbs still ask). The
+      # lead is the main-session agent — the only one that can surface a prompt —
+      # so a hard deny on approval-gate commands forced manual execution and
+      # broke the runtime-approval flow (real-session RCA). env_guard stays the
+      # final set. Prompt-level guards in lead.md forbid source edits for
       # non-solo work; the permission layer holds the hard floors (protected
       # docs denied, approval files ask).
-      sets: [base, tool_output, readonly_inspect, test_run, git_read, env_guard]
+      sets: [base, tool_output, shell_ask, readonly_inspect, test_run, git_read, env_guard]
       rules:
         - [question, "*", allow]
         - [edit, ".agents/tasks/*", allow]

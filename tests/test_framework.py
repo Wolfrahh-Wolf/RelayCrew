@@ -151,20 +151,25 @@ class Permissions(unittest.TestCase):
 
     def test_shell(self):
         self.expect([
-            # ADR-0003 D2/D3: lead inspects via readonly shell, runs tests,
-            # and commits its solo lane — but has no general shell: anything
-            # else (including approval-gate commands) falls through to deny.
+            # ADR-0003 D2/D3 (amended): lead inspects via readonly shell, runs
+            # tests, and commits its solo lane un-prompted — and carries the
+            # executors' ask floor: anything outside the allow-list (including
+            # approval-gate commands) prompts the human instead of hard-denying.
+            # The lead is the main-session agent — the only one that can surface
+            # a prompt — so a hard deny forced manual execution (real-session RCA).
             ("lead", "shell", "git status", "allow"),
             ("lead", "shell", "git diff --stat", "allow"),
             ("lead", "shell", "git commit -m fix", "allow"),
             ("lead", "shell", "git add src", "allow"),
             ("lead", "shell", "npm test", "allow"),
             # ADR-0003 D9: the gate line the lead routes from — scoped to the
-            # gate script only; any other bash invocation stays denied.
+            # gate script only; any other bash invocation asks.
             ("lead", "shell", "bash scripts/gate.sh abc123", "allow"),
-            ("lead", "shell", "bash -c rm -rf build", "deny"),
-            ("lead", "shell", "git push origin main", "deny"),
-            ("lead", "shell", "npm install", "deny"),
+            ("lead", "shell", "bash -c rm -rf build", "ask"),
+            ("lead", "shell", "git push origin main", "ask"),
+            ("lead", "shell", "git merge feat/x", "ask"),
+            ("lead", "shell", "Remove-Item build", "ask"),
+            ("lead", "shell", "npm install", "ask"),
             ("architect", "shell", "git status", "deny"),
             ("reviewer", "shell", "git status", "allow"),
             ("reviewer", "shell", "git diff main...HEAD", "allow"),
@@ -194,6 +199,12 @@ class Permissions(unittest.TestCase):
             ("implementer", "shell", "git reset --hard HEAD~1", "ask"),
             ("tester", "shell", "python test_api.py", "allow"),
             ("reviewer", "shell", "npm audit", "deny"),
+            # Lead's ask floor swaps to shell_autonomous in autonomous mode:
+            # routine shell allowed, approval-gate verbs still ask.
+            ("lead", "shell", "python app.py", "allow"),
+            ("lead", "shell", "npm install", "allow"),
+            ("lead", "shell", "git push origin main", "ask"),
+            ("lead", "shell", "git merge feat/x", "ask"),
         ], mode="autonomous")
 
     def test_env_shell_guard(self):

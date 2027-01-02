@@ -45,6 +45,7 @@ An external architect review produced an evolution proposal (all 7 agents kept).
 - Lead does non-code work itself: status questions, `docs/TASKS.md` / `docs/MEMORY.md` wording, doc phrasing.
 - **Denied:** source-code edits, `docs/SECURITY.md`, `docs/TECH-STACK.md`, `docs/adr/` (lead must not gate docs it writes), approval-gate actions.
 - Full shell rejected: the gate-keeper becoming a worker is identity drift and duplicates the implementer.
+- **Amendment (2027-01-02, RCA fix):** "approval-gate actions denied" → "approval-gate actions **ask**". The lead — the main-session agent and the only one that can surface an approval prompt — was the sole agent without the `shell_ask` floor, so push/merge/delete hard-denied and forced manual human execution, breaking the runtime-approval flow the executors already use. Lead now carries `shell_ask` (strict: everything non-allow-listed prompts the human; autonomous: `shell_autonomous`, gate verbs still ask). The gate stays human — approve-or-deny via prompt — and the narrow allow-list is unchanged; "full shell rejected" still holds as the lead's own working scope (prompt-level, `lead.md` §8).
 
 ### D3. Solo lane — lead codes in its own session
 
