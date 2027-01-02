@@ -155,7 +155,7 @@ All skills strictly conform to the RelayCrew skill specification and pass automa
 
 ## Prompt Engineering Skill
 
-To turn rough, informal user requests into structured RelayCrew prompts, RelayCrew ships a **standalone prompt-engineering skill** at `docs/relaycrew-prompt-engineering/SKILL.md` (injected into target projects via `sync.py`). It accepts messy input — typos, mixed languages, bundled outcomes — and produces clean, field-structured prompts the lead can triage without guessing. Zero hallucination, conditional approvals handled, multi-outcome splitting, and a verbatim Clarification rule on every output.
+To turn rough, informal user requests into structured RelayCrew prompts, RelayCrew ships a **standalone prompt-engineering skill** at `templates/project/docs/relaycrew-prompt-engineering/SKILL.md` (injected into target projects' `docs/` via `sync.py`). It accepts messy input — typos, mixed languages, bundled outcomes — and produces clean, field-structured prompts the lead can triage without guessing. Zero hallucination, conditional approvals handled, multi-outcome splitting, and a verbatim Clarification rule on every output.
 
 ---
 
