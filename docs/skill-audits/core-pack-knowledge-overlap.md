@@ -139,4 +139,6 @@ the Tier-1 trims and merged `test-design-and-doubles` + `unit-and-integration` �
 `contracts-and-versioning.md`; Batch 2 applied the Tier-2 trims; Batch 5 ran the light-touch
 verification pass over the keep-fully skills (two defects fixed). Option D (stack pruning)
 was not taken — stack coverage was kept and enhanced (Batches 3–4). Record: the CHANGELOG
-"Audit Batches 1–5" entries.
+"Audit Batches 1–5" entries. Section 5 leftovers: `stack-cpp.md` has since grown to 27 lines
+(Batch 4), so its under-20-line note is moot; TODO 4.2 (description trimming + stack-list
+gaps) shipped with the selectable skill groups in `2bbd93d`.
