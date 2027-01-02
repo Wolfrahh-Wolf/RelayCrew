@@ -75,4 +75,4 @@ return srv.Shutdown(sctx)
 - [ ] Go version confirmed in `go.mod`/CI image before using 1.27 APIs.
 - [ ] Server, client and DB pool all have explicit limits.
 - [ ] Every goroutine has an owner, an exit path and a shutdown wait.
-- [ ] `go test -race ./...` passes; shutdown drains within the orchestrator's grace period.
+- [ ] `go test -race ./...` passes; shutdown drains within the container orchestrator's grace period.

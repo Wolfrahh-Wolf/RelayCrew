@@ -19,7 +19,7 @@ Delta rules for production Dockerfiles (BuildKit), Compose v2, configuration/sec
 | apt | `/var/cache/apt` + `/var/lib/apt` with `sharing=locked` |
 
 - apt + cache mounts: delete `/etc/apt/apt.conf.d/docker-clean` first and do **not** `rm -rf /var/lib/apt/lists/*` in that RUN (it defeats the mount); without mounts, do the cleanup. Never `apt-get upgrade`; do not pin apt package versions on rolling distros (they disappear), pin the base digest.
-- Base choice: `distroless`/`alpine` by default; `debian-slim` when native modules need glibc (musl breaks some). Distroless has no shell, so no `wget`/`curl` `HEALTHCHECK`: rely on the orchestrator probe or a tiny in-image check binary.
+- Base choice: `distroless`/`alpine` by default; `debian-slim` when native modules need glibc (musl breaks some). Distroless has no shell, so no `wget`/`curl` `HEALTHCHECK`: rely on the container orchestrator's probe or a tiny in-image check binary.
 - Runtime hardening: numeric `USER 10001:10001`, `COPY --chown`, never end on `USER root`; run with `read_only: true` + tmpfs `/tmp`, `cap_drop: [ALL]`, `no-new-privileges`.
 - `CMD` in exec form so the app is PID 1 and receives `SIGTERM` (or `init: true`/tini); shell form swallows signals and kills graceful shutdown.
 - Build-time secrets only via `RUN --mount=type=secret,id=...`; `ARG`/`ENV` values are readable in `docker history`.
