@@ -21,6 +21,7 @@ Delta rules for filling the project docs in locked order and sequencing speciali
 
 - Order is load-bearing: later docs cite earlier ones (ARCHITECTURE cites TECH-STACK versions; API-CONTRACTS cites PRD criteria). Ask the user only the questions that block the current doc.
 - A doc that exists but is still template text counts as missing. A domain with no surface (no DB, no UI) gets `N/A — <reason>`, never a blank section.
+- Mode gates the scope: `prototype` fills only `README.md` + `docs/TASKS.md` and skips this order; `standard`/`production` fill all of it (`AGENTS.md` § Modes).
 
 | Situation | Approach |
 |---|---|
@@ -31,14 +32,14 @@ Delta rules for filling the project docs in locked order and sequencing speciali
 | No matching `stack-*` reference | Name it in TECH-STACK and `Follow-ups` so the skill set grows deliberately |
 
 ### Playbook per work type
-Each step runs alone; the next starts only after the prior report is accepted.
+Steps run in dependency order: a dependent step starts only after the prior report is accepted. Read-only judges are the exception — dispatch them in one turn, in parallel (`AGENTS.md` § Concurrency & Skills).
 
 | Work type | Sequence | Gate before the next step |
 |---|---|---|
 | Simple feature | implementer → tester → reviewer | Each acceptance criterion has test evidence |
 | Complex feature or new component | architect (spec + breakdown) → user approval → implementer → tester → reviewer | Approved plan recorded in the task file |
-| High-risk feature | As complex, with security-auditor after tester and before the reviewer verdict | Audit findings resolved or accepted by the user |
-| Bug fix | debugger (repro + root cause) → implementer → tester → reviewer | Root cause proven; regression test fails before the fix, passes after |
+| High-risk feature | As complex; `security-auditor` joins the same parallel judge turn | Audit findings resolved or accepted by the user |
+| Bug fix | Known cause → implementer directly; unclear cause → debugger first (`AGENTS.md` § Triage); then the judge turn | Regression test fails before the fix, passes after; root cause proven on the debugger path |
 | Refactor | tester (characterization tests) → implementer → tester → reviewer | Same tests green before and after; no test edited |
 | Dependency upgrade | user approval → implementer → tester → reviewer | Lockfile diff reviewed; changelog note drafted |
 | Spike / tech evaluation | architect only | Written decision plus ADR; no production code |
@@ -53,10 +54,10 @@ Each step runs alone; the next starts only after the prior report is accepted.
 The field template lives in `AGENTS.md` § Workflow & Handoffs (≤100 tokens: `task`, `ac` verbatim, `diff`, `gate`, `own`, `api`; no `Skills:` line — each agent's definition owns skill selection). Content rules: task ID, one-sentence goal, numbered acceptance criteria in the user's words, paths to read (file or doc section), constraints (versions, do-not-touch). Exclude: file bodies, chat history, other agents' reasoning, unrelated tasks.
 
 ### Resuming after context loss
-Rebuild state from files in this order: the `in-progress` line in `docs/TASKS.md` → its task file → relevant `docs/MEMORY.md` entries. Ask one delegate for read-only repo state. Never trust conversational recollection over the files.
+Rebuild state from files in this order: the `in-progress` line in `docs/TASKS.md` → its task file (`Context summary` first) → relevant `docs/MEMORY.md` entries. Ask one delegate for read-only repo state. Never trust conversational recollection over the files.
 
 ### Onboarding exit criteria
-- All 11 documents are either filled or carry a one-line `N/A — <reason>`; none contains template placeholder text.
+- (standard/production) All 11 documents are either filled or carry a one-line `N/A — <reason>`; none contains template placeholder text. `prototype` exits when README + TASKS are filled and their commands ran.
 - Every version in TECH-STACK matches a lockfile or manifest entry; anything read from memory or docs alone is `(unverified)`.
 - The first backlog in TASKS has criteria for at least the first module, so the next delegation has something to start from.
 - Conflicts found between docs and code during onboarding are listed in `Open questions`, not resolved by editing either side.

@@ -18,6 +18,7 @@ Delta rules for the module-wise `docs/TASKS.md` index, task files, and `docs/MEM
 - Group by module (matching `docs/ARCHITECTURE.md` components), not by date or agent. One line per task; detail lives in the task file.
 - IDs are stable and never reused, even after a task is dropped (mark `dropped`, keep the line).
 - Only the lead edits status. Agents report; the lead records, at every transition, immediately. A stale `in-progress` line breaks resume.
+- A task file exists only for team-lane, multi-session, or `Complex` work (`AGENTS.md` § Triage); a solo small change gets no file.
 
 ```markdown
 ## orders
@@ -29,7 +30,7 @@ Delta rules for the module-wise `docs/TASKS.md` index, task files, and `docs/MEM
 | Status | Meaning | Exit evidence |
 |---|---|---|
 | `todo` | Criteria written, nothing blocking | Numbered acceptance criteria exist |
-| `in-progress` | One agent working; at most one in the whole project | Agent report accepted |
+| `in-progress` | One active task; at most one in the whole project — parallel judges on it are fine | Agent report accepted |
 | `blocked` | Waiting on a named owner and a stated condition | Unblock owner and condition written on the line |
 | `in-review` | Implementation and tester evidence are in | Reviewer verdict recorded |
 | `done` | Every criterion `met` with evidence; touched docs synced | Evidence from an agent other than the author |
