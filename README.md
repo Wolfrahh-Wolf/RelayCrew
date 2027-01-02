@@ -6,7 +6,7 @@
 [![Skills: 26](https://img.shields.io/badge/Skills-26%20%7C%2074%20References-orange.svg)](#skills)
 [![Platforms: OpenCode | Claude Code | Antigravity](https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Antigravity-teal.svg)](#platform-support)
 
-**RelayCrew** is a platform-neutral multi-agent software engineering framework. Instead of asking one generalist LLM to architect, implement, review, test, and approve its own code, RelayCrew coordinates a **7-agent software delivery team** using baton-pass handoffs, mandatory approval gates, quality gates, and inline documentation sync.
+**RelayCrew** is a production-grade, platform-neutral multi-agent software engineering framework. Instead of asking one generalist LLM to architect, implement, review, test, and approve its own code, RelayCrew coordinates a **7-agent software delivery team** using baton-pass handoffs, mandatory approval gates, quality gates, and inline documentation sync.
 
 The framework compiles from one neutral source of truth into native configurations for **OpenCode V2**, **Claude Code**, and **Antigravity**.
 
@@ -19,7 +19,7 @@ Single-agent AI coding tools frequently hallucinate, introduce undetected securi
 - **True Separation of Concerns:** 7 distinct agent roles. The agent writing code never reviews or audits its own code.
 - **26 Engineering Skills & 74 References:** Pre-built, version-checked guidelines covering system architecture, TDD, security auditing, database indexing, API contracts, and delivery operations.
 - **Evidence-Based Quality Gates:** Tasks only close when tests pass and verifiable command evidence is recorded.
-- **Cross-Platform Support:** The same team, rules, and skills run on OpenCode, Claude Code, and Antigravity from one neutral source; platform details live in `agent_map.yaml`, not in agent definitions.
+- **Cross-Platform Interoperability:** Build your agent team once and run it across OpenCode, Claude Code, and Antigravity without vendor lock-in.
 - **Human-in-the-Loop Safety:** Mandatory approval gates guard pushes, merges, deployments, database migrations, secrets, and dependency additions.
 
 ---

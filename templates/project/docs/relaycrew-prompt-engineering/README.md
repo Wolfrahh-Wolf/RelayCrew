@@ -24,7 +24,7 @@ When you paste a messy task description — typos, mixed languages, several outc
 ## Key principles
 
 - **One outcome per prompt.** Split multi-outcome inputs (Section 4).
-- **Never invent facts.** Ask or omit — never guess.
+- **Never invent facts.** Ask or omit — never guess; max **2** blocking questions, batched once.
 - **No "how".** State the outcome; leave the implementation to agents.
 - **Conditional approvals** attach to their task, not separate prompts.
 - **Clarification rule** is the last line of every emitted prompt.
