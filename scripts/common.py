@@ -10,7 +10,6 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 AGENT_SOURCE = ROOT / "agent-source"
 SKILL_SOURCE = ROOT / "skill-source"
-PROMPTS = ROOT / "prompts"
 TEMPLATES = ROOT / "templates" / "project"
 TARGETS = ("opencode", "claude", "antigravity")
 INCLUDE = re.compile(r"\{\{include:([a-z0-9-]+)\}\}")
