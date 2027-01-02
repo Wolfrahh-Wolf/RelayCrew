@@ -1,6 +1,6 @@
 # Debugging Playbook
 
-Reproduction, isolation, root-cause proof, and regression-spec rules for a read-only debugger (assumes Git 2.x, Jest 30, pytest 8, Node 20+, Python 3.10+; the project lockfile wins).
+Reproduction, isolation, root-cause proof, and regression-spec rules for a read-only debugger (assumes Git 2.x, Jest 30, pytest 9, Node 20+, Python 3.10+; the project lockfile wins).
 
 ## Rules & Decisions
 

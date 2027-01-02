@@ -16,7 +16,7 @@ Level selection, risk allocation, the test-first cycle, tester/implementer modes
 - If a unit test can fail for the same reason, do not write the higher-level test for that reason. Wiring defects (config, headers, SQL, routes) need one level up.
 - One happy-path E2E per critical journey; push error and edge cases down. When a criterion needs two levels, write the fast one first and keep the slow one minimal.
 - Shape follows architecture: logic-heavy core = pyramid; thin CRUD over a DB = more integration; UI-heavy = component tests plus a small E2E set; many services = per-boundary contract tests plus a tiny cross-service E2E set.
-- Budgets: unit suite fast, E2E small enough per PR (shard or cut beyond ~10 min); give integration its own command if it is slow (numeric budgets, escalation: `testing-engineering/SKILL.md`).
+- Budgets: unit suite fast, E2E small enough per PR (shard or cut beyond ~10 min); give integration its own command if it is slow. Blowing a budget is an escalation item in the report, never a silent cut.
 
 ### Risk allocation
 | Impact if wrong | Likelihood of defect | Effort |
