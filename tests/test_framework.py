@@ -266,10 +266,11 @@ class Rendering(unittest.TestCase):
             self.assertNotIn("Every finding gets a verdict", text)
             self.assertIn("critical`/`high` findings get a verdict", text)
         # ADR-0003 D10/D11: judges dispatch in one turn; parallel implementers
-        # are off by default; Parallel: 1 until measurement proves overlap.
+        # are off by default. The Parallel default tracks the user-declared
+        # max-running ceiling (ADR-0003: "the flag becomes real then").
         self.assertIn("in one turn", lead)
         self.assertIn("off by default", lead)
-        self.assertIn("Parallel: 1", lead)
+        self.assertIn("Parallel: 5", lead)
         tester = common.agent_body("tester")
         self.assertIn("after the implementer's commit", tester)
         self.assertIn("Parallel spec-test", tester)
