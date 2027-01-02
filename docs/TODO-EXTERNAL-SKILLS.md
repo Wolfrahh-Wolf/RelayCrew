@@ -12,14 +12,14 @@ platform-neutral (Claude-Code-specific mechanics get distilled, never imported v
 |---|---|---|
 | obra/superpowers | MIT | ✅ distill (attribution required) |
 | mattpocock/skills | MIT | ✅ distill |
-| affaan-m/ECC | MIT | ✅ reference material only (harness-level, not skills) |
+| affaan-m/ECC | MIT | ⏸ no bulk import — 1,144 skills; overlaps core set + harness mechanics; cherry-pick lane open |
 | anthropics/skills | **none detected** | ⛔ no new imports — see Provenance note |
 | nextlevelbuilder/ui-ux-pro-max-skill | MIT | ✅ distill / new skill |
 | Leonxlnx/taste-skill | MIT | ✅ distill |
 | Graphify-Labs/graphify | Apache-2.0 | ✅ wrapper skill; keep upstream NOTICE attribution |
 | cloudflare/security-audit-skill | MIT | ✅ distill |
-| alirezarezvani/claude-skills | MIT | discovery pool only (410 skills, too broad) |
-| ComposioHQ/awesome-claude-skills | **none detected** | ⛔ discovery-only (links); never copy entries |
+| alirezarezvani/claude-skills | MIT | ⏸ discovery pool — 516 persona/vertical skills; clashes with the 7-agent model |
+| ComposioHQ/awesome-claude-skills | **none detected** | ⛔ never copy — no license; 864 skills are Composio-platform automation wrappers |
 | coreyhaines31/marketingskills | MIT | ⏸ deferred — scope decision (open Q1) |
 
 RelayCrew is MIT, so MIT/Apache-2.0 inbound is compatible provided copyright notices survive.
@@ -59,8 +59,22 @@ license clarification. If it never clarifies, revisit replacement before the nex
   graphify CLI for large-repo comprehension; evaluate the CLI dependency first (open Q5).
 - **coreyhaines31/marketingskills**: deferred (open Q1). If accepted later, pick copywriting,
   seo-audit, cro under a new group — that is a taxonomy change, not a skill batch.
-- **affaan-m/ECC**, **alirezarezvani/claude-skills**, **ComposioHQ/awesome-claude-skills**:
-  discovery/reference only; no imports.
+- **affaan-m/ECC** (MIT, 1,144 skills): no bulk import. Three-way clash — (a) its engineering
+  skills duplicate our core set (api-design ≈ api-engineering, e2e-testing ≈ testing-engineering,
+  security-review ≈ security-engineering, coding-standards ≈ shared rules); (b) harness mechanics
+  (dmux-workflows, ecc-conventions, agent-introspection-debugging) duplicate AGENTS.md + sync +
+  ADR-0003 and would create two competing rule systems; (c) the remainder is marketing/vertical
+  sprawl. Keep as idea source (Phase 4 instincts review); genuine cherry-pick candidates if a gap
+  appears: eval-harness, benchmark-methodology, mle-workflow, change-impact.
+- **alirezarezvani/claude-skills** (MIT, 516 skills): discovery pool only. Mostly persona skills
+  (cs-ceo-advisor, cs-financial-analyst, growth-marketer, …) that clash with RelayCrew's fixed
+  7-agent role table, plus finance/compliance/wiki sprawl outside delivery scope — and they are
+  packaged under `.gemini/skills/` for another platform anyway. Cherry-pick individual skills only
+  when a real gap appears.
+- **ComposioHQ/awesome-claude-skills** (no license, 864 skills): never copy — no license file, so
+  all-rights-reserved. Content fit is also wrong: ~800 are `<app>-automation` wrappers for
+  Composio's commercial SaaS-integration platform (dead weight without Composio credentials) —
+  integration glue, not distillable methodology. Use as a pointer index only.
 
 ## Phases
 
