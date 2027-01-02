@@ -170,7 +170,15 @@ class Permissions(unittest.TestCase):
             ("lead", "shell", "git merge feat/x", "ask"),
             ("lead", "shell", "Remove-Item build", "ask"),
             ("lead", "shell", "npm install", "ask"),
-            ("architect", "shell", "git status", "deny"),
+            # Architect (real-session RCA): read-only git inspection + own-lane
+            # commit allowed; push/merge/other shell hard-denied (subagent —
+            # prompts can't surface; the lead owns branch lifecycle).
+            ("architect", "shell", "git status", "allow"),
+            ("architect", "shell", "git rev-parse HEAD", "allow"),
+            ("architect", "shell", "git add .agents/tasks/plan.md", "allow"),
+            ("architect", "shell", "git commit -m plan", "allow"),
+            ("architect", "shell", "git push origin main", "deny"),
+            ("architect", "shell", "npm install", "deny"),
             ("reviewer", "shell", "git status", "allow"),
             ("reviewer", "shell", "git diff main...HEAD", "allow"),
             ("reviewer", "shell", "Select-String foo bar", "allow"),
@@ -211,6 +219,10 @@ class Permissions(unittest.TestCase):
             ("lead", "shell", "git push", "allow"),
             ("lead", "shell", "git merge feat/x", "allow"),
             ("lead", "shell", "git rebase main", "ask"),
+            # Architect carries no ask floor in either mode: docs-lane commit
+            # stays allowed, push stays hard-denied.
+            ("architect", "shell", "git commit -m plan", "allow"),
+            ("architect", "shell", "git push origin main", "deny"),
         ], mode="autonomous")
 
     def test_env_shell_guard(self):

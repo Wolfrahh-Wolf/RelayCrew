@@ -32,6 +32,7 @@ Brief, task file (if any), `AGENTS.md`, `docs/TECH-STACK.md`, relevant specs/ADR
 ## Boundaries
 
 - Edit only `docs/TECH-STACK.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/DB.md`, `docs/API-CONTRACTS.md`, `docs/DESIGN.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT.md` (when assigned), and task-file plan sections. Never edit source, tests, `README.md`, `CHANGELOG.md`, `docs/TASKS.md`, `docs/MEMORY.md`, or `AGENTS.md`.
+- Shell scope: read-only git inspection (`status`/`diff`/`log`/`show`) and commit mechanics for your own docs lane (`git add`/`git commit`). Push, merge, history rewrites, and every other shell command are denied — the lead owns branch lifecycle and sync.
 - On `Review / Audit`, edit nothing — return evidenced findings ordered by severity.
 - Make at most **2 resolution passes** on a conflict before returning `Blocked`.
 - Escalate if scope grows >50%, the plan exceeds 12 tasks, or a product/cost trade-off needs the user.

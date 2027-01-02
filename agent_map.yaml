@@ -229,8 +229,17 @@ agents:
 
     opencode:
       mode: subagent
-      sets: [base, specialist, tool_output, readonly_inspect, env_guard]
+      # Real-session RCA: the architect designs from the live repo and commits
+      # its own docs lane, but had no shell layer beyond readonly_inspect —
+      # every git command (even read-only inspection) fell through to base
+      # deny. git_read adds the inspection verbs; add/commit give the docs
+      # lane the same commit mechanics the lead's solo lane has. Everything
+      # else stays hard-denied in both modes: subagents can't surface prompts,
+      # and push/merge/history belong to the lead.
+      sets: [base, specialist, tool_output, git_read, readonly_inspect, env_guard]
       rules:
+        - [shell, "git add *", allow]
+        - [shell, "git commit *", allow]
         - [edit, "docs/TECH-STACK.md", allow]
         - [edit, "docs/PRD.md", allow]
         - [edit, "docs/DESIGN.md", allow]
