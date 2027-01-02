@@ -81,7 +81,7 @@ Final lane = **max(stage-1 floor, gate result)**. The script fails loud (`gate: 
 ## Concurrency & Skills
 
 - **Parallel subagents:** run independent or read-only subagents in parallel; enforce **one writer per file**. **Parallel implementers** are on by default in the `TEAM` lane — up to 2–3 workers on disjoint frozen slices, separate worktrees, shared files locked to lead, guarded accept; `standard` opens the same path when an upfront architect plan freezes the slices.
-- **Skills:** load **1–2** per agent (cap **3**). Optional packs (`office`, `design`, `meta`) install via `--skills all`.
+- **Skills:** load **1–2** per agent (cap **3**). Installs pick skills via `--skills` — `core` (default), `all`, a group such as `software-dev`, or individual IDs. Antigravity has no skill tool: read skill bodies at `.agents/skills/<id>/SKILL.md`.
 - **Research:** query `context7` / `gh_grep` **only** when an API is post-cutoff, version-sensitive, or uncertain. Skip for stable stdlibs and internal code.
 
 ## Workflow & Handoffs
