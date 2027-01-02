@@ -59,6 +59,33 @@ class Permissions(unittest.TestCase):
                          (agent, "read", ".env.production", "ask"), (agent, "read", ".env.test", "allow"),
                          (agent, "read", ".env.example", "allow")])
 
+    def test_lead_can_record_base_sha(self):
+        # The lead's frozen-base-SHA bookkeeping (gate.sh <base-sha>) needs rev-parse.
+        self.expect([
+            ("lead", "shell", "git rev-parse HEAD", "allow"),
+            ("lead", "shell", "git rev-parse main", "allow"),
+        ])
+
+    def test_shell_star_rules_emit_bare_companions(self):
+        # OpenCode matcher generations differ on trailing " *": older builds do not
+        # treat it as an optional suffix, so bare invocations ("npm run build") fell
+        # through to the base deny. Every starred shell rule must carry an exact
+        # bare companion so the ruleset behaves identically on both generations.
+        config = common.load_agent_map()
+        for name, agent in config["agents"].items():
+            if "opencode" not in agent:
+                continue
+            for mode in ("strict", "autonomous"):
+                rules = common.opencode_permissions(config, agent["opencode"], mode=mode)
+                for index, rule in enumerate(rules):
+                    if rule["action"] == "shell" and rule["resource"].endswith(" *"):
+                        with self.subTest(agent=name, mode=mode, resource=rule["resource"]):
+                            self.assertEqual(
+                                rules[index + 1],
+                                {"action": "shell", "resource": rule["resource"][:-2],
+                                 "effect": rule["effect"]},
+                            )
+
     def test_edit_ownership(self):
         self.expect([
             ("lead", "edit", "docs/TASKS.md", "allow"),

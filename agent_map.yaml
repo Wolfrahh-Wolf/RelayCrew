@@ -60,6 +60,7 @@ permission_sets:
     - [shell, "git log *", allow]
     - [shell, "git show *", allow]
     - [shell, "git blame *", allow]
+    - [shell, "git rev-parse *", allow]
 
   gh_read:
     - [shell, "gh pr view *", allow]

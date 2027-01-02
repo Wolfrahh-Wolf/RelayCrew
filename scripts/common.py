@@ -49,7 +49,18 @@ def opencode_permissions(config: dict, spec: dict, mode: str = "strict") -> list
     for set_name in sets_to_use:
         rules.extend(config["permission_sets"][set_name])
     rules.extend(spec.get("rules", []))
-    return [{"action": a, "resource": r, "effect": e} for a, r, e in rules]
+    out = []
+    for a, r, e in rules:
+        out.append({"action": a, "resource": r, "effect": e})
+        # OpenCode wildcard matcher generations differ on trailing " *": current
+        # builds compile it to an optional suffix ("git push *" also matches bare
+        # "git push"), older builds require at least one argument, so bare
+        # invocations fell through to the next matching rule (often the base
+        # deny). Emit an exact bare companion right after each starred shell
+        # rule so the rendered ruleset behaves identically on both generations.
+        if a == "shell" and r.endswith(" *"):
+            out.append({"action": a, "resource": r[:-2], "effect": e})
+    return out
 
 
 def render_agent(config: dict, name: str, target: str, mode: str = "strict") -> str:
