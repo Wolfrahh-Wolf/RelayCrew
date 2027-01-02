@@ -1,6 +1,7 @@
 # Stack: SQLite
 
 Concurrency, durability, backup and migration traps (assumes SQLite 3.55.x, latest stable at writing; the version actually loaded at runtime wins).
+Context7 slugs: `/sqlite/sqlite`.
 
 ## Rules & Decisions
 
@@ -39,6 +40,13 @@ Concurrency, durability, backup and migration traps (assumes SQLite 3.55.x, late
 | Point-in-time copy | Online backup API or `VACUUM INTO` |
 | Continuous off-host replication | Litestream (verify config against the installed version) |
 | Never | `cp` of a live database file |
+
+### Failure modes (agent codegen)
+
+- Sets `PRAGMA foreign_keys=ON` inside an open transaction — silently ignored; set it per connection before any transaction starts.
+- Uses deferred (`BEGIN`) transactions for writes — the read→write upgrade can fail with `SQLITE_BUSY` despite `busy_timeout`; use `BEGIN IMMEDIATE` (Single writer section).
+- Runs `VACUUM` without checking free disk — it needs roughly 2× the database size transiently; check headroom first, or use `VACUUM INTO` for a copy-style compaction.
+- Builds `ATTACH DATABASE` paths from input — writes a database file anywhere the process can write; never let user data reach ATTACH.
 
 ## Patterns & Pitfalls
 

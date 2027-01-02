@@ -1,6 +1,7 @@
 # Stack: React and Next.js (App Router)
 
 Rules for React 19 components and Next.js 15/16 App Router UI; the project's lockfile wins, and version-sensitive claims say so. State placement, accessibility, and performance live in the other references.
+Context7 slugs: `/reactjs/react.dev`, `/vercel/next.js`.
 
 ## Rules & Decisions
 
@@ -81,6 +82,13 @@ Rules for React 19 components and Next.js 15/16 App Router UI; the project's loc
 ### TypeScript in components
 - Wrap native elements with `React.ComponentProps<'button'>` plus own props instead of `React.FC` or hand-copied prop lists.
 - Model variants as discriminated unions, not several optional booleans.
+
+### Failure modes (agent codegen)
+
+- Emits React 18-era APIs removed in React 19: `defaultProps` on function components (use default parameter values), `ReactDOM.render`/`hydrate` (use `createRoot`/`hydrateRoot` from `react-dom/client`).
+- Mixes Pages Router conventions into an App Router project (`getServerSideProps`, `next/router`) — App Router governs; see the routing table.
+- Assumes `params`/`searchParams` are synchronous (pre-15) — they are async in 15+; `await` them.
+- Still wraps components in `forwardRef` where the plain `ref` prop suffices — React 19 makes `ref` a normal prop (Hooks section).
 
 ## Patterns & Pitfalls
 

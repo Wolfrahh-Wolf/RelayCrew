@@ -1,6 +1,7 @@
 # Stack: Go
 
 HTTP service traps for net/http, chi and Gin (assumes Go 1.26–1.27, latest stable at writing; `go.mod` and the project's locked version win).
+Context7 slugs: `/golang/go`.
 
 ## Rules & Decisions
 
@@ -29,6 +30,13 @@ HTTP service traps for net/http, chi and Gin (assumes Go 1.26–1.27, latest sta
 - 1.27: `goroutineleak` profile is GA (`/debug/pprof/goroutineleak`). Serve pprof on an internal listener only.
 - 1.27: `encoding/json` is backed by the v2 implementation; v1 behavior is kept but **error text changes** (never match on it). `encoding/json/v2` rejects duplicate names and invalid UTF-8.
 - 1.27: stdlib `uuid` package; generic methods (not on interfaces).
+
+### Failure modes (agent codegen)
+
+- Registers handlers on `http.DefaultServeMux` or other global state — build an explicit `ServeMux` per server; the default mux leaks across tests.
+- Uses `time.After` inside a loop's `select` — each call allocates a timer that lives until it fires; use `time.NewTimer` + `Stop` or a per-iteration context.
+- Copies `sync.Mutex`/`sync.WaitGroup` by value (structs with locks passed around) — `go vet` copylocks catches it; hold by pointer.
+- Forgets `defer rows.Close()` on `database/sql` queries — connections never return to the pool.
 
 ## Patterns & Pitfalls
 

@@ -1,6 +1,7 @@
 # Stack: Ruby on Rails
 
 ActiveRecord, migration, Puma/Sidekiq and callback traps (assumes Rails 8.1.x, latest stable at writing, Ruby 3.2+; 7.2 is EOL; `Gemfile.lock` wins).
+Context7 slugs: `/rails/rails`, `/sidekiq/sidekiq`.
 
 ## Rules & Decisions
 
@@ -45,6 +46,13 @@ Set `lock_timeout` for DDL. Keep backfills out of schema migrations. MySQL: see 
 - `update_all`, `delete_all`, `insert_all`, `upsert_all`, `update_column` skip callbacks; validations are skipped too.
 - External side effects belong in `after_commit` or an explicit service, not `after_save`.
 - A `before_*` callback halts only with `throw :abort`.
+
+### Failure modes (agent codegen)
+
+- Calls association methods (`record.comments.count`, `record.author.name`) inside view/serializer loops — N+1; preload per the Loading table.
+- Writes irreversible `change` migrations (`remove_column` without a block, destructive `change_column`) — the migration table covers safe forms; reversibility is the gap.
+- Uses `redirect_to` with user-supplied paths — open redirect; allow-list or use named routes.
+- Reaches for `permit!`, `default_scope`, or unscoped `Record.find(params[:id])` to move fast — all three are standing traps above.
 
 ## Patterns & Pitfalls
 

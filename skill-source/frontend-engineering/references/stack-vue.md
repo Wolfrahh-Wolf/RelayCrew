@@ -1,6 +1,7 @@
 # Stack: Vue
 
 Composition API reactivity, SSR and Nuxt data-fetching traps (assumes Vue 3.5.x, latest stable at writing, and Nuxt 4.x; 3.6 is in RC, not yet stable; the project's locked version wins).
+Context7 slugs: `/vuejs/docs`, `/nuxt/nuxt`.
 
 ## Rules & Decisions
 
@@ -43,6 +44,13 @@ Composition API reactivity, SSR and Nuxt data-fetching traps (assumes Vue 3.5.x,
 - `runtimeConfig.public` ships to the browser.
 - Nuxt 3 reached end of life on 2026-07-31. Nuxt 4.6 needs Node `^22.22.3 || ^24.15.0 || >=26`.
 - Nuxt 4.6 `nuxt/server` imports take a different event shape from the auto-imported h3 helpers: do not mix them.
+
+### Failure modes (agent codegen)
+
+- Emits Vue 2 / Options API patterns from older training data (`Vue.extend`, `filters`, `this.$set`, mixins for cross-cutting state) — Composition API + `<script setup>` is the contract.
+- Writes `watchEffect`/`watch` whose dependencies sit after an `await`, or creates watchers inside callbacks — neither is tracked nor auto-stopped (Reactivity bullets above).
+- Reassigns a `reactive()` object returned from an async loader and expects the template to update — replace with a new value or use `Object.assign` (Pitfalls table).
+- Reaches for Vapor Mode (3.6 RC) or assumes 3.6 behavior on a 3.5 lockfile — 3.6 is pre-release; the locked version wins.
 
 ## Patterns & Pitfalls
 

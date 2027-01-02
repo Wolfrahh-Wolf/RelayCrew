@@ -1,6 +1,7 @@
 # Stack: C++ Backend Services
 
 Toolchain, hardening, concurrency, and CMake gates for C++20/23 services (pinned standard and project style win).
+Context7 slugs: `/websites/cppreference` (language/standard-library reference), `/microsoft/stl` (MSVC STL implementation details).
 
 ## Rules & Traps
 
@@ -10,6 +11,13 @@ Toolchain, hardening, concurrency, and CMake gates for C++20/23 services (pinned
 - **Concurrency & signals:** use `std::jthread` + `std::stop_token` (no `detach()`, `CP.26`); condition variables always wait with predicate (`CP.42`); never discard `std::async` futures (destructor blocks). Catch exceptions at thread/`noexcept`/C-ABI boundaries (`std::terminate`). Signal handlers may only set `std::atomic<bool>`/`sig_atomic_t` or write to a pipe (prefer `asio::signal_set` or dedicated signal thread).
 - **CMake:** target-based only (`target_link_libraries`, `target_compile_features`, `CMAKE_CXX_EXTENSIONS OFF`); never global `include_directories`/`CMAKE_CXX_FLAGS`. List sources explicitly (no `file(GLOB)` for prod targets); export `compile_commands.json`; commit `CMakePresets.json`; run via `enable_testing()` + `ctest`.
 - **Error policy:** exceptions for rare non-local failures, `std::optional`/`std::expected`/error codes for expected local failures; mark error types `[[nodiscard]]`. Bound inter-stage queues and set connect + total deadlines on every RPC/socket.
+
+## Failure Modes (Agent Codegen)
+
+- Reaches for `volatile` for cross-thread visibility — that is for memory-mapped I/O; use `std::atomic` with the right memory order.
+- Omits the `virtual` destructor on a polymorphic base class — deleting through a base pointer is UB.
+- Relies on dynamic initialization of namespace-scope objects across translation units (static init-order fiasco) — prefer function-local statics or explicit init order.
+- Assumes C++23 library features (`std::expected`, `std::print`) exist on every CI compiler — support is staggered (MSVC gates them behind `/std:c++23preview` or `/std:c++latest`); check the matrix before raising the standard.
 
 ## Checks
 

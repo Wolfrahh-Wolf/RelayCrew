@@ -1,6 +1,7 @@
 # Stack: .NET (ASP.NET Core + EF Core)
 
 API style, EF Core, DI lifetime and upgrade traps (assumes .NET 10 LTS, latest LTS at writing; .NET 11 STS is current; `global.json` and package versions win).
+Context7 slugs: `/dotnet/aspnetcore`, `/dotnet/entityframework.docs`.
 
 ## Rules & Decisions
 
@@ -44,6 +45,13 @@ API style, EF Core, DI lifetime and upgrade traps (assumes .NET 10 LTS, latest L
 - `Microsoft.Data.SqlClient` 7.0: Entra ID authentication is a separate package.
 - ASP.NET Core: OpenAPI 3.2 by default; `ConcurrencyLimiter` removed.
 - Hardware minimums rose: check deploy targets.
+
+### Failure modes (agent codegen)
+
+- Wraps async EF/HTTP calls in `.Result`/`.Wait()`/"sync wrappers" — thread-pool starvation (Pitfalls table).
+- Interpolates user input into `FromSqlRaw`/`ExecuteSqlRaw` — SQL injection; use `FromSqlInterpolated` or parameters.
+- Registers `DbContext`/scoped services as singletons, or resolves them from the root provider in `BackgroundService` without creating a scope (DI table).
+- Uses `EnsureCreated()` instead of migrations — fine for a throwaway, wrong for anything that evolves; this project applies migrations as a deploy step.
 
 ## Patterns & Pitfalls
 

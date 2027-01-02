@@ -1,6 +1,7 @@
 # Stack: Angular
 
 Signals, zoneless change detection, standalone and SSR traps (assumes Angular 22.x, latest stable at writing; `package.json` wins).
+Context7 slugs: `/angular/angular`.
 
 ## Rules & Decisions
 
@@ -40,6 +41,20 @@ Signals, zoneless change detection, standalone and SSR traps (assumes Angular 22
 ### SSR
 - No `window`/`document` in construction or initial render: use `afterNextRender`.
 - Server and client must render the same DOM; direct DOM manipulation breaks hydration.
+
+### Failure modes (agent codegen)
+
+- Emits legacy syntax from older Angular: `*ngIf`/`*ngFor`, `@Input()`/`@Output()` decorators, NgModule structure — standalone is the default since 19 and `@if`/signals are the current contract; run `ng update` codemods on major upgrades.
+- Keeps Zone.js habits: `fakeAsync`/`tick` tests and components assuming Zone patches `setTimeout`/promises — zoneless is the default since 21.
+- Mixes signal `input()`/`model()` with decorator inputs in one component — pick one style per component (project convention).
+
+### Upgrade traps (21 → 22)
+
+| Change | Action |
+|---|---|
+| `data-*` attributes no longer bind inputs/outputs | Use `[attr.data-value]` for raw attributes; audit template bindings |
+| Duplicate input/output/model bindings are compile errors | Fix same-name input+output collisions |
+| Stricter not-null diagnostics (nullish coalescing / optional chains) | Existing projects may see new errors — fix the types, don't suppress |
 
 ## Patterns & Pitfalls
 

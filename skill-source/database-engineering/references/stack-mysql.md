@@ -1,6 +1,7 @@
 # Stack: MySQL
 
 InnoDB types, online DDL, locking, replication and plan traps (assumes MySQL 8.4 LTS or 9.7 LTS, current LTS at writing; 26.x is Innovation; the project's locked version wins).
+Context7 slugs: `/websites/dev_mysql_doc`.
 
 ## Rules & Decisions
 
@@ -47,6 +48,13 @@ InnoDB types, online DDL, locking, replication and plan traps (assumes MySQL 8.4
 - `EXPLAIN ANALYZE` **executes** the query. Compare estimated vs actual rows.
 - Investigate `type: ALL`/`index` on large tables, `Using temporary`, `Using filesort`, and a `key_len` shorter than the composite index.
 - `max_connections` defaults to 151: budget across all app instances. Keep pool max lifetime below `wait_timeout` and any proxy idle timeout.
+
+### Failure modes (agent codegen)
+
+- Claims jobs with `SELECT ... FOR UPDATE` without `SKIP LOCKED` — workers serialize on the same row; add `SKIP LOCKED` (8.0+).
+- Relaxes `sql_mode` (e.g., drops `STRICT_TRANS_TABLES`) to make bad inserts "work" — silent truncation/conversion corrupts data; fix types and data instead.
+- Filters hot paths on `JSON` columns without generated columns + indexes — extraction in `WHERE` is a scan; materialize the hot path.
+- Picks `TIMESTAMP` for `created_at`/`updated_at` by habit — 2038 limit and session-time-zone conversion; prefer `DATETIME(6)` UTC per the types table.
 
 ## Patterns & Pitfalls
 

@@ -1,6 +1,7 @@
 # Stack: Svelte + SvelteKit
 
 Runes, load/actions, SSR and SvelteKit 3 migration traps (assumes Svelte 5.x + SvelteKit 3.x, latest stable at writing; many projects are still on Kit 2; the project's locked version wins).
+Context7 slugs: `/sveltejs/svelte`, `/sveltejs/kit`.
 
 ## Rules & Decisions
 
@@ -50,6 +51,12 @@ Runes, load/actions, SSR and SvelteKit 3 migration traps (assumes Svelte 5.x + S
 
 ### Svelte 5.62 deprecations (Dec 2026)
 - Deprecated: `use:` actions (→ `{@attach}`), `class:` directives (→ `class` attribute), legacy pre-runes mode, and `{#await}` blocks when `experimental.async` is on. Confirm against the locked Svelte version before migrating.
+
+### Failure modes (agent codegen)
+
+- Emits pre-runes syntax: `$:` reactive statements, `export let`, `$store` auto-subscriptions, `<slot>`/`$$props` — runes + snippets are the current contract, and Kit 3 removes `$app/stores` entirely.
+- Mixes Kit 2 and Kit 3 APIs in one project (`$lib` vs `#lib`, old `error()` signature) — pick per the locked major (Kit 3 table above).
+- Uses `use:` actions or `class:` directives in new code — deprecated in Svelte 5.62+ (→ `{@attach}`, `class` attribute).
 
 ## Patterns & Pitfalls
 

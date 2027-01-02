@@ -1,6 +1,7 @@
 # Stack: Python Backend (Flask / FastAPI)
 
 Traps for Flask 3.1+, FastAPI, Pydantic v2, and SQLAlchemy 2.0 (Python 3.12+; `pyproject.toml`/lockfile win).
+Context7 slugs: `/websites/fastapi_tiangolo`, `/pallets/flask`, `/pydantic/pydantic`, `/sqlalchemy/sqlalchemy`.
 
 ## Rules & Traps
 
@@ -18,6 +19,21 @@ Traps for Flask 3.1+, FastAPI, Pydantic v2, and SQLAlchemy 2.0 (Python 3.12+; `p
   - Default `expire_on_commit=True` breaks post-commit attribute access → `async_sessionmaker(engine, expire_on_commit=False)`.
   - One session per request via `Depends` with `yield`; one engine per process with `pool_pre_ping=True` and `pool_recycle` < DB/LB idle.
 - **Untrusted input:** never use `pickle`, `yaml.load`, or `eval` on request data (use `json`, `yaml.safe_load`). Never return `HTTPException(detail=str(exc))`.
+
+## Failure Modes (Agent Codegen)
+
+- Imports `requests` and `time.sleep` by habit inside `async def` handlers, or picks a sync DB driver for an async stack — the async/sync split above is the contract.
+- Emits Pydantic v1 idioms (`.dict()`, `@validator`, class `Config`) or v2 idioms against the wrong major — confirm the locked version before writing models.
+- Registers startup/shutdown hooks with `@app.on_event` (deprecated) instead of `lifespan`.
+- Returns ORM objects or `dict(row)` without a declared `response_model`, leaking internals.
+
+## Upgrade Traps
+
+| From → To | Trap |
+|---|---|
+| Pydantic v1 → v2 | `.dict()`/`.json()` → `.model_dump()`/`.model_dump_json()`; `@validator` → `@field_validator`; `Config` → `ConfigDict`; `parse_obj` → `model_validate`; validation-error shapes changed |
+| SQLAlchemy 1.4 → 2.0 | `engine.execute()` removed; `Query.get()` → `Session.get()`; legacy `session.query()` style replaced by `select()`; async needs `async_sessionmaker` |
+| Flask 2.x → 3.0 | `before_first_request` removed (setup belongs in the app factory); `__version__` deprecated; Werkzeug ≥ 3.0 required (≥ 3.1 on Flask 3.1+) |
 
 ## Checks
 

@@ -1,6 +1,7 @@
 # Stack: PostgreSQL
 
 PostgreSQL-specific types, lock-safe DDL, roles, RLS, JSONB, pooler, and vacuum rules (assumes PostgreSQL 15–19, 19 current at writing; the project's locked version wins, `(unverified)` marks version-gated claims to confirm via `context7`).
+Context7 slugs: `/websites/postgresql`.
 
 ## Rules & Decisions
 
@@ -52,6 +53,22 @@ PostgreSQL-specific types, lock-safe DDL, roles, RLS, JSONB, pooler, and vacuum 
 - Use `timestamptz DEFAULT now()` for `created_at`; maintain `updated_at` in application code or one shared trigger, not per-table ad-hoc triggers.
 - Partition (declarative, by time/tenant) only past ~100M rows or when retention drops whole partitions; partition keys must be in every unique/PK constraint.
 - Large `DELETE`/retention: drop or detach partitions instead of mass-deleting, which creates bloat and WAL.
+
+### Failure modes (agent codegen)
+
+- Uses `DROP COLUMN ... CASCADE`/`DROP TABLE ... CASCADE` in production to "clear" lock or dependency errors — drops dependent views/FKs silently; inventory dependencies first.
+- Runs `VACUUM FULL` on hot tables — ACCESS EXCLUSIVE lock + full rewrite; tune autovacuum instead (`REPACK` on 19+).
+- Assumes `now()` advances inside a long transaction — it is fixed at transaction start; use `clock_timestamp()` when the wall clock must move.
+- Emits 18+/19+ features (`uuidv7()`, `MERGE`, `REPACK`) without confirming the locked major — see Checks.
+
+### Upgrade traps (pg_upgrade into 19)
+
+| Change | Action |
+|---|---|
+| CR/LF characters disallowed in database, role, and tablespace names | `pg_upgrade` refuses such clusters — rename before upgrading |
+| `btree_gist` inet/cidr opclasses broken | `pg_upgrade` refuses clusters using them — drop/recreate the indexes first |
+| System columns banned in `COPY FROM ... WHERE` | Rewrite affected loads |
+| `escape_string_warning` removed | Remove it from configs/scripts |
 
 ## Patterns & Pitfalls
 

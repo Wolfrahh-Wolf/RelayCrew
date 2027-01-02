@@ -1,6 +1,7 @@
 # Stack: Jinja2 and Server-Rendered HTML
 
 Rules for Jinja2 (3.x) templates rendered by Flask or FastAPI/Starlette, plain HTML/CSS/JS, and HTMX-style partials (the project's lockfile wins on versions).
+Context7 slugs: `/pallets/jinja`, `/bigskysoftware/htmx`.
 
 ## Rules & Decisions
 
@@ -51,6 +52,22 @@ Rules for Jinja2 (3.x) templates rendered by Flask or FastAPI/Starlette, plain H
 - Use `jinja2.ext.i18n` with `{% trans %}` blocks; never concatenate translated fragments (word order differs), pass variables into one `{% trans name=user.name %}` block.
 - Store timestamps in UTC and format in a filter using the viewer's locale and time zone. Emit `<time datetime="2026-11-30T09:00:00Z">` so the machine value stays exact.
 - Declare `<html lang="...">` from the active locale; mark inline foreign phrases with their own `lang`.
+
+### Failure modes (agent codegen)
+
+- Turns autoescape off (`{% autoescape false %}`, `|safe` on "trusted" data) — escaping is per template type, not per block; sanitize with an allowlist library and one named helper instead.
+- Builds HTML fragments in Python view code (f-strings/concatenation) — fragments belong in templates where autoescape applies.
+- Emits htmx 1.x attribute syntax against an htmx 2 server (or vice versa) — see the upgrade table; confirm the locked htmx major.
+
+### Upgrade traps
+
+| Change | Action |
+|---|---|
+| Jinja 3.0 → 3.1: `@contextfilter`/`@contextfunction` removed | Use `pass_context`, `pass_eval_context`, `pass_environment` decorators |
+| Jinja 3.1: `WithExtension`/`AutoEscapeExtension` built in | Remove the extension imports |
+| htmx 1.x → 2.x: extensions split out of core | Upgrade `hx-sse`/`hx-ws` usage to the 2.x extensions; legacy attributes need them |
+| htmx 2: `hx-on` → `hx-on:event-name` attributes | Convert per the migration guide |
+| htmx 2 default changes | DELETE sends params in the URL (`methodsThatUseUrlParams = ["get"]`); `selfRequestsOnly` defaults to true; `scrollBehavior` no longer smooth — restore config where pages depended on the old behavior |
 
 ## Patterns & Pitfalls
 

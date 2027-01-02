@@ -1,6 +1,7 @@
 # Stack: Django
 
 ORM, migration, middleware, settings and DRF traps (assumes Django 6.1.x, latest stable at writing, or 5.2 LTS; the project's locked version wins).
+Context7 slugs: `/django/django`, `/encode/django-rest-framework`.
 
 ## Rules & Decisions
 
@@ -45,6 +46,13 @@ ORM, migration, middleware, settings and DRF traps (assumes Django 6.1.x, latest
 - `has_object_permission` is **not** run for list or create: scope `get_queryset()` and validate related IDs in the serializer.
 - No `fields = "__all__"` on writable serializers. Nested serializers and `SerializerMethodField` are the usual N+1.
 - Set default pagination and throttling. Confirm the DRF release supports the Django version.
+
+### Failure modes (agent codegen)
+
+- Writes `ForeignKey`/`OneToOneField` without `on_delete`, or defaults to `CASCADE` where the domain wants `PROTECT`/`SET_NULL` — ask, don't guess.
+- Hand-writes migration files or edits already-applied migrations instead of `makemigrations`.
+- Uses `select_related` on m2m/reverse FKs (forward FK and one-to-one only — the loading table above is the contract).
+- Accesses related objects inside loops or templates without prefetching — the classic Django N+1.
 
 ## Patterns & Pitfalls
 

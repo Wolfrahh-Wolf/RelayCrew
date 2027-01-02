@@ -1,6 +1,7 @@
 # Stack: MongoDB
 
 MongoDB modeling, validation, indexing, concurrency, and cluster rules for drivers/Mongoose against replica sets and Atlas (assumes MongoDB 7.0+; locked version wins, `(unverified)` marks claims to confirm via `context7`).
+Context7 slugs: `/mongodb/docs`, `/automattic/mongoose`.
 
 ## Rules & Decisions
 
@@ -50,6 +51,21 @@ MongoDB modeling, validation, indexing, concurrency, and cluster rules for drive
 - Use bucket/time-series collections for high-volume metrics and events instead of one document per reading.
 - Remove unused indexes using `$indexStats`; each index costs RAM and write throughput.
 - Backfill with `bulkWrite` (`ordered: false`) in batches of 500–1,000 and a resumable `_id` cursor.
+
+### Failure modes (agent codegen)
+
+- Passes request bodies straight into filters — operator injection (`{"$ne": null}`); coerce to primitives first (Patterns example).
+- Reaches for multi-document transactions before considering embedding/bucket patterns — single-document atomicity first (Embed vs. reference section).
+- Appends to unbounded arrays (comments, events, logs) — the top MongoDB anti-pattern; reference or bucket instead.
+- Defines Mongoose fields named `type` without nesting — `{ type: String }` is the schema keyword, not a field; nest as `{ type: { type: String } }` or rename.
+
+### Upgrade traps (7.0 → 8.0)
+
+| Change | Action |
+|---|---|
+| LDAP authentication deprecated | Move off LDAP auth before upgrading; plan the replacement |
+| Hedged reads deprecated; `nearest` no longer hedges by default | Re-evaluate read-preference strategy — `nearest` now only picks a low-latency secondary |
+| Index filters deprecated | Manage index selection via query shape/index design instead |
 
 ## Patterns & Pitfalls
 

@@ -1,6 +1,7 @@
 # Stack: Rust (axum + tokio)
 
 Async, state, error and shutdown traps (assumes Rust 1.101 / edition 2024, latest stable at writing, axum 0.8.x, tokio 1.x; `rust-toolchain.toml` and `Cargo.lock` win).
+Context7 slugs: `/tokio-rs/axum`, `/tokio-rs/tokio`.
 
 ## Rules & Decisions
 
@@ -37,6 +38,13 @@ Async, state, error and shutdown traps (assumes Rust 1.101 / edition 2024, lates
 
 - No `unwrap`/`expect` on request paths. Integer overflow wraps in release unless `overflow-checks` is set: use `checked_*` for money and sizes.
 - Do not fight the borrow checker with blanket `clone()` of large data; use `Arc` or restructure.
+
+### Failure modes (agent codegen)
+
+- Reaches for `clone()` band-aids instead of restructuring when the borrow checker rejects — `Arc`, scoped borrows, or owned DTOs (see Errors and types).
+- Uses `unwrap()`/`expect()` on `.get()`/parse/lock results in request paths — reserve them for startup infallibles.
+- Spawns tasks without tracking (`JoinSet`/handles) — panics and client cancellations go unnoticed (see Cancellation).
+- Trusts pre-0.8 axum examples (`/:id` paths, extractor-order mistakes) — verify against the locked minor; the 0.9 migration notes are above.
 
 ## Patterns & Pitfalls
 

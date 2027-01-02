@@ -1,6 +1,7 @@
 # Stack: Redis
 
 Eviction, persistence, atomicity, stampede and messaging traps (assumes Redis Open Source 8.12, latest stable at writing; managed services and forks differ; the deployed version wins).
+Context7 slugs: `/redis/docs`.
 
 ## Rules & Decisions
 
@@ -48,6 +49,13 @@ Eviction, persistence, atomicity, stampede and messaging traps (assumes Redis Op
 | Fire-and-forget fan-out | Pub/Sub (offline subscribers lose messages) |
 | Delivery, replay, consumer groups | Streams: `XACK`, reclaim pending, trim |
 | Retry-safe publish | `XADD` with `IDMP`/`IDMPAUTO` (8.6+) |
+
+### Failure modes (agent codegen)
+
+- Builds queues with lists (`LPUSH`/`BLPOP`) where delivery matters — no ack/reclaim; a crashed worker loses the job. Streams consumer groups (`XACK`, reclaim) are the delivery contract (Messaging table).
+- Builds locks with `SETNX` + a separate `EXPIRE` — a crash between the two leaves a lock that never expires; `SET k v NX PX ms` is atomic (Atomicity table).
+- Runs `MONITOR` on a busy production instance — streams every command with real overhead; diagnose with `slowlog`, `INFO`, `CLIENT LIST`.
+- Treats `SCAN` as an exact snapshot — under concurrent writes keys can be missed or returned twice; make consumers idempotent.
 
 ## Patterns & Pitfalls
 

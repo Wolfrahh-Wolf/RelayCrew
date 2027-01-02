@@ -1,6 +1,7 @@
 # Stack: PHP + Laravel
 
 Eloquent, queue, config and upgrade traps (assumes Laravel 13.x, latest stable at writing, PHP 8.3+; `composer.lock` wins).
+Context7 slugs: `/laravel/docs`.
 
 ## Rules & Decisions
 
@@ -39,6 +40,13 @@ Eloquent, queue, config and upgrade traps (assumes Laravel 13.x, latest stable a
 
 ### Migrations
 - Back up, review `migrate --pretend`, use `--force` only in the deploy pipeline. Expand → backfill → contract; for MySQL see `database-engineering`/stack-mysql.md.
+
+### Failure modes (agent codegen)
+
+- Reads raw `$request->input()`/`$request->all()` for fields not covered by validation rules — only `validated()` output crosses the boundary.
+- Wires route-model binding or `findOrFail` without a policy or tenant scope — IDOR (Pitfalls table).
+- Writes destructive `Schema::` migrations (drop/rename) without expand-backfill-contract and `--pretend` review.
+- Caches serialized objects/relations assuming the default allow-list — Laravel 13 defaults `cache.serializable_classes` to `false` (upgrade table).
 
 ## Patterns & Pitfalls
 
