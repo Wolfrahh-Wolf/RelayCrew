@@ -81,7 +81,7 @@ Type(scope): Title Case Description
 
 ## Safety
 
-- Never edit `templates/project/AGENTS.md` directly — it's the injected template. Update `agent-source/` and regenerate.
+- Never edit a target project's injected `AGENTS.md` — edit `templates/project/AGENTS.md` (the hand-maintained source `sync.py` injects) and keep it aligned with `agent-source/`; tests pin the shared rules.
 - Commit messages must follow the convention. Automated in tests.
 - Never push to `main` from here — use feature branches and PRs.
 - Cross-reference rules are enforced by `validate.py` — all changes must pass `python scripts/validate.py --require-all` before committing.
