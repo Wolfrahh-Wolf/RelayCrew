@@ -394,6 +394,29 @@ class Sync(unittest.TestCase):
         self.assertEqual(self.run_sync(), 0)
         self.assertEqual((self.project / "AGENTS.md").read_text(encoding="utf-8"), "custom\n")
 
+    def test_dangling_default_agent_is_detected(self):
+        # A kept opencode.jsonc must not point default_agent at an agent this
+        # run will not render (e.g. leftover from a pre-rename install).
+        (self.project / "opencode.jsonc").write_text('{ "default_agent": "orchestrator" }', encoding="utf-8")
+        warning = sync.dangling_default_agent(self.project, ["opencode"])
+        self.assertIsNotNone(warning)
+        self.assertIn("orchestrator", warning)
+        # A rendered agent is fine.
+        (self.project / "opencode.jsonc").write_text('{ "default_agent": "lead" }', encoding="utf-8")
+        self.assertIsNone(sync.dangling_default_agent(self.project, ["opencode"]))
+        # Non-opencode targets never inspect opencode.jsonc.
+        self.assertIsNone(sync.dangling_default_agent(self.project, ["claude"]))
+
+    def test_dangling_default_agent_warns_without_breaking_sync(self):
+        self.assertEqual(self.run_sync("--targets", "opencode"), 0)
+        (self.project / "opencode.jsonc").write_text('{ "default_agent": "orchestrator" }', encoding="utf-8")
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = sync.main([str(self.project), "--targets", "opencode", "--check"])
+        self.assertEqual(code, 0)  # a warning must not flip the exit code
+        self.assertIn("warn:", err.getvalue())
+        self.assertIn("orchestrator", err.getvalue())
+
     def test_single_target(self):
         self.assertEqual(self.run_sync("--targets", "opencode"), 0)
         self.assertFalse((self.project / ".claude").exists())

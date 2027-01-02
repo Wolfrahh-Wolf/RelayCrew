@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 from common import (ROOT, SKILL_SOURCE, TARGETS, TEMPLATES, load_agent_map,
-                    load_catalogue, render_agent)
+                    load_catalogue, load_jsonc, render_agent)
 
 MANIFEST = ".agents/relaycrew-manifest.json"
 OFFICE_VENDOR = ROOT / "vendor" / "office"
@@ -152,6 +152,30 @@ def template_paths(targets: list) -> list:
     return sorted(wanted)
 
 
+def dangling_default_agent(project: Path, targets: list):
+    """Return a warning string when a kept opencode.jsonc default_agent
+    references an agent this run will not render — e.g. left dangling by an
+    agent rename or removal (orchestrator -> lead). Rule files are never
+    overwritten, so we surface the breakage instead of shipping it silently."""
+    if "opencode" not in targets:
+        return None
+    config_path = safe_path(project, "opencode.jsonc")
+    if not config_path.is_file():
+        return None
+    try:
+        default_agent = load_jsonc(config_path).get("default_agent")
+    except ValueError:
+        return None
+    if not default_agent:
+        return None
+    rendered = {name for name, agent in load_agent_map()["agents"].items()
+                if "opencode" in agent.get("targets", TARGETS)}
+    if default_agent not in rendered:
+        return (f"opencode.jsonc default_agent '{default_agent}' is not an opencode agent this run "
+                f"renders — it will dangle after install; set it to one of: {', '.join(sorted(rendered))}")
+    return None
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -259,6 +283,9 @@ def main(argv=None) -> int:
         print(f"{'would ' if args.check else ''}{kind}: {relative}")
     for relative in conflicts:
         print(f"conflict (edited locally or not created by RelayCrew): {relative}", file=sys.stderr)
+    warning = dangling_default_agent(project, targets)
+    if warning:
+        print(f"warn: {warning}", file=sys.stderr)
     if missing:
         print(f"note: {len(missing)} skills not yet in skill-source: {', '.join(missing)}")
     print(f"{len(changes)} change(s), {len(conflicts)} conflict(s)")
