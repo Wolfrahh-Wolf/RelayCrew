@@ -18,14 +18,8 @@ Delta rules for choosing algorithms, partition keys, headers, distributed counte
 - Expensive operations (exports, search, GraphQL) use a **cost-weighted** limiter (tokens = cost), not flat request counts.
 
 ### Algorithm choice
-| Goal | Use | Trap |
-|---|---|---|
-| Allow bursts, then sustain a rate | Token bucket | Capacity `C` sets worst-case burst; size it deliberately |
-| Smooth, exact per-window quota | Sliding window (log or counter) | Log variant stores one entry per request: memory scales with limit |
-| Cheapest approximate limit | Fixed window | Up to `2×limit` across a boundary |
-| Cap in-flight work, not rate | Concurrency limiter (semaphore) | Needed for slow endpoints; rate limits don't bound parallelism |
-
-Default: token bucket at the edge, sliding-window counter per key in the app.
+- Default: token bucket at the edge (capacity `C` sets worst-case burst — size it deliberately), sliding-window counter per key in the app. Fixed window only where up to `2×limit` across a boundary is acceptable; its log variant's memory scales with the limit.
+- Rate limits don't bound parallelism: cap in-flight work on slow endpoints with a concurrency limiter (semaphore).
 
 ### Partition keys
 | Key | Use when | Never |

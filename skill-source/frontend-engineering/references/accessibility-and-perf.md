@@ -5,17 +5,8 @@ Delta rules for WCAG 2.2 AA implementation and Core Web Vitals work on web UI; f
 ## Rules & Decisions
 
 ### Native first
-| Want | Use | Not |
-|---|---|---|
-| Action | `<button type="button">` | `<div onClick>` |
-| Navigation | `<a href>` | `<span onClick>` |
-| Modal | `<dialog>` with `showModal()` | Hand-rolled `div role="dialog"` |
-| Landmarks and headings | `<nav>`, `<main>`, `<h1>`-`<h6>` in order | `<div class="nav">`, `<p class="title">` |
-| Option groups | `<fieldset>` + `<legend>` | Visually grouped labels |
-| Data table | `<table>` with `<th scope>` | CSS grid without headers |
-
-- `showModal()` gives focus trapping, Escape-to-close, and an inert background for free; with a custom dialog, set `inert` on the page behind it and `aria-modal="true"`.
-- ARIA adds semantics, not behavior. A `role="button"` on a `div` still needs `tabindex="0"` plus Enter and Space handlers.
+- Native elements beat ARIA imitations: `<button type="button">` for actions, `<a href>` for navigation, `<dialog>` + `showModal()` for modals (free focus trap, Escape-to-close, inert background), landmarks and headings in order, `<fieldset>` + `<legend>`, `<table>` with `<th scope>`.
+- ARIA adds semantics, not behavior: a `role="button"` on a `div` still needs `tabindex="0"` plus Enter and Space handlers. A custom dialog needs `inert` on the page behind it and `aria-modal="true"`.
 - `aria-label` never replaces a missing visible label; add the label and tie it with `htmlFor`/`id`. `aria-hidden="true"` hides decorative icons and never goes on a focusable element.
 
 ### Keyboard and focus

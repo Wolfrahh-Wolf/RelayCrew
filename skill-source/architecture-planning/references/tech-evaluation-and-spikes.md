@@ -34,13 +34,7 @@ Rules for choosing between libraries, frameworks, and services, and for running 
 - Vendor benchmarks and README claims are not evidence; reproduce on your data or mark **unverified**.
 
 ### Signals to read
-| Signal | Where | Worrying sign |
-|---|---|---|
-| Last release | Registry, tags | None in 12+ months in a fast-moving ecosystem |
-| Issue response | Oldest open issues | Crash or security reports unanswered for months |
-| Maintainers | Contributors, governance file | One active maintainer, no succession note |
-| Status | README banner, archived flag, registry deprecation | Archived, "use X instead" |
-| Licence | Licence file, not README | Copyleft or source-available terms in a shipped product (user decision) |
+- Registry last release (none in 12+ months in a fast-moving ecosystem), oldest open issues (crash or security reports unanswered for months), maintainer count and succession (one active maintainer with no succession note), archived or "use X instead" status, and the licence **file** — not the README — checked for copyleft or source-available terms (user decision in a shipped product).
 
 - Exit cost: look for proprietary data formats, framework-specific types leaking into domain code, and no export path. Prefer an adapter at the boundary when the exit cost is high.
 - Total cost: include hosting, per-seat or per-call pricing at projected volume, migration effort, and learning time.

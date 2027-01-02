@@ -13,8 +13,7 @@ Engine-neutral query/index design, plan reading, pagination, transaction scope, 
 | Slow overall, no single culprit | `pg_stat_statements` top by total time; Atlas/profiler slow ops | One hot query pattern dominating, or write amplification from too many indexes |
 
 - `EXPLAIN ANALYZE` **executes** the statement: wrap writes in `BEGIN; ... ROLLBACK;`, and run it against production-like data volume, not a 100-row dev table.
-- Compare **estimated vs. actual rows**; a 10×+ gap means stale statistics (`ANALYZE`) or correlated predicates (extended statistics).
-- Mongo: `totalDocsExamined / nReturned` near 1, `IXSCAN` (not `COLLSCAN`), no blocking `SORT` stage.
+- A 10×+ estimated-vs-actual row gap means stale statistics (`ANALYZE`) or correlated predicates (extended statistics); Mongo: `totalDocsExamined / nReturned` near 1, `IXSCAN` (not `COLLSCAN`), no blocking `SORT` stage.
 
 ### Index design
 | Rule | Detail |
@@ -32,13 +31,8 @@ Engine-neutral query/index design, plan reading, pagination, transaction scope, 
 - Text search: use full-text (`tsvector` + GIN, or Atlas Search) rather than `LIKE '%term%'`; trigram (`pg_trgm`) only for fuzzy/substring needs.
 
 ### Pagination
-| Case | Use | Avoid |
-|---|---|---|
-| Infinite scroll / API feeds | Keyset: `WHERE (created_at, id) < (:c, :i) ORDER BY created_at DESC, id DESC LIMIT n` | `OFFSET n` (cost grows linearly, rows shift under writes) |
-| Small admin table, jump-to-page | `OFFSET`/`skip` capped (e.g., ≤ 10k) | Unbounded page numbers |
-| Total counts | Cached/approximate count or omit | `COUNT(*)` per request on large tables |
-
-- Keyset pagination needs a **unique, deterministic** sort key: always add `id` as the tiebreaker, with a matching composite index. HTTP cursor contract (opaque cursor, page-size limits, `nextCursor`): `api-engineering` (`contracts-and-versioning.md`).
+- Feeds: keyset on `(sort_col, id)` — the sort key must be **unique and deterministic** (`id` tiebreaker) with a matching composite index. `OFFSET` only for small admin tables with jump-to-page, capped (≤ 10k). No `COUNT(*)` per request on large tables: cache or omit.
+- HTTP cursor contract (opaque cursor, page-size limits, `nextCursor`): `api-engineering` (`contracts-and-versioning.md`).
 
 ### Transactions and isolation
 - Keep transactions to the minimum statements; no HTTP calls, queues, or user waits inside; set `statement_timeout`/`maxTimeMS`.

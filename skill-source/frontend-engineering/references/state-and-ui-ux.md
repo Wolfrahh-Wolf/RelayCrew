@@ -5,17 +5,11 @@ Rules for choosing where state lives (React 19, Next.js 15+, Zustand 5, TanStack
 ## Rules & Decisions
 
 ### State category decides the tool
-| Category | Examples | Tool | Never |
-|---|---|---|---|
-| Local UI | open/closed, input draft, hover | `useState`, `useReducer` | Lift higher than the lowest common parent |
-| Shared client | sidebar, theme, multi-step draft | Zustand (store model) or Jotai (many small atoms) | Put server data here |
-| Server cache | API/DB data needing refresh, dedupe, pagination | Server Component fetch + framework cache; TanStack Query on the client | Copy query data into `useState` |
-| URL | filters, sort, page, tab, search | `searchParams` (server) or `nuqs` (client) | Mirror it in `useState` |
-
-- Derive, do not store: values computable from props or other state are computed during render (`useMemo` only after measuring).
-- Use `useReducer` when several fields change together or next state depends on a transition (submit/error/reset).
-- In Next.js App Router, fetch in a Server Component and pass props. Reach for TanStack Query only for post-load client data (infinite scroll, polling, user-specific data unknown at render).
-- Context is for low-frequency values (theme, locale, auth user). Every consumer re-renders on any change, so high-frequency state goes to a selector-based store.
+- Local UI -> `useState`/`useReducer` (never lift above the lowest common parent); shared client state (sidebar, theme, multi-step draft) -> Zustand or Jotai; server cache -> Server Component fetch + framework cache, TanStack Query on the client; URL state (filters, sort, page, tab) -> `searchParams` (server) or `nuqs` (client).
+- Never: server data in a client store, URL state mirrored in `useState`, query data copied into `useState`.
+- Derive, do not store — values computable from props or other state are computed during render (`useMemo` only after measuring); `useReducer` when several fields change together or next state depends on a transition.
+- Next.js App Router: fetch in a Server Component and pass props; TanStack Query only for post-load client data (infinite scroll, polling, data unknown at render).
+- Context is for low-frequency values (theme, locale, auth user); every consumer re-renders on any change, so high-frequency state goes to a selector-based store.
 
 ### Library traps (verify against the locked version)
 | Trap | Effect | Fix |

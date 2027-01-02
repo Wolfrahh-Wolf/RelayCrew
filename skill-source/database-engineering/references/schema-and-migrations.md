@@ -24,10 +24,7 @@ Engine-neutral rules for modeling, constraints, tenancy, and zero-downtime migra
 - Name constraints and indexes explicitly (`uq_users_email`, `fk_orders_user_id`, `ix_orders_user_id_created_at`) so migrations can reference them.
 
 ### Expand → migrate → contract
-1. **Expand:** add the new column/table/index as nullable or optional; old code keeps working. Deploy.
-2. **Dual-write / migrate:** application writes both shapes; backfill old rows in batches; verify counts and checksums.
-3. **Switch reads** to the new shape behind a flag; keep old data for one release.
-4. **Contract:** drop old column/index/constraint in a later release, after logs/metrics show no reads.
+Add the new shape as nullable/optional and deploy → dual-write both shapes and backfill old rows in batches (verify counts and checksums) → switch reads behind a flag, keeping old data one release → drop the old column/index/constraint in a later release after logs/metrics show no reads.
 
 | Change | Safe sequence |
 |---|---|
