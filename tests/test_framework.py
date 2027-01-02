@@ -367,7 +367,7 @@ class Sync(unittest.TestCase):
         self.assertFalse((self.project / ".claude/agents/lead.md").exists())
         self.assertEqual(self.run_sync("--targets", "opencode,claude,antigravity", "--skills", "all", "--check"), 0)
 
-    def test_defaults_to_opencode_and_core_skills(self):
+    def test_defaults_to_opencode_and_core_pack(self):
         self.assertEqual(self.run_sync(), 0)
         self.assertTrue((self.project / ".opencode/agents/lead.md").is_file())
         self.assertTrue((self.project / ".agents/skills/backend-engineering/SKILL.md").is_file())

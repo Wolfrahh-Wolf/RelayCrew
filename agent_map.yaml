@@ -153,7 +153,7 @@ permission_sets:
 agents:
   lead:
     description: "Use this agent as the default main-session agent: triages, does small work itself, dispatches specialists, keeps task state and gates. Does not edit protected spec docs (SECURITY, TECH-STACK, adr/)."
-    core_skills: [project-ops]
+
     targets: [opencode]
     opencode:
       mode: primary
@@ -208,7 +208,7 @@ agents:
 
   architect:
     description: "Use this agent when requirements, system design, data or API contracts, task breakdown, acceptance criteria or specification docs and ADRs are needed. Does not write production code."
-    core_skills: [architecture-planning]
+
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, readonly_inspect, env_guard]
@@ -230,7 +230,7 @@ agents:
 
   implementer:
     description: "Use this agent when building features, fixing bugs with a known cause, refactoring, configuring delivery, or updating README and CHANGELOG."
-    core_skills: [backend-engineering]
+
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run, env_guard]
@@ -263,7 +263,7 @@ agents:
 
   tester:
     description: "Use this agent when behaviour needs independent verification: writing and running tests, end-to-end checks, test-first work or regression coverage."
-    core_skills: [testing-engineering]
+
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, browser, shell_ask, git_read, readonly_inspect, test_run, env_guard]
@@ -333,7 +333,7 @@ agents:
 
   reviewer:
     description: "Use this agent after changes are made to review correctness, maintainability, performance, architecture fit and baseline security. Read-only."
-    core_skills: [code-review]
+
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, git_read, gh_read, readonly_inspect, env_guard]
@@ -347,7 +347,7 @@ agents:
 
   security-auditor:
     description: "Use this agent for high-risk changes: authentication, authorization, sensitive data, secrets, dependencies, migrations, infrastructure or deployment. Read-only independent audit."
-    core_skills: [security-engineering]
+
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, git_read, gh_read, readonly_inspect, env_guard]
@@ -360,7 +360,7 @@ agents:
 
   debugger:
     description: "Use this agent when a failure has an unknown cause, a fix has failed or behaviour is intermittent. Reproduces and proves root cause without editing source."
-    core_skills: [debugging]
+
     opencode:
       mode: subagent
       sets: [base, specialist, tool_output, browser, shell_ask, git_read, gh_read, readonly_inspect, test_run, env_guard]

@@ -110,8 +110,6 @@ def check_agents(catalogue: dict, config: dict, report: Report) -> None:
         if listed != owned_core:
             report.error(f"{name}: skills table and core catalogue differ: only in agent "
                          f"{sorted(listed - owned_core)}, only in catalogue {sorted(owned_core - listed)}")
-        if not set(agent["core_skills"]) <= owned_core:
-            report.error(f"{name}: core skills not assigned to it in catalogue")
         description = agent["description"]
         if not description.startswith("Use this agent") or len(description) > 250:
             report.error(f"{name}: description must start 'Use this agent' and be <= 250 chars")
